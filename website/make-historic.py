@@ -2,34 +2,42 @@
 # Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
 #   python3 make-historic.py <database/allData.json of Dauntless-Leaderboards>
 # The data is from https://dauntless-leaderboards.com (Copyright 2024 Pierre-Yves Flamand, Apache License 2.0). This keeps
-# the best 100 of each behemoth, every Slayer or group once, and leaves out the account ids.
+# the best 100 of each behemoth, with and without Tempest, every Slayer once, and leaves out the account ids.
 import json, sys, os
 d = json.load(open(sys.argv[1], encoding='utf8'))
-AWAKENING = 282  # the first trial week of Dauntless Awakening: other rules, so its times are kept apart
+FIRST, LAST = 108, 281  # the trial weeks that are kept: from 2021-08-05 until the Awakening update
 WEAPONS = ['', 'Hammer', 'Axe', 'Sword', 'Chain Blades', 'War Pike', 'Ostian Repeaters', 'Aether Strikers']
+OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', 'Tempest']
 SOLO = ['all', 'hammer', 'axe', 'sword', 'chainblades', 'repeaters', 'pike', 'strikers']
 names, index = [], {}
 def name(n):
-    n = ' '.join(n.split())[:32] or '?'
     if n not in index: index[n] = len(names); names.append(n)
     return index[n]
-player = {p['id']: p for p in d['players']}
-def called(q):
-    l = player[q['playerId']]['names']; return next((n['name'] for n in l if n['platformId'] == q['platformId']), l[0]['name'])
-best = {}
+called = {p['id']: ' '.join(p['names'][0]['name'].split())[:32] or 'Slayer %d' % p['id'] for p in d['players']}
+def best(l):
+    """The fastest 100, each Slayer only once: the page picks in the same way."""
+    seen, out = set(), []
+    for e in l:
+        who = {called[q['playerId']].lower() for q in e['players']}
+        if not who & seen: seen |= who; out.append(e)
+        if len(out) == 100: break
+    return out
+runs = {}
 for t in d['trials']:
-    i = t['info']; era = 'after' if i['week'] >= AWAKENING else 'before'
-    for kind, lists in (('solo', SOLO), ('group', ['group'])):
-        b = best.setdefault((era, i['behemothId'], kind), {})
-        for e in (e for l in lists for e in t[l]):
-            who = tuple(sorted(q['playerId'] for q in e['players']))
-            if who not in b or e['completionTime'] < b[who][0]: b[who] = (e['completionTime'], i['startAt'][:10], e['players'])
-out = {'weapons': WEAPONS, 'names': names, 'trials': {'before': {}, 'after': {}}, 'gauntlet': {}}
-for (era, b, kind), l in best.items():
-    top = sorted(l.values(), key=lambda e: e[0])[:100]
-    if top: out['trials'][era].setdefault(next(x['name'] for x in d['behemoths'] if x['id'] == b), {})[kind] = [[t, day, [v for q in p for v in (name(called(q)), q['weaponId'])]] for t, day, p in top]
+    i = t['info']
+    if FIRST <= i['week'] <= LAST:
+        for kind, lists in (('solo', SOLO), ('group', ['group'])):
+            runs.setdefault((i['behemothId'], kind), []).extend({**e, 'day': i['startAt'][:10]} for l in lists for e in t[l])
+out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': names, 'trials': {}, 'gauntlet': {}}
+for (b, kind), l in runs.items():
+    l.sort(key=lambda e: (e['completionTime'], e['day']))
+    keep = {id(e) for e in best(l)} | {id(e) for e in best([e for e in l if all(q['roleId'] != 6 for q in e['players'])])}
+    rows = [[e['completionTime'], e['day'], [v for q in e['players'] for v in (name(called[q['playerId']]), q['weaponId'], q['roleId'] or 0)]] for e in l if id(e) in keep]
+    if rows: out['trials'].setdefault(next(x['name'] for x in d['behemoths'] if x['id'] == b), {})[kind] = rows
+end = next(t['info']['endAt'] for t in d['trials'] if t['info']['week'] == LAST)[:10]
 guild = {g['id']: g['name'] for g in d['guilds']}
-for n, g in enumerate(d['gauntlets'], 1): out['gauntlet'][n] = [[e['level'], e['remainingSec'], name(guild[e['guildId']])] for e in sorted(g['leaderboard'], key=lambda e: e['rank'])]
+for n, g in enumerate(d['gauntlets'], 1):
+    if g['endAt'][:10] <= end: out['gauntlet'][n] = [[e['level'], e['remainingSec'], name(guild[e['guildId']])] for e in sorted(g['leaderboard'], key=lambda e: e['rank'])]
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'historic.json')
 json.dump(out, open(f, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-print(os.path.getsize(f), 'bytes,', len(names), 'names,', {k: len(v) for k, v in out['trials'].items()})
+print(os.path.getsize(f), 'bytes,', len(names), 'names,', len(out['trials']), 'behemoths,', len(out['gauntlet']), 'seasons')
