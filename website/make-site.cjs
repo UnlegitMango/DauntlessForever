@@ -23,7 +23,7 @@ fs.cpSync(at('gear'), path.join(out, 'gear'), { recursive: true });
 fs.writeFileSync(path.join(out, 'lists.js'), 'const LISTS=' + JSON.stringify({ boards, weapons: DATA.weapons, omnicells: DATA.omnicells }) + ';\n');
 fs.writeFileSync(path.join(out, 'historic.js'), 'const HISTORIC=' + JSON.stringify(json(at('historic.json'))) + ';\n');
 fs.writeFileSync(path.join(out, 'SHEET-LINK.txt'), 'Put the link of your sheet here instead of this line. It ends with /exec\r\n');
-copy(at('NOTICE.txt'), 'NOTICE.txt');
+for (const f of ['NOTICE.txt', 'LICENSE-Apache-2.0.txt']) copy(at(f), f);
 fs.writeFileSync(path.join(out, '404.html'), '<!DOCTYPE html><title>Not found</title><p>Not found. <a href="/">Dauntless 1.14.7 leaderboards</a></p>');
 fs.writeFileSync(path.join(out, '_headers'), '/*\n  Cache-Control: no-cache\n');
 console.log('website made');

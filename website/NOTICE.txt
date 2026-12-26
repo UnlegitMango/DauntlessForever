@@ -1,4 +1,4 @@
-The historic times (historic.json) and the picture of the Iceborne omnicell are from Dauntless Leaderboards,
+The old times (historic.js) and the picture of the Iceborne omnicell are from Dauntless Leaderboards,
 https://dauntless-leaderboards.com, Copyright 2024 Pierre-Yves Flamand, licensed under the Apache License, Version 2.0:
-https://www.apache.org/licenses/LICENSE-2.0
+https://www.apache.org/licenses/LICENSE-2.0 (a copy is in LICENSE-Apache-2.0.txt)
 Changed: only the trial weeks 108 to 281 are kept, the best times of each behemoth, each Slayer once, without account ids.
