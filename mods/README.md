@@ -11,14 +11,10 @@ All on one page, with a tab for each.
    "not saved"). The first time, close the game and press Play again.
 
 The first change puts all three in place, so one restart is enough. A mod you never changed anything in does nothing.
+After an update, open the page once: that brings the files of the mods you use up to date.
 
 - **Coming from the separate mods?** Nothing to uninstall. Your settings are kept, and the old folders can be deleted.
 - **Turn one off:** untick **Mod on** on its tab, or press **Remove mod** there.
-- **Leaderboards tab:** the best runs of everybody, solo and in groups, with weapon, omnicell and a link to the video. **Send a
-  run** is there too; a run shows after it has been checked. What you send is visible to everybody. The same lists are on
-  the website.
-- **Updates** come by themselves: `MODS.bat` gets the newest version from the website of these mods each time it starts. Your
-  settings and your key stay. Without internet the version you have is used.
 - **Mods tab:** Smart Fight Overlay, Trial Shield and Insta Wipe, each with a switch (see `extras-1147/README.md`).
 - **Take everything out:** close the game, then `UNINSTALL ALL.bat`. Do that before running the launcher's set-up or repair
   for 1.14.7.
