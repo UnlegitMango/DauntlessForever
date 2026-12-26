@@ -23,7 +23,7 @@ const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.c
 
 // ---------------------------------------------------------------- settings
 const emptyRound = () => ({ behemoths: ['', ''], modifiers: ['random', 'random'] });
-function defaults() { return { enabled: true, heroic: 'Mint', rounds: [0, 1, 2, 3, 4].map(emptyRound), amps: { rounds: Array.from({ length: STATIONS }, () => ['', '', '']), bestRank: false } }; }
+function defaults() { return { enabled: true, heroic: 'Mint', rounds: [0, 1, 2, 3, 4].map(emptyRound), amps: { rounds: Array.from({ length: STATIONS }, () => ['', '', '']), bestRank: false, originalNames: false } }; }
 // Anything unknown falls back to the game's own behaviour, so a damaged file can never stop a hunt.
 function clean(c) {
   const d = defaults(); if (!c || typeof c !== 'object') return d;
@@ -47,7 +47,7 @@ function clean(c) {
     const r = Array.isArray(plan[i]) ? plan[i] : [], seen = new Set();
     return slots.map((_, k) => (has(catalog.amps, r[k]) && !seen.has(r[k]) ? (seen.add(r[k]), r[k]) : ''));
   });
-  d.amps.bestRank = !!a.bestRank;
+  d.amps.bestRank = !!a.bestRank; d.amps.originalNames = a.originalNames === true;
   return d;
 }
 function load() { try { return clean(JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, ''))); } catch { return Object.assign(defaults(), { enabled: false }); } }
@@ -282,11 +282,25 @@ function makePak(files) {
   foot.writeUInt32LE(0x5A6F12E1, 17); foot.writeUInt32LE(8, 21); foot.writeBigUInt64LE(BigInt(off), 25); foot.writeBigUInt64LE(BigInt(idx.length), 33); sha(idx).copy(foot, 41); foot.write('Zlib', 61, 'latin1');
   return Buffer.concat([...parts, idx, foot]);
 }
+// Amps with a name of our own (catalog: renamed). A new text key, so no translation of the game's is found for it.
+function rename(t) {
+  const str = (s) => { const b = Buffer.from(s + '\0', 'latin1'); return Buffer.concat([int(b.length), b]); };
+  for (const [key, a] of Object.entries(catalog.amps)) if (a.renamed) for (const id of a.rows) {
+    const g = t.get(t.rows.get(id), 'Name'), quality = t.b.toString('latin1', g.at, g.end).includes('{Quality}') ? '{Quality}' : '';
+    t.edit(g.at, g.end, Buffer.concat([int(0), Buffer.from([0]), str(''), str('HeroicMod_' + key), str(a.renamed + quality)]), [g.sizeAt]);
+  }
+}
+// For the game itself, which reads the names from its own copy of the table, loaded once at its start.
+function buildStart(cfg) {
+  if (cfg.amps.originalNames) return [];
+  const f = tables(), t = new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']); rename(t); const o = t.bytes();
+  return [[BUFFS + '.uasset', o.ua], [BUFFS + '.uexp', o.ue]];
+}
 function build(cfg, h) {
   const f = tables(), files = [], rolled = cfg.rounds.map((r, i) => rollRound(h, r, i));
   if (rolled.some(Boolean)) { const t = new Table(f[SPECS + '.uasset'], f[SPECS + '.uexp']); patchSpecs(t, h, rolled); const o = t.bytes(); files.push([SPECS + '.uasset', o.ua], [SPECS + '.uexp', o.ue]); }
   const a = cfg.amps;
-  if (planOf(a).size || a.bestRank) { const t = new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']); const p = patchBuffs(t, h, a), o = t.bytes(); files.push([BUFFS + '.uasset', o.ua], [BUFFS + '.uexp', o.ue], ...p); }
+  if (planOf(a).size || a.bestRank || !a.originalNames) { const t = new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']); const p = patchBuffs(t, h, a); if (!a.originalNames) rename(t); const o = t.bytes(); files.push([BUFFS + '.uasset', o.ua], [BUFFS + '.uexp', o.ue], ...p); }
   return { files, rolled };
 }
 
@@ -313,20 +327,21 @@ const originals = () => Object.entries(tables());
 let last = 100, now = null;
 // files: what the next hunt server should load on top of the game, [] = nothing. key: the same queue again within a
 // minute (a party, a retry) keeps the file, because a server may be starting with it right now.
-function place(root, files, key = '') {
+function place(root, files, key = '', hold = false) {
   const dir = paksDir(root), old = mine(dir), top = old[old.length - 1];
   if (key && now && now.key === key && Date.now() - now.at < 60000 && top && top.name === now.name) return now;
   if (!files.length && (!top || top.off)) return null;
   const all = new Map(old.length ? originals() : []); for (const [n, d] of files) all.set(n, d);
-  const n = last = Math.max(last, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
+  let used = 0; try { used = Number(fs.readFileSync(TIDY, 'utf8')) || 0; } catch { }   // a helper of the session before may still be at it: go above its number
+  const n = last = Math.max(last, used, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
   try { fs.writeFileSync(f + '.tmp', makePak([...all])); fs.renameSync(f + '.tmp', f); } catch (e) { fs.rmSync(f + '.tmp', { force: true }); throw new Error('the game\'s Paks folder cannot be written: ' + e.code); }
-  now = { key, at: Date.now(), name, n }; tidyLater(root, n); return now;
+  now = { key, at: Date.now(), name, n }; tidyLater(root, n, hold); return now;
 }
 // A small helper of its own takes the paks out again: two minutes after the last hunt, or once the game is closed. It
 // is started through a second process, so closing the game's processes does not take it along.
-function tidyLater(root, n) {
+function tidyLater(root, n, hold) {
   fs.writeFileSync(TIDY, String(n));
-  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid)], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
+  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid), hold ? 'hold' : ''], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
 }
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 function tidy(root, n, pid, every = 3000, quiet = 120000) {
@@ -341,8 +356,12 @@ function tidy(root, n, pid, every = 3000, quiet = 120000) {
   };
   look();
 }
-// The backend starts before the game and its servers: whatever a crash left behind goes now.
-function start(root) { try { if (!forever()) sweep(root); } catch { } }
+// The backend starts before the game and its servers: whatever a crash left behind goes now, and the game gets a pak of
+// its own with the amp names (see buildStart). That one stays until the next hunt's or until the game is closed.
+function start(root) {
+  if (forever()) return; try { sweep(root); } catch { }
+  try { const cfg = load(), files = cfg.enabled ? buildStart(cfg) : []; if (files.length) place(root, files, '', true); } catch (e) { console.log('Heroic Escalation mod: ' + e.message); }
+}
 
 // ---------------------------------------------------------------- what happened (last-hunts.json, shown on the page)
 const HISTORY = path.join(HERE, 'last-hunts.json');
@@ -408,8 +427,8 @@ function join(b, root) {
   return h;
 }
 if (require.main === module) {
-  const [mode, root, n, pid] = process.argv.slice(2);
-  if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
-  else if (mode === '--tidy') tidy(root, Number(n), Number(pid));
+  const [mode, root, n, pid, hold] = process.argv.slice(2);
+  if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid, hold || ''], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
+  else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold ? Infinity : 120000);
 }
-module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, save, clean, defaults, build, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, CONFIG };
+module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, save, clean, defaults, build, buildStart, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, CONFIG };

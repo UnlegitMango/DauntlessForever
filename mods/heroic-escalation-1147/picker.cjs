@@ -92,6 +92,7 @@ function status(root) {
 function apply(root, raw) {
   const cfg = HEROIC.clean(raw);
   for (const h of cfg.heroic ? HEROIC.catalog.heroics.filter((x) => x.id === cfg.heroic) : HEROIC.catalog.heroics) HEROIC.build(cfg, h);   // everything must build before anything is written
+  HEROIC.buildStart(cfg);
   const probe = path.join(HEROIC.paksDir(root), 'heroic1147-test.tmp');
   try { fs.writeFileSync(probe, ''); fs.rmSync(probe); } catch (e) { throw new Error(`The mod cannot write into the game's Paks folder (${e.code}). Nothing was changed.`); }
   const changed = install(root); oldPaks(root); if (changed) filesChanged(root);

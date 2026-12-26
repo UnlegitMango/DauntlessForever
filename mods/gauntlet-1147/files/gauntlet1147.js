@@ -296,7 +296,8 @@ function place(root, files, key = '', hold = false) {
   if (key && now && now.key === key && Date.now() - now.at < 60000 && top && top.name === now.name) return now;
   if (!files.length && (!top || top.off)) return null;
   const all = new Map(old.length ? originals() : []); for (const [n, d] of files) all.set(n, d);
-  const n = last = Math.max(last, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
+  let used = 0; try { used = Number(fs.readFileSync(TIDY, 'utf8')) || 0; } catch { }   // a helper of the session before may still be at it: go above its number
+  const n = last = Math.max(last, used, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
   try { fs.writeFileSync(f + '.tmp', makePak([...all])); fs.renameSync(f + '.tmp', f); } catch (e) { fs.rmSync(f + '.tmp', { force: true }); throw new Error('the game\'s Paks folder cannot be written: ' + e.code); }
   now = { key, at: Date.now(), name, n }; tidyLater(root, n, hold); return now;
 }

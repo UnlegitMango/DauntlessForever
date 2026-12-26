@@ -1496,6 +1496,7 @@
   },
   "defiant-stone": {
    "name": "Defiant Stone",
+   "renamed": "JuanMonster",
    "desc": "Lantern use sets max health to 1 for its duration, and grants twice as much shield as you had health.",
    "rows": [
     "ESC_BUFF_LANTERN_ROCK_STONE"
@@ -1596,6 +1597,7 @@
   },
   "thunderous-mantle": {
    "name": "Thunderous Mantle",
+   "renamed": "MikNuggets Mantle",
    "desc": "Sprinting costs no stamina and builds static charge. At max stacks, your next attack within 3 seconds deals 1000 bonus damage.",
    "rows": [
     "ESC_BUFF_SPECIAL_RUNNING_STATIC_SHOCK",

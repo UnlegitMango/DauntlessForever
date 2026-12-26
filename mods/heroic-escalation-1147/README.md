@@ -3,6 +3,8 @@
 - **Pick the heroic:** queue for any Heroic Escalation and land in Shock, Blaze, Umbral, Terra, Frost or Radiant.
 - **Pick the behemoths:** one in rounds 1 and 3, two in rounds 2 and 4 (as in the game), the modifiers they share, and the boss of the last round.
 - **Pick the amps:** set what the station after each round offers. Fill all three slots, or one and leave the rest random. Any season's amps; always the best rank.
+- **Amp names:** Defiant Stone is called JuanMonster and Thunderous Mantle is called MikNuggets Mantle, from the next game
+  start on. Tick "Keep the game's original amp names" to leave them alone. Not yet seen in a running game.
 
 Confirmed in a running game: the heroic, the behemoths and the amps. Not yet: the behemoth icons of rounds 1-4 on the
 results screen (empty before; fixed from how the game's code fills them).
@@ -45,7 +47,7 @@ yellow box says when the launcher took the mod out. **Make a report** writes `HE
 `picker.cjs` copies `files/` to `data\heroic1147` in the 1.14.7 server files and adds two lines to
 `backend\recorder-1147.js`. On a heroic queue, `heroic1147.js` changes the requested hunt and writes a small pak to the
 game's `Archon\Content\Paks`, the only place the hunt servers load paks from. No file of the game is changed. Open paks
-cannot be replaced, so each hunt gets a higher number, and the highest wins. When an older one is still open and the next
+cannot be replaced (the one with the amp names is there from the game's start), so each hunt gets a higher number, and the highest wins. When an older one is still open and the next
 escalation is not a modded one, an "Off" pak with the game's own tables covers it.
 
 `files/tables.bin` holds two unmodified 1.14.7 data tables (`escalation_mode_specs`, `escalation_buffs`) and the amps' drop rules
