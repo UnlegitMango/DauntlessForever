@@ -22,6 +22,12 @@ for (const i of new Set(Object.values(boards).flat().map((b) => b.icon).filter(B
 fs.cpSync(at('gear'), path.join(out, 'gear'), { recursive: true });
 fs.writeFileSync(path.join(out, 'lists.js'), 'const LISTS=' + JSON.stringify({ boards, weapons: DATA.weapons, omnicells: DATA.omnicells }) + ';\n');
 fs.writeFileSync(path.join(out, 'historic.js'), 'const HISTORIC=' + JSON.stringify(json(at('historic.json'))) + ';\n');
+// More old runs of each behemoth, for the weapon buttons.
+fs.mkdirSync(path.join(out, 'old'));
+for (const [n, o] of Object.entries(json(at('historic-weapons.json')))) {
+  const b = trials.find((x) => x.name === n); if (!b) throw new Error('No behemoth ' + n);
+  fs.writeFileSync(path.join(out, 'old', b.id + '.js'), '(window.OLD_RUNS??={})[' + JSON.stringify(b.id) + ']=' + JSON.stringify(o) + ';\n');
+}
 fs.writeFileSync(path.join(out, 'SHEET-LINK.txt'), 'Put the link of your sheet here instead of this line. It ends with /exec\r\n');
 for (const f of ['NOTICE.txt', 'LICENSE-Apache-2.0.txt']) copy(at(f), f);
 fs.writeFileSync(path.join(out, '404.html'), '<!DOCTYPE html><title>Not found</title><p>Not found. <a href="/">Unofficial Dauntless Leaderboards</a></p>');
