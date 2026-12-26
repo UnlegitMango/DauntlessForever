@@ -12,3 +12,7 @@ node_modules/
 /_wip1147/
 /_wip_launcher/
 /tools/relay/
+
+# the key that makes keys for the mods: never for the repo
+private-key.pem
+/mods/keymaker/keys.txt

@@ -11,6 +11,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { spawn } = require('child_process');
 const HERE = __dirname;
+const KEY = require(fs.existsSync(path.join(HERE, 'key.cjs')) ? './key.cjs' : '../../key.cjs');
 const CONFIG = path.join(HERE, 'config.json');
 const MOUNT = '../../../Archon/Content/';
 const TIERS = ['Hard', 'Elite'], TIER_NAME = { Hard: 'Normal', Elite: 'Dauntless' };   // the game's files / the game's screens
@@ -234,6 +235,7 @@ function tidy(root, n, pid, every = 3000, quiet = 120000, keep = 0) {
 // its own to start with (see buildAll). That one stays until the next Trial's or until the game is closed.
 function start(root) {
   if (forever()) return; try { sweep(root); } catch { }
+  if (!KEY.unlocked(root)) return console.log('Trials mod: no key for this PC, so it does nothing');
   try { const cfg = load(), files = cfg.enabled ? buildAll(cfg) : []; if (files.length) { place(root, files, '', true); console.log('Trials mod: the game starts with your choices on its Trials screens'); } } catch (e) { console.log('Trials mod: ' + e.message); }
 }
 
@@ -287,7 +289,7 @@ function follow(root, e, every = 3000, tries = 120) {
 const forever = () => process.env.DF_VER === 'forever' || /[\\/]versions[\\/]forever[\\/]/i.test(HERE);
 // b: the game's own request (POST /candidate/join). dest: where the backend sends it; its address is changed here.
 function join(b, root, dest) {
-  if (forever() || !b || b.gameType !== 'TRIALS' || !dest || dest.city || !dest.url) return null;
+  if (forever() || !KEY.unlocked(root) || !b || b.gameType !== 'TRIALS' || !dest || dest.city || !dest.url) return null;
   const id = (/\?HuntID=(\w+)/.exec(dest.url) || [])[1] || '', m = TRIAL.exec(id), cfg = load(), c = m && cfg[m[1]];
   const e = { at: new Date().toISOString(), tier: m ? TIER_NAME[m[1]] : '', trial: id };
   try { list(root, id, cfg.enabled && c); } catch (x) { console.log('Trials mod: ' + x.message); }

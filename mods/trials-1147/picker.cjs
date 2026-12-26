@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
 const FILES = path.join(__dirname, 'files');
+const KEY_FILE = path.join(__dirname, '..', 'key.cjs'), KEY = require(KEY_FILE);
 const MOD_FILES = ['trials1147.js', 'catalog.json', 'tables.bin', 'timer.bin', 'modlist.bin'];
 const TRIALS = require(path.join(FILES, 'trials1147.js'));
 const MARK = 'TRIALS-MOD-1147';
@@ -32,7 +33,7 @@ const same = (a, b) => { try { return fs.readFileSync(a).equals(fs.readFileSync(
 function hooked(root) { return fs.readFileSync(recorderOf(root), 'utf8').includes(MARK); }
 // Puts the mod's files and its two backend lines in place. Returns true when the running backend must be restarted.
 function install(root) {
-  const f = recorderOf(root), t = fs.readFileSync(f, 'utf8'); let changed = false;
+  KEY.need(root); const f = recorderOf(root), t = fs.readFileSync(f, 'utf8'); let changed = false;
   const plain = unhook(t), nl = plain.includes('\r\n') ? '\r\n' : '\n';
   if ((plain.match(ANCHOR) || []).length !== 1 || (plain.match(START_ANCHOR) || []).length !== 1) throw new Error('This version of the server files is not known to the mod (backend\\recorder-1147.js looks different). Nothing was changed.');
   const want = plain.replace(ANCHOR, (line, pad) => line + nl + pad + HOOK).replace(START_ANCHOR, (line) => line + nl + START_HOOK);
@@ -40,7 +41,7 @@ function install(root) {
   const there = t.split(/\r?\n/).filter((l) => l.includes(MARK)).map((l) => l.trim());
   if (there.length !== 2 || there[0] !== START_HOOK || there[1] !== HOOK) { writeSafe(f, want); changed = true; }
   fs.mkdirSync(modDir(root), { recursive: true });
-  for (const n of MOD_FILES) { const s = path.join(FILES, n), d = path.join(modDir(root), n); if (!same(s, d)) { writeSafe(d, fs.readFileSync(s)); changed = true; } }
+  for (const n of [...MOD_FILES, 'key.cjs']) { const s = n === 'key.cjs' ? KEY_FILE : path.join(FILES, n), d = path.join(modDir(root), n); if (!same(s, d)) { writeSafe(d, fs.readFileSync(s)); changed = true; } }
   return changed;
 }
 function remove(root) {
@@ -64,7 +65,7 @@ function lastHunts(root) { try { const l = JSON.parse(fs.readFileSync(path.join(
 // One text file with everything needed to see why the mod had no effect. No names, no accounts: the Windows user name is cut out.
 function report(root, dir = __dirname) {
   const out = [], add = (t) => out.push(t), st = status(root), stat = (f) => { try { const s = fs.statSync(f); return `${s.size} bytes, ${s.mtime.toISOString()}`; } catch { return 'missing'; } };
-  add('Trials report ' + new Date().toISOString()); add(JSON.stringify({ ...st, root: undefined, hunts: undefined }));
+  add('Trials report ' + new Date().toISOString()); add(JSON.stringify({ ...st, root: undefined, hunts: undefined, key: KEY.unlocked(root) }));
   let v = ''; try { v = fs.readFileSync(path.join(root, '.package-version'), 'utf8').trim(); } catch { } add('server files: ' + v + '; recorder ' + stat(recorderOf(root)));
   for (const n of [...MOD_FILES, 'config.json']) add(`${n}: ${stat(path.join(modDir(root), n))}`);
   add('config: ' + JSON.stringify(readConfig(root))); add('last hunts: ' + JSON.stringify(lastHunts(root), null, 1));
@@ -102,7 +103,7 @@ function status(root) {
   return { root, installed: hook && config, undone: config && !hook, running, needRestart, keeps: keepsFiles(root), hunts: lastHunts(root) };
 }
 function apply(root, raw) {
-  const cfg = TRIALS.clean(raw);
+  KEY.need(root); const cfg = TRIALS.clean(raw);
   for (const tier of TRIALS.TIERS) for (let i = 1; i <= 22; i++) TRIALS.build(cfg, `Arena_MatchmakerHunt_${tier}_New_${String(i).padStart(3, '0')}`);   // everything must build before anything is written
   TRIALS.buildAll(cfg);
   const probe = path.join(TRIALS.paksDir(root), 'trials1147-test.tmp');
