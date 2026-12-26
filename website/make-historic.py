@@ -2,12 +2,14 @@
 # Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
 #   python3 make-historic.py <database/allData.json of Dauntless-Leaderboards>
 # The data is from https://dauntless-leaderboards.com (Copyright 2024 Pierre-Yves Flamand, Apache License 2.0). This keeps
-# the best 100 of each behemoth, with and without Tempest, every Slayer once, and leaves out the account ids.
+# the best 100 of each behemoth, for each choice of omnicells, every Slayer once, and leaves out the account ids.
 import json, sys, os
+from itertools import combinations
 d = json.load(open(sys.argv[1], encoding='utf8'))
 FIRST, LAST = 108, 281  # the trial weeks that are kept: from 2021-08-05 until the Awakening update
 WEAPONS = ['', 'Hammer', 'Axe', 'Sword', 'Chain Blades', 'War Pike', 'Ostian Repeaters', 'Aether Strikers']
 OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', 'Tempest']
+CHOICE = (6, 2, 3, 1)  # Tempest, Revenant, Discipline, Bastion
 SOLO = ['all', 'hammer', 'axe', 'sword', 'chainblades', 'repeaters', 'pike', 'strikers']
 names, index = [], {}
 def name(n):
@@ -31,7 +33,12 @@ for t in d['trials']:
 out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': names, 'trials': {}, 'gauntlet': {}}
 for (b, kind), l in runs.items():
     l.sort(key=lambda e: (e['completionTime'], e['day']))
-    keep = {id(e) for e in best(l)} | {id(e) for e in best([e for e in l if all(q['roleId'] != 6 for q in e['players'])])}
+    # The page can show only the runs with an omnicell, and leave out runs with others: the best 100 of each choice.
+    cells = {id(e): {q['roleId'] for q in e['players']} for e in l}; keep = set()
+    for only in (None, *CHOICE):
+        for n in range(len(CHOICE) + 1):
+            for without in combinations([c for c in CHOICE if c != only], n):
+                keep |= {id(e) for e in best(e for e in l if (only is None or only in cells[id(e)]) and not cells[id(e)] & set(without))}
     rows = [[e['completionTime'], e['day'], [v for q in e['players'] for v in (name(called[q['playerId']]), q['weaponId'], q['roleId'] or 0)]] for e in l if id(e) in keep]
     if rows: out['trials'].setdefault(next(x['name'] for x in d['behemoths'] if x['id'] == b), {})[kind] = rows
 end = next(t['info']['endAt'] for t in d['trials'] if t['info']['week'] == LAST)[:10]
