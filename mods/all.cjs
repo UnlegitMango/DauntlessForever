@@ -1,13 +1,14 @@
-// Dauntless Forever - the Heroic Escalation, Trials and Gauntlet mods for Dauntless 1.14.7 on one page
+// Dauntless Forever - the Heroic Escalation, Trials and Gauntlet mods and more for Dauntless 1.14.7 on one page
 // Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
 //   node all.cjs [package folder]            opens the page
-//   node all.cjs --remove [package folder]   takes all three mods out again
+//   node all.cjs --remove [package folder]   takes all mods out again
 'use strict';
 const fs = require('fs'), path = require('path');
 const KEY = require('./key.cjs');
-const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147']]
+const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['extras', 'Mods', 'extras-1147']]
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
-// The page around the three mods: the tabs, and each mod's own page in a frame of its own. All three stay open, so a
+const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. The Mods tab has none.
+// The page around the three mods: the tabs, and each mod's own page in a frame of its own. All of them stay open, so a
 // click on a tab only shows another one: nothing is loaded again and choices that are not saved yet stay as they are.
 const SHELL = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dauntless mods</title>
@@ -50,11 +51,11 @@ api('/pc').then(r=>$('code').textContent=r.pc,bad);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'))}};
 document.forms[0].onsubmit=async e=>{e.preventDefault();$('msg').textContent='';try{await api('/unlock',{key:$('k').value});location.reload()}catch(x){bad(x)}};
 </script></body></html>`;
-// The first save puts the files of all three in place, so the game has to be started again only once. A mod without
+// The first save of one of the three puts the files of all three in place, so the game has to be started again only once. A mod without
 // saved choices of its own changes nothing in the game.
 function installAll(root) {
-  let changed = false; for (const m of MODS) if (m.mod.install(root)) changed = true;
-  if (changed) for (const m of MODS) m.mod.filesChanged(root);
+  let changed = false; for (const m of HOOKED) if (m.mod.install(root)) changed = true;
+  if (changed) for (const m of HOOKED) m.mod.filesChanged(root);
 }
 function serve(root) {
   const apps = new Map(MODS.map((m) => [m.id, m.mod.app(root, { dir: __dirname, before: () => installAll(root) })]));
@@ -78,7 +79,7 @@ function removeAll(root) {
 }
 if (require.main === module) {
   const args = process.argv.slice(2), rm = args.includes('--remove');
-  try { const root = MODS[0].mod.findPackage(args.find((a) => !a.startsWith('--'))); if (rm) { removeAll(root); console.log('All three mods were removed from ' + root); } else serve(root); }
+  try { const root = MODS[0].mod.findPackage(args.find((a) => !a.startsWith('--'))); if (rm) { removeAll(root); console.log('All mods were removed from ' + root); } else serve(root); }
   catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 module.exports = { serve, installAll, removeAll };

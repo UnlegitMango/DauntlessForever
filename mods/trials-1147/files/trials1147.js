@@ -14,7 +14,7 @@ const HERE = __dirname;
 const KEY = require(fs.existsSync(path.join(HERE, 'key.cjs')) ? './key.cjs' : '../../key.cjs');
 const CONFIG = path.join(HERE, 'config.json');
 const MOUNT = '../../../Archon/Content/';
-const TIERS = ['Hard', 'Elite'], TIER_NAME = { Hard: 'Normal', Elite: 'Dauntless' };   // the game's files / the game's screens
+const TIERS = ['Elite'], TIER_NAME = { Hard: 'Normal', Elite: 'Dauntless' };   // the game's files / the game's screens
 const tableOf = (tier) => `_shared/blueprints/data_generators/arena/arena_${tier.toLowerCase()}_matchmaker_hunts_new`;
 const SLOTS = 4, NO_REVIVE = 'HM_ZERO_SELF_REVIVE';
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8'));
@@ -22,10 +22,10 @@ const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.c
 
 // ---------------------------------------------------------------- settings
 // behemoth '' = the one the game offers; own false = the Trial's own modifiers; power = the behemoth's power (the game's
-// own Normal Trials have 600, Dauntless 650)
-const GAME_POWER = { Hard: 600, Elite: 650 }, POWER = 650, MAX_POWER = 2000;
-const tierDefaults = (tier) => ({ behemoth: '', power: POWER, own: false, modifiers: Array(SLOTS).fill(''), noRevive: tier === 'Elite' });
-function defaults() { return { enabled: true, timer: false, Hard: tierDefaults('Hard'), Elite: tierDefaults('Elite') }; }
+// own Dauntless Trials have 650). Normal Trials (Hard) are left as the game has them.
+const GAME_POWER = { Elite: 650 }, POWER = 650, MAX_POWER = 2000;
+const tierDefaults = () => ({ behemoth: '', power: POWER, own: false, modifiers: Array(SLOTS).fill(''), noRevive: true });
+function defaults() { return { enabled: true, timer: false, Elite: tierDefaults('Elite') }; }
 // Anything unknown falls back to the game's own behaviour, so a damaged file can never stop a hunt.
 function clean(c) {
   const d = defaults(); if (!c || typeof c !== 'object') return d;
@@ -144,7 +144,7 @@ function makePak(files) {
   foot.writeUInt32LE(0x5A6F12E1, 17); foot.writeUInt32LE(8, 21); foot.writeBigUInt64LE(BigInt(off), 25); foot.writeBigUInt64LE(BigInt(idx.length), 33); sha(idx).copy(foot, 41); foot.write('Zlib', 61, 'latin1');
   return Buffer.concat([...parts, idx, foot]);
 }
-// The files for one Trial (id = its row, such as Arena_MatchmakerHunt_Hard_New_001) with the choices for its difficulty.
+// The files for one Trial (id = its row, such as Arena_MatchmakerHunt_Elite_New_001) with the choices for its difficulty.
 const TRIAL = /^Arena_MatchmakerHunt_(Hard|Elite)_New_\d{3}$/;
 function build(cfg, id) {
   const m = TRIAL.exec(id), c = m && cfg[m[1]]; if (!c || !touched(m[1], c)) return [];
@@ -294,7 +294,7 @@ function join(b, root, dest) {
   const e = { at: new Date().toISOString(), tier: m ? TIER_NAME[m[1]] : '', trial: id };
   try { list(root, id, cfg.enabled && c); } catch (x) { console.log('Trials mod: ' + x.message); }
   if (!cfg.enabled || !c || !touched(m[1], c)) {
-    following++; e.skipped = !cfg.enabled ? 'the mod is switched off' : c ? 'nothing is chosen for this difficulty' : 'an unknown Trial';
+    following++; e.skipped = !cfg.enabled ? 'the mod is switched off' : c ? 'nothing is chosen for this difficulty' : m ? 'a Normal Trial, which the mod leaves alone' : 'an unknown Trial';
     try { place(root, []); } catch (x) { e.error = x.message; } note(e); return null;
   }
   const key = id + JSON.stringify(c), before = now;

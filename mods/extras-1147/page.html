@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mods</title>
+<style>
+:root{--bg:#0e141b;--card:#17202a;--line:#2a3846;--text:#e6edf3;--dim:#93a4b4;--accent:#6cc7f0;--bad:#f08a7a;--ok:#7fd8a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif;padding-bottom:110px}
+main{max-width:1060px;margin:0 auto;padding:28px 20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 4px}p{margin:0 0 12px;color:var(--dim)}
+button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}button{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pic{width:68px;height:68px;margin:-8px -8px -8px -10px;object-fit:contain;flex:none}.beh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:58px;padding:6px 10px}.beh span{flex:1;min-width:0}.beh:after{content:"▾";color:var(--dim)}.beh:disabled{opacity:.5;cursor:default}
+.dim{color:var(--dim);font-size:13px}.beh small,.tile small{display:block;color:var(--dim);font-size:13px}
+dialog{width:min(860px,94vw);height:min(720px,88vh);padding:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
+.dtop{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--line)}.dtop input{flex:1;min-width:0}#tiles{overflow:auto;padding:4px 14px 14px}#tiles h3{font-size:14px;margin:14px 0 8px;color:var(--dim)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}.tabs [aria-pressed=true]{border-color:var(--accent);background:#22303d}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.tile{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px;min-height:58px}.tile[aria-pressed=true]{border-color:var(--accent);background:#22303d}
+.need{color:#e7c46a;font-size:13px}label.check{display:flex;gap:8px;align-items:center;margin:12px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px solid var(--line)}footer>div{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center}
+#msg{flex:1;font-size:14px}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}#save{background:var(--accent);border-color:var(--accent);color:#06202e;font-weight:600}
+.note{border:1px solid #6b5a2a;background:#2a2416;border-radius:8px;padding:10px 14px;margin:14px 0;color:#eddcae}
+@media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
+.trials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.trial{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.trial h2{margin:0 0 10px}.trial h3{font-size:14px;margin:16px 0 6px;color:var(--dim)}.trial select{width:100%}.mod{margin-top:8px}.mod .dim{margin-top:4px}
+@media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}}
+.top{display:flex;gap:18px;align-items:center;margin-bottom:18px}.top img{flex:none;filter:drop-shadow(0 2px 8px #000a)}.top h1{font-size:30px}.top p{margin:0}@media(max-width:560px){.top{gap:12px}.top img{width:60px;height:60px}}
+main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1130px){main{margin:0 auto;border-radius:0}}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;background:#121a22}.card p{margin:6px 0 0}.card .name{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;cursor:pointer}.card .opt{display:flex;align-items:center;gap:10px;margin-top:12px}
+.switch{appearance:none;flex:none;width:46px;height:26px;margin:0;padding:0;border-radius:13px;background:#2a3846;border:0;position:relative;cursor:pointer}.switch:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#e6edf3;transition:left .12s}.switch:checked{background:#3d9ccb}.switch:checked:before{left:23px}
+</style></head><body><main>
+<div class="top"><img id="symbol" alt="" width="84" height="84"><div><h1>Mods</h1><p>Extra mods for Dauntless 1.14.7. Turn them on or off here; it counts from the next time you start the game.</p></div></div><div id="notes"></div>
+<div id="mods" style="margin-top:22px"></div>
+<p class="dim" id="others"></p><button type="button" id="report">Make a report</button>
+</main><footer><div><span id="msg" role="status"></span><button id="gone">Remove all</button><button id="save">Save</button></div></footer>
+<script>
+const $=i=>document.getElementById(i),key=location.search;let S,C;$('symbol').src='symbol.webp'+key;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+const api=async(p,b)=>{let r;try{r=await fetch(location.pathname.replace(/\/$/,'')+p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const dirty=()=>{say('Not saved yet');draw()},any=()=>Object.values(C).some(c=>c.on);
+function draw(){const s=S.status,n=[],box=t=>n.push(el('div',{className:'note',textContent:t}));
+ if(!s.ue4ss)box('These mods need UE4SS, which is not installed yet. When you save with a mod turned on, the launcher\'s own tool downloads it from GitHub. That can take a minute.');
+ if(s.own.length)box('You already had your own copy of: '+s.own.join(', ')+'. It is used as it is, and never deleted from here.');
+ $('notes').replaceChildren(...n);
+ $('mods').replaceChildren(...S.mods.map(m=>{const c=C[m.id],i=el('input',{type:'checkbox',className:'switch',checked:c.on,onchange(){c.on=i.checked;dirty();document.querySelector('[data-at="'+m.id+'"]').focus()}});i.dataset.at=m.id;
+  const d=el('div',{className:'card'},el('label',{className:'name'},i,m.name),el('p',{textContent:m.about}));
+  if(m.keys)d.append(el('p',{className:'dim',textContent:m.keys}));
+  if(m.note&&c.on)d.append(el('p',{className:'need',textContent:m.note}));
+  if(m.option&&c.on){const o=el('select',{},...m.option.values.map(v=>el('option',{value:v,textContent:v})));o.value=c.value;o.onchange=()=>{c.value=o.value;dirty()};d.append(el('label',{className:'opt'},m.option.label,o))}
+  return d}));
+ $('others').textContent=s.others.length?'Other UE4SS mods that are turned on in the launcher: '+s.others.join(', ')+'. Saving with a mod on also turns on the launcher\'s Modded mode, so these run too.':'Saving with a mod on also turns on Modded mode in the launcher, for your game and your own servers.'}
+const take=r=>{S=r;C=structuredClone(r.choices);draw()};
+$('save').onclick=async()=>{$('save').disabled=true;say(any()&&!S.status.ue4ss?'Getting UE4SS...':'Saving...');try{take(await api('/apply',C));say(S.status.running?'Saved. Close the game and press Play again.':'Saved. It counts the next time you press Play.','ok')}catch(e){say(e.message,'bad')}$('save').disabled=false};
+$('gone').onclick=async()=>{if(!confirm('Turn these mods off and remove their files and settings?'))return;try{take(await api('/remove',{}));say('Removed.','ok')}catch(e){say(e.message,'bad')}};
+$('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
+async function refresh(){if(!S||$('msg').textContent.includes('Not saved yet')||$('save').disabled)return;try{take(await api('/state'))}catch{}}
+api('/state').then(take).catch(e=>{say(e.message,'bad');$('save').disabled=$('gone').disabled=true});
+</script></body></html>

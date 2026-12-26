@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SmartFightOverlay for OBS</title>
+<!--
+  OBS: add a Browser Source, tick "Local file", pick this file.
+  Set Width / Height to your screen size (for example 1920 x 1080) and fit the source to the canvas.
+  The meter, part list and health bar appear where they are on your screen, while the overlay's
+  "Show in OBS" setting is on (Ctrl+Shift+O). This page only reads data\obs.json (it holds the pictures).
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #stage img { position: absolute; display: none; image-rendering: auto; }
+  #clock { position: absolute; z-index: 1; display: none; white-space: pre; font-family: Consolas, monospace; }
+  #note { position: absolute; left: 12px; top: 12px; display: none; padding: 8px 12px; border-radius: 6px;
+          font: 14px "Segoe UI", sans-serif; color: #fff; background: rgba(20, 24, 30, 0.85); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="clock"></div></div>
+<div id="note"></div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var note = document.getElementById('note');
+  var imgs = {};            // id -> { el, v }
+  var screenW = 1920, screenH = 1080;
+  var everRead = false, fails = 0;
+  var clockEl = document.getElementById('clock');
+  var clock = null, lastShown = 0;      // the meter's clock: drawn here, 60 times a second
+
+  function pad(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
+  // the same text as the overlay's clock
+  function clockText(c, shown) {
+    if (c.ms) {
+      var tm = Math.round(shown * 1000), ts = Math.floor(tm / 1000);
+      return c.label + ' ' + pad(Math.floor(ts / 60), 2) + ':' + pad(ts % 60, 2) + '.' + pad(tm % 1000, 3);
+    }
+    var t = Math.floor(shown);
+    return c.label + ' ' + Math.floor(t / 60) + ':' + pad(t % 60, 2);
+  }
+  function drawClock() {
+    var m = imgs.meter;
+    if (clock && m && m.el.style.display === 'block') {
+      var shown = clock.el;
+      if (clock.run) {
+        shown = clock.el + (Date.now() - clock.at) / 1000;
+        if (shown < lastShown && lastShown - shown < 1) shown = lastShown;     // never tick backwards by a hair
+      }
+      lastShown = shown;
+      var txt = clockText(clock, shown);
+      if (clockEl.textContent !== txt) clockEl.textContent = txt;
+      clockEl.style.display = 'block';
+    } else if (clockEl.style.display !== 'none') {
+      clockEl.style.display = 'none';
+    }
+    requestAnimationFrame(drawClock);
+  }
+  function setClock(w) {
+    var c = w.clock;
+    clock = c || null;
+    if (!c) return;
+    clockEl.style.left = (w.x + c.x) + 'px'; clockEl.style.top = (w.y + c.y) + 'px';
+    clockEl.style.fontSize = c.fs + 'px'; clockEl.style.lineHeight = c.lh + 'px'; clockEl.style.color = c.color;
+    var k = c.fs / 22;
+    clockEl.style.textShadow = (k).toFixed(2) + 'px ' + (k).toFixed(2) + 'px ' + (3 * k / 2).toFixed(2) + 'px #000';
+  }
+
+  function show(text) { note.textContent = text; note.style.display = text ? 'block' : 'none'; }
+
+  function fit() {
+    var k = Math.min(window.innerWidth / screenW, window.innerHeight / screenH);
+    stage.style.width = screenW + 'px'; stage.style.height = screenH + 'px';
+    stage.style.transform = 'scale(' + k + ')';
+  }
+  window.addEventListener('resize', fit);
+
+  function img(id) {
+    if (!imgs[id]) {
+      var el = document.createElement('img');
+      stage.appendChild(el);
+      imgs[id] = { el: el, v: -1 };
+    }
+    return imgs[id];
+  }
+
+  function hideAll() { for (var id in imgs) imgs[id].el.style.display = 'none'; clock = null; }
+
+  function apply(d) {
+    if (!d || !d.on || !d.win || Date.now() - d.t > 3000) { hideAll(); return; }   // off, or the overlay stopped
+    if (d.w > 0 && d.h > 0 && (d.w !== screenW || d.h !== screenH)) { screenW = d.w; screenH = d.h; fit(); }
+    var seen = {};
+    d.win.forEach(function (w) {
+      var it = img(w.id); seen[w.id] = true;
+      if (w.id === 'meter') setClock(w.on ? w : {});
+      if (!w.on) { it.el.style.display = 'none'; return; }
+      it.el.style.left = w.x + 'px'; it.el.style.top = w.y + 'px';
+      if (it.v !== w.v && w.img && it.want !== w.v) {
+        // decode the new picture first and swap it in only once it is ready: no flicker
+        var next = new Image(), v = w.v;
+        it.want = v;
+        next.onload = function () { if (it.want === v) { it.el.src = next.src; it.v = v; it.el.style.display = 'block'; } };
+        next.src = 'data:image/png;base64,' + w.img;
+      } else if (it.el.src && it.v === w.v) {
+        it.el.style.display = 'block';
+      }
+    });
+    for (var id in imgs) if (!seen[id]) imgs[id].el.style.display = 'none';
+  }
+
+  function poll() {
+    fetch('data/obs.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { everRead = true; fails = 0; show(''); apply(d); })
+      .catch(function () {
+        fails++;
+        if (fails > 10) hideAll();
+        if (!everRead && fails > 10) show('SmartFightOverlay: nothing to show yet. Turn on "Show in OBS" in the overlay settings (Ctrl+Shift+O). This page must be an OBS Browser Source with "Local file", in the mod folder.');
+      })
+      .then(function () { setTimeout(poll, 50); });
+  }
+  fit();
+  poll();
+  requestAnimationFrame(drawClock);
+})();
+</script>
+</body>
+</html>

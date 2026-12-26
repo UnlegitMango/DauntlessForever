@@ -1,6 +1,6 @@
 @echo off
-title Remove all three mods for Dauntless 1.14.7
-rem Takes the Heroic Escalation, Trials and Gauntlet mods out of the 1.14.7 server files again. Close the game first. Uses the launcher's own Node.js (its path is in the 1.14.7 config.json).
+title Remove all mods for Dauntless 1.14.7
+rem Takes the Heroic Escalation, Trials and Gauntlet mods and those of the Mods tab out of the 1.14.7 server files again. Close the game first. Uses the launcher's own Node.js (its path is in the 1.14.7 config.json).
 rem If 1.14.7 is not found by itself, drag its server files folder onto this file.
 set "NODE="
 set "DF_PKG=%~1"

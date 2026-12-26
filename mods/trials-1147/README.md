@@ -1,8 +1,8 @@
 # Trials mod (Dauntless 1.14.7)
 
-- **Pick the behemoth** of the Normal and the Dauntless Trial: any of 87, not only the 22 of the Trials rotation.
-- **Behemoth power:** 650 on both difficulties, for every behemoth, unless you type another number. (The game itself uses
-  600 on Normal and 650 on Dauntless.)
+- **Pick the behemoth** of the Dauntless Trial: any of 87, not only the 22 of the Trials rotation.
+- **Behemoth power:** 650 for every behemoth, unless you type another number.
+- Normal Trials are left as the game has them.
 - **Pick the modifiers:** keep this week's, or choose up to four, with or without self-revives.
 - **Timer with hundredths** (off until you tick it): 03:27.45 instead of 03:27 during a Trial. Counts from the next game
   start. This is the TrialTimer1147 mod, built in; its own installer is not needed. If you did install that one, take it
@@ -17,7 +17,7 @@ top right stayed empty (cause not found yet; the game's own data for it looks co
 2. If the page says "Keep my server files" is off, press **Turn it on**. While it is off, the launcher takes the mod out
    again every time it starts.
 3. Choose, press **Save**. The first time, close the game and press Play again.
-4. Start this week's Trial, on the difficulty you made choices for.
+4. Start this week's Trial on Dauntless.
 
 Later changes count from the next Trial, without a restart. **Remove mod** on the page, or `UNINSTALL.bat` (close the game
 first), takes everything out again. Do that before running the launcher's set-up or repair for 1.14.7.
@@ -27,8 +27,6 @@ into this folder (your Windows user name is cut out).
 
 ## Good to know
 
-- Because of the 650, a Normal Trial counts as changed even when you pick nothing. Type 600 to get the game's own back.
-  Only the power changes: the health scaling of Normal and Dauntless stays as it was.
 - The game gives a behemoth the Trial's power only if the name in its table matches the behemoth. 17 of the picks (nearly
   all Heroic versions) report another name and used to fight with a power of their own (often 140 to 420). Fixed; the
   power itself has not been measured in a running game yet.
