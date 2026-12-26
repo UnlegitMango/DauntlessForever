@@ -32,9 +32,10 @@ into this folder (your Windows user name is cut out).
 - The game gives a behemoth the Trial's power only if the name in its table matches the behemoth. 17 of the picks (nearly
   all Heroic versions) report another name and used to fight with a power of their own (often 140 to 420). Fixed; the
   power itself has not been measured in a running game yet.
-- The Trials screen in Ramsgate and the modifier list at the top during the fight show what was saved when you pressed
-  Play (not yet confirmed in a running game). The fight itself uses a change from the next Trial on; those lists only
-  after a game restart. People who join you see this week's.
+- The modifier list at the top during the fight follows what the hunt server really uses, also after a change in Ramsgate:
+  the mod leaves empty files with the modifiers' names in `Paks\TrialsMod1147`, and the changed list looks for them (see
+  `source/trial-modifiers-1147.cjs`; not yet confirmed in a running game). The Trials screen in Ramsgate still shows what
+  was saved when you pressed Play. People who join you see this week's.
 - It works for Trials your own PC hosts, for everyone in them. Infinite and other people's hosts are not affected.
 - A behemoth picked here wins over the launcher's "Trial boss" Game Rule.
 - Behemoths outside the "Trials" tab were never made for this arena. Escalation bosses are the most likely to misbehave.

@@ -55,7 +55,7 @@ function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
   else t=when+': '+h.got+' heroic'+(h.asked!==h.got?' (the game asked for '+h.asked+')':'')+'. '+({yes:'The hunt server loaded your behemoths and amps.',no:'The hunt server started WITHOUT your behemoths and amps. Please make a report.',failed:'The hunt server refused your behemoths and amps. Please make a report.'}[h.loaded]||(h.error?'It ran without your behemoths and amps: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your behemoths and amps.')}
  $('last').textContent=t}
 function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
-const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
+const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:''});let n=0;i.onerror=()=>{if(n++<4)setTimeout(()=>{i.src=i.src.replace(/&try=\d+$/,'')+'&try='+n},300*n);else i.remove()};return i};
 const face=(v,t)=>{const b=cat.behemoths[v];return b?[pic(v),el('span',{},b.name,el('small',{textContent:b.element+(heroic()?.behemoths.includes(v)?' · usual in this heroic':'')}))]:[el('span',{textContent:t})]};
 let shown=()=>{},tab='All';
 // Like select(), for behemoths: a button that opens the icons.

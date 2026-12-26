@@ -282,13 +282,13 @@ function paksDir(root) {
 }
 const mine = (dir) => fs.readdirSync(dir).map((name) => ({ name, m: OURS.exec(name) })).filter((x) => x.m).map((x) => ({ name: x.name, off: !!x.m[1], n: Number(x.m[2]) })).sort((a, b) => a.n - b.n);
 // Takes our paks up to number max out; returns how many could not go yet because a game or server has them open.
-function sweep(root, max = Infinity) {
+function sweep(root, max = Infinity, keep = 0) {
   let left = 0; const dir = paksDir(root);
-  for (const x of mine(dir)) if (x.n <= max) try { fs.rmSync(path.join(dir, x.name), { force: true }); } catch { left++; }
+  for (const x of mine(dir)) if (x.n <= max && x.n !== keep) try { fs.rmSync(path.join(dir, x.name), { force: true }); } catch { left++; }
   return left;
 }
 const originals = () => Object.entries(tables());
-let last = 100, now = null;
+let last = 100, now = null, held = 0;   // held = the pak the game itself started with: it loads from it as long as it runs
 // files: what the next hunt server should load on top of the game, [] = nothing. key: the same queue again within a
 // minute (a party, a retry) keeps the file, because a server may be starting with it right now.
 function place(root, files, key = '', hold = false) {
@@ -299,23 +299,23 @@ function place(root, files, key = '', hold = false) {
   let used = 0; try { used = Number(fs.readFileSync(TIDY, 'utf8')) || 0; } catch { }   // a helper of the session before may still be at it: go above its number
   const n = last = Math.max(last, used, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
   try { fs.writeFileSync(f + '.tmp', makePak([...all])); fs.renameSync(f + '.tmp', f); } catch (e) { fs.rmSync(f + '.tmp', { force: true }); throw new Error('the game\'s Paks folder cannot be written: ' + e.code); }
-  now = { key, at: Date.now(), name, n }; tidyLater(root, n, hold); return now;
+  if (hold) held = n; now = { key, at: Date.now(), name, n }; tidyLater(root, n, hold); return now;
 }
 // A small helper of its own takes the paks out again: two minutes after the last hunt, or once the game is closed. It
 // is started through a second process, so closing the game's processes does not take it along.
 function tidyLater(root, n, hold) {
   fs.writeFileSync(TIDY, String(n));
-  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid), hold ? 'hold' : ''], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
+  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid), hold ? 'hold' : String(held)], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
 }
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
-function tidy(root, n, pid, every = 3000, quiet = 120000) {
+function tidy(root, n, pid, every = 3000, quiet = 120000, keep = 0) {
   let since = Date.now();
   const look = () => {
     let newest = ''; try { newest = fs.readFileSync(TIDY, 'utf8'); } catch { }
     if (newest && Number(newest) > n) return;                                 // a later hunt's helper does it all
     const up = alive(pid);
     if (up && ['wanted.json', 'server_hunt.json'].some((f) => fs.existsSync(path.join(root, 'data', f)))) since = Date.now();
-    if (!up || Date.now() - since >= quiet) { try { if (!sweep(root, n)) return; } catch { return; } }
+    if (!up || Date.now() - since >= quiet) { try { if (!sweep(root, n, up ? keep : 0) && !(up && keep)) return; } catch { return; } }
     setTimeout(look, every);
   };
   look();
@@ -451,6 +451,6 @@ function join(b, root, dest, p) {
 if (require.main === module) {
   const [mode, root, n, pid, hold] = process.argv.slice(2);
   if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid, hold || ''], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
-  else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold ? Infinity : 120000);
+  else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold === 'hold' ? Infinity : 120000, Number(hold) || 0);
 }
 module.exports = { join, start, service, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, copyOf, levelAt, officialAt, countOf, access, build, buildAll, place, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, MAX, LIMIT, LOOP, CYCLE, HP, OWN, ARENAS, CONFIG };

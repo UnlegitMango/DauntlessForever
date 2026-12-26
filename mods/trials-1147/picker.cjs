@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
 const FILES = path.join(__dirname, 'files');
-const MOD_FILES = ['trials1147.js', 'catalog.json', 'tables.bin', 'timer.bin'];
+const MOD_FILES = ['trials1147.js', 'catalog.json', 'tables.bin', 'timer.bin', 'modlist.bin'];
 const TRIALS = require(path.join(FILES, 'trials1147.js'));
 const MARK = 'TRIALS-MOD-1147';
 const ANCHOR = /^([ \t]*)const dest = destinationFor\(b\);[^\r\n]*/gm;
@@ -69,6 +69,7 @@ function report(root, dir = __dirname) {
   for (const n of [...MOD_FILES, 'config.json']) add(`${n}: ${stat(path.join(modDir(root), n))}`);
   add('config: ' + JSON.stringify(readConfig(root))); add('last hunts: ' + JSON.stringify(lastHunts(root), null, 1));
   try { const d = TRIALS.paksDir(root); add('paks in the game folder: ' + fs.readdirSync(d).filter((n) => /\.(pak|tmp)$|^~/i.test(n) && !/^Archon_/.test(n)).map((n) => n + ' ' + stat(path.join(d, n))).join('; ')); } catch (e) { add('Paks folder: ' + e.message); }
+  try { add('modifiers for the list on screen: ' + fs.readdirSync(TRIALS.listDir(root)).join(', ')); } catch { add('modifiers for the list on screen: none now'); }
   const pick = (f, re, max) => { const l = TRIALS.readLog(f, 3e7).split(/\r?\n/).filter((x) => re.test(x)); add(`\n== ${path.basename(path.dirname(f))}/${path.basename(f)} (${stat(f)}), ${l.length} matching lines`); l.slice(0, max).forEach((x) => add(x.slice(0, 400))); };
   const logs = path.join(root, 'logs'), dirs = [logs]; try { dirs.push(...fs.readdirSync(logs).filter((n) => /^server_run_/.test(n)).sort().slice(-4).map((n) => path.join(logs, n))); } catch { }
   pick(path.join(logs, 'recorder.out.log'), /Trials mod|candidate\/join|Arena_/i, 60);

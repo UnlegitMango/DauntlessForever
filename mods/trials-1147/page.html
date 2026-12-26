@@ -25,7 +25,7 @@ main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1
 </style></head><body><main>
 <div class="top"><img id="symbol" alt="" width="84" height="84"><div><h1>Trials</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next Trial you start.</p></div></div><div id="notes"></div>
 <h2>Last Trial</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
-<h2>Your Trials</h2><p>Start the Trial the game offers, on either difficulty; you fight the behemoth picked here. Changes count from your next Trial. The Trials screen and the modifier list at the top during the fight only catch up the next time you start the game.</p><div class="trials" id="trials"></div>
+<h2>Your Trials</h2><p>Start the Trial the game offers, on either difficulty; you fight the behemoth picked here. Changes count from your next Trial. The modifier list at the top during the fight shows them too. Only the Trials screen in Ramsgate catches up the next time you start the game.</p><div class="trials" id="trials"></div>
 <h2>Timer</h2><label class="check"><input type="checkbox" id="timer"> Show hundredths of a second in Trials (03:27.45 instead of 03:27)</label><p class="dim">Only changes what your own screen shows. Turning it on or off counts from the next time you start the game.</p>
 </main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
 <script>
@@ -48,7 +48,7 @@ function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
   else t=when+': '+h.tier+' Trial, '+(cat.behemoths[h.behemoth]?.name||'its own behemoth')+', '+(h.modifiers?(h.modifiers.map(k=>k==='HM_ZERO_SELF_REVIVE'?'no self-revives':cat.modifiers[k]?.name||k).join(' + ')||'no modifiers'):'its own modifiers')+(h.power?', power '+h.power:'')+'. '+({yes:'The hunt server loaded your choices.',no:'The hunt server started WITHOUT your modifiers. Please make a report.',failed:'The hunt server refused your modifiers. Please make a report.'}[h.loaded]||(h.error?'It ran without your modifiers: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your choices.')}
  $('last').textContent=t}
 function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
-const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
+const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:''});let n=0;i.onerror=()=>{if(n++<4)setTimeout(()=>{i.src=i.src.replace(/&try=\d+$/,'')+'&try='+n},300*n);else i.remove()};return i};
 const face=(v,t)=>{const b=cat.behemoths[v];return b?[pic(v),el('span',{},b.name,el('small',{textContent:b.element}))]:[el('span',{textContent:t})]};
 const GROUPS=[['trial','Normally in Trials'],['heroic','Heroic'],['normal','Non-heroic'],['boss','Escalation bosses (untested in the Trials arena)'],['lesser','Lesser']],TAB={};for(const[k,t]of GROUPS)TAB[t]={trial:'Trials',boss:'Bosses'}[k]||t;
 let shown=()=>{},tab='All';
@@ -84,7 +84,7 @@ function draw(){
 $('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};
 $('timer').onchange=e=>{C.timer=e.target.checked;dirty()};
 $('reset').onclick=()=>{C=structuredClone(S.defaults);dirty()};
-$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?(!S.status.needRestart?'Saved. It counts from your next Trial; the modifier list on screen and the timer catch up after a game restart.':'Saved. Close the game and press Play again first.'):'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
+$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?(!S.status.needRestart?'Saved. It counts from your next Trial; the Trials screen in Ramsgate and the timer catch up after a game restart.':'Saved. Close the game and press Play again first.'):'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
 $('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
 $('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
 $('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;try{S.status=(await api('/remove',{})).status;C=structuredClone(S.defaults);draw();say('Removed. Saving here installs it again.','ok')}catch(e){say(e.message,'bad')}};

@@ -153,7 +153,7 @@ function build(cfg, id) {
 // For the game itself: it looks the list at the top of the screen and the Trials screen up in its own copy of the tables,
 // which it loads once, at its start. Every Trial of a difficulty gets the choices, because any of them can be on offer.
 // The Trials timer with hundredths is a piece of the game's screen (see source/trial-timer-1147.cjs), so it is only here.
-const TIMER = 'UI/HUD/Arena/arena_timer_bpw';
+const TIMER = 'UI/HUD/Arena/arena_timer_bpw', MODLIST = 'UI/HUD/Arena/w_hud_modifier_list';
 function buildAll(cfg) {
   const f = tables(), files = [];
   for (const tier of TIERS) {
@@ -161,6 +161,7 @@ function buildAll(cfg) {
     const n = tableOf(tier), t = new Table(f[n + '.uasset'], f[n + '.uexp']); for (const row of t.rows.values()) patch(t, row, cfg[tier]);
     const o = t.bytes(); files.push([n + '.uasset', o.ua], [n + '.uexp', o.ue]);
   }
+  { const w = tables('modlist.bin'); files.push([MODLIST + '.uasset', w['patched.uasset']], [MODLIST + '.uexp', w['patched.uexp']]); }
   if (cfg.timer) { const w = tables('timer.bin'); files.push([TIMER + '.uasset', w.patched], [TIMER + '.uexp', w[TIMER + '.uexp']]); }
   return files;
 }
@@ -191,13 +192,13 @@ function paksDir(root) {
 }
 const mine = (dir) => fs.readdirSync(dir).map((name) => ({ name, m: OURS.exec(name) })).filter((x) => x.m).map((x) => ({ name: x.name, off: !!x.m[1], n: Number(x.m[2]) })).sort((a, b) => a.n - b.n);
 // Takes our paks up to number max out; returns how many could not go yet because a game or server has them open.
-function sweep(root, max = Infinity) {
-  let left = 0; const dir = paksDir(root);
-  for (const x of mine(dir)) if (x.n <= max) try { fs.rmSync(path.join(dir, x.name), { force: true }); } catch { left++; }
+function sweep(root, max = Infinity, keep = 0) {
+  let left = 0; const dir = paksDir(root); if (max === Infinity || !keep) unlist(root);
+  for (const x of mine(dir)) if (x.n <= max && x.n !== keep) try { fs.rmSync(path.join(dir, x.name), { force: true }); } catch { left++; }
   return left;
 }
-const originals = () => { const w = tables('timer.bin'); delete w.patched; return Object.entries({ ...tables(), ...w }); };
-let last = 100, now = null;
+const originals = () => Object.entries({ ...tables(), ...tables('timer.bin'), ...tables('modlist.bin') }).filter(([n]) => !n.startsWith('patched'));
+let last = 100, now = null, held = 0;   // held = the pak the game itself started with: it loads from it as long as it runs
 // files: what the next hunt server should load on top of the game, [] = nothing. key: the same queue again within a
 // minute (a party, a retry) keeps the file, because a server may be starting with it right now.
 function place(root, files, key = '', hold = false) {
@@ -208,23 +209,23 @@ function place(root, files, key = '', hold = false) {
   let used = 0; try { used = Number(fs.readFileSync(TIDY, 'utf8')) || 0; } catch { }   // a helper of the session before may still be at it: go above its number
   const n = last = Math.max(last, used, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
   try { fs.writeFileSync(f + '.tmp', makePak([...all])); fs.renameSync(f + '.tmp', f); } catch (e) { fs.rmSync(f + '.tmp', { force: true }); throw new Error('the game\'s Paks folder cannot be written: ' + e.code); }
-  now = { key, at: Date.now(), name, n }; tidyLater(root, n, hold); return now;
+  if (hold) held = n; now = { key, at: Date.now(), name, n }; tidyLater(root, n, hold); return now;
 }
 // A small helper of its own takes the paks out again: two minutes after the last hunt, or once the game is closed. It
 // is started through a second process, so closing the game's processes does not take it along.
 function tidyLater(root, n, hold) {
   fs.writeFileSync(TIDY, String(n));
-  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid), hold ? 'hold' : ''], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
+  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid), hold ? 'hold' : String(held)], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
 }
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
-function tidy(root, n, pid, every = 3000, quiet = 120000) {
+function tidy(root, n, pid, every = 3000, quiet = 120000, keep = 0) {
   let since = Date.now();
   const look = () => {
     let newest = ''; try { newest = fs.readFileSync(TIDY, 'utf8'); } catch { }
     if (newest && Number(newest) > n) return;                                 // a later hunt's helper does it all
     const up = alive(pid);
     if (up && ['wanted.json', 'server_hunt.json'].some((f) => fs.existsSync(path.join(root, 'data', f)))) since = Date.now();
-    if (!up || Date.now() - since >= quiet) { try { if (!sweep(root, n)) return; } catch { return; } }
+    if (!up || Date.now() - since >= quiet) { try { if (!sweep(root, n, up ? keep : 0) && !(up && keep)) return; } catch { return; } }
     setTimeout(look, every);
   };
   look();
@@ -234,6 +235,17 @@ function tidy(root, n, pid, every = 3000, quiet = 120000) {
 function start(root) {
   if (forever()) return; try { sweep(root); } catch { }
   try { const cfg = load(), files = cfg.enabled ? buildAll(cfg) : []; if (files.length) { place(root, files, '', true); console.log('Trials mod: the game starts with your choices on its Trials screens'); } } catch (e) { console.log('Trials mod: ' + e.message); }
+}
+
+// The modifier list at the top of the screen is drawn by the game, whose tables are as old as its start. Its changed list
+// (see source/trial-modifiers-1147.cjs) looks for files with the modifiers' names here: on.txt and one for each modifier.
+const listDir = (root) => path.join(paksDir(root), 'TrialsMod1147');
+function unlist(root) { try { fs.rmSync(listDir(root), { recursive: true, force: true }); } catch { } }
+function list(root, id, c) {
+  unlist(root); const m = TRIAL.exec(id); if (!m) return;
+  let l = c && c.own ? modifiersOf(c) : null;
+  if (!l) { const f = tables(), n = tableOf(m[1]), t = new Table(f[n + '.uasset'], f[n + '.uexp']), row = t.rows.get(id); if (!row) return; const g = t.get(row, 'Modifiers'); l = Array.from({ length: t.b.readUInt32LE(g.at) }, (_, i) => t.name(g.at + 4 + 8 * i)); }
+  const d = listDir(root); fs.mkdirSync(d, { recursive: true }); for (const x of [...l, 'on']) fs.writeFileSync(path.join(d, x + '.txt'), '');
 }
 
 // ---------------------------------------------------------------- what happened (last-hunts.json, shown on the page)
@@ -278,6 +290,7 @@ function join(b, root, dest) {
   if (forever() || !b || b.gameType !== 'TRIALS' || !dest || dest.city || !dest.url) return null;
   const id = (/\?HuntID=(\w+)/.exec(dest.url) || [])[1] || '', m = TRIAL.exec(id), cfg = load(), c = m && cfg[m[1]];
   const e = { at: new Date().toISOString(), tier: m ? TIER_NAME[m[1]] : '', trial: id };
+  try { list(root, id, cfg.enabled && c); } catch (x) { console.log('Trials mod: ' + x.message); }
   if (!cfg.enabled || !c || !touched(m[1], c)) {
     following++; e.skipped = !cfg.enabled ? 'the mod is switched off' : c ? 'nothing is chosen for this difficulty' : 'an unknown Trial';
     try { place(root, []); } catch (x) { e.error = x.message; } note(e); return null;
@@ -297,6 +310,6 @@ function join(b, root, dest) {
 if (require.main === module) {
   const [mode, root, n, pid, hold] = process.argv.slice(2);
   if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid, hold || ''], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
-  else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold ? Infinity : 120000);
+  else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold === 'hold' ? Infinity : 120000, Number(hold) || 0);
 }
-module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, build, buildAll, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, tableOf, Table, catalog, modifiersOf, TIERS, TIER_NAME, SLOTS, MAX_POWER, CONFIG };
+module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, build, buildAll, list, listDir, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, tableOf, Table, catalog, modifiersOf, TIERS, TIER_NAME, SLOTS, MAX_POWER, CONFIG };

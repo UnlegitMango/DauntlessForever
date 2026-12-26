@@ -59,7 +59,7 @@ function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
   else t+='Health x'+Math.round(h.scale.health*100)/100+'. '+h.rounds.map(r=>r.behemoths.map(k=>cat.behemoths[k]?.name||k).join(' and ')).join(', ')+'. '+({yes:'The hunt server loaded your level.',no:'The hunt server started WITHOUT your level. Please make a report.',failed:'The hunt server refused your level. Please make a report.'}[h.loaded]||(h.error?'It ran without your level: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your level.')}
  $('last').textContent=t}
 function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
-const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
+const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:''});let n=0;i.onerror=()=>{if(n++<4)setTimeout(()=>{i.src=i.src.replace(/&try=\d+$/,'')+'&try='+n},300*n);else i.remove()};return i};
 const face=(v,t)=>{const b=cat.behemoths[v];return b?[pic(v),el('span',{},b.name,el('small',{textContent:b.element}))]:[el('span',{textContent:t})]};
 const GROUPS=[['seen','Fought in Gauntlet'],['heroic','Heroic'],['normal','Non-heroic'],['boss','Escalation bosses (untested here)'],['lesser','Lesser']],TAB={};for(const[k,t]of GROUPS)TAB[t]={seen:'Gauntlet',boss:'Bosses'}[k]||t;
 let shown=()=>{},tab='All';
@@ -113,7 +113,7 @@ function modifiers(l,max,label,not=[]){return Array.from({length:Math.min(max,l.
 function round(l,r,i){const n='Round '+(i+1),R=l.rounds,b=[];
  for(let j=0;j<Math.min(S.MAX.behemoths,r.behemoths.length+1);j++){const v=r.behemoths[j]||'';b.push(choose(v,[...(j||r.behemoths.length>1?[['',[['',v?'Remove behemoth':'Add a second behemoth']]]]:[]),...L.beh],n+' behemoth '+(j+1),x=>{if(x)r.behemoths[j]=x;else r.behemoths.splice(j,1)}))}
  return el('div',{className:'round'},el('header',{},el('b',{textContent:n}),small('◀',n+': earlier',()=>{swap(R,i,i-1);settle(l)},!i),small('▶',n+': later',()=>{swap(R,i,i+1);settle(l)},i===R.length-1),small('✕','Delete '+n.toLowerCase(),()=>{R.splice(i,1);settle(l)},R.length<2)),
-  select(r.arena,[['',S.ARENAS.filter(a=>a===r.arena||a!==R[i-1]?.arena&&a!==R[i+1]?.arena).map(a=>[a,'Arena: '+a])]],n+' arena',a=>r.arena=a),...b,...modifiers(r.modifiers,S.MAX.modifiers,n+' modifier',l.modifiers))}
+  select(r.arena,[['',S.ARENAS.filter(a=>a!==R[i-1]?.arena).map(a=>[a,'Arena: '+a])]],n+' arena',a=>{r.arena=a;settle(l)}),...b,...modifiers(r.modifiers,S.MAX.modifiers,n+' modifier',l.modifiers))}
 function editor(){
  at=Math.min(at,total());const l=view(),O=isOwn(),V=C.levels,full=V.length>=S.MAX.levels,add=x=>{V.splice(at,0,x);at++;now=null},L0=O?0:cat.seasons[C.season].length;
  const n=el('input',{type:'number',id:'lvl',value:at,min:1,max:total(),ariaLabel:'Level'});n.onchange=()=>go(+n.value);

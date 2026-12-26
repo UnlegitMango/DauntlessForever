@@ -46,7 +46,8 @@ opened it there.
 - The HP multipliers change a behemoth's core health. A level's own health, its cycle's and the one for every behemoth are
   multiplied with each other. "Stonehide" doubles the health once more, by itself.
 - Cycles taken from a season bring their health and damage, not their small changes to parts, stagger and elements.
-- Two rounds in a row never use the same arena, because the game's own levels never do.
+- Two rounds in a row never use the same arena, because the game's own levels never do: the first round can be anywhere,
+  each later one in the two arenas the round before did not use. Changing a round moves the next one if they clash.
 - The game's own levels have five rounds and behemoth levels 10 to 24. Other numbers, escalation bosses, and behemoths
   outside the "Gauntlet" tab are untested. Some modifiers need a certain kind of behemoth and do nothing with others.
 - During a Gauntlet there is a `zzzzzzzzzzzzzzzz_Gauntlet1147_..._P.pak` in the game's `Archon\Content\Paks`. It goes away
