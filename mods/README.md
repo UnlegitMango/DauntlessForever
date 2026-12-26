@@ -15,6 +15,10 @@ After an update, open the page once: that brings the files of the mods you use u
 
 - **Coming from the separate mods?** Nothing to uninstall. Your settings are kept, and the old folders can be deleted.
 - **Turn one off:** untick **Mod on** on its tab, or press **Remove mod** there.
+- **Leaderboards tab:** the best runs of everybody, with weapon, omnicell and a link to the video. **Send a run** is there too;
+  a run shows after it has been checked. Names, weapons, times and links that you send are visible to everybody.
+- **Updates:** when there is a new version, the page says so at the top. **Update now** downloads what changed from GitHub
+  and carries on; your settings and your key stay. Nothing is downloaded before you press it.
 - **Mods tab:** Smart Fight Overlay, Trial Shield and Insta Wipe, each with a switch (see `extras-1147/README.md`).
 - **Take everything out:** close the game, then `UNINSTALL ALL.bat`. Do that before running the launcher's set-up or repair
   for 1.14.7.

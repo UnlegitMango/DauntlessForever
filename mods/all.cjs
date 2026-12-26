@@ -4,10 +4,11 @@
 //   node all.cjs --remove [package folder]   takes all mods out again
 'use strict';
 const fs = require('fs'), path = require('path');
-const KEY = require('./key.cjs');
-const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['extras', 'Mods', 'extras-1147']]
+const { spawn } = require('child_process');
+const KEY = require('./key.cjs'), UPDATE = require('./update.cjs');
+const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['leaderboard', 'Leaderboards', 'leaderboard-1147'], ['extras', 'Mods', 'extras-1147']]
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
-const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. The Mods tab has none.
+const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. The other tabs have none.
 // The page around the three mods: the tabs, and each mod's own page in a frame of its own. All of them stay open, so a
 // click on a tab only shows another one: nothing is loaded again and everything on it stays as it is.
 const SHELL = `<!DOCTYPE html>
@@ -19,8 +20,10 @@ a{display:flex;align-items:center;gap:9px;padding:9px 18px;color:#93a4b4;text-de
 a:hover,[aria-current]{color:#e6edf3}[aria-current]{border-color:#6cc7f0}a:focus-visible{outline:2px solid #6cc7f0;outline-offset:-3px;border-radius:6px}
 img{width:32px;height:32px;opacity:.75}a:hover img,[aria-current] img{opacity:1}a.unsaved:after{content:"not saved";font-size:12px;line-height:1;padding:4px 7px;border-radius:9px;background:#e7c46a;color:#1a1408}
 #frames{flex:1;position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}iframe.on{visibility:visible}
-@media(max-width:560px){nav>div{padding:0 6px;gap:0}a{flex:1;justify-content:center;padding:8px 5px;font-size:13px;line-height:1.2;gap:5px}a.unsaved:after{content:"";width:8px;height:8px;padding:0}img{width:24px;height:24px}}
-</style></head><body><nav id="mods" aria-label="Mods"><div>${MODS.map((m) => `<a href="#${m.id}"><img data-src="/${m.id}/symbol.webp" alt="">${m.name}</a>`).join('')}</div></nav><div id="frames"></div>
+#up{background:#1d3a4a;border-bottom:1px solid #2a3846}#up>div{max-width:1060px;margin:0 auto;padding:9px 20px;display:flex;gap:10px;align-items:center;font-size:14px}#up span{flex:1}button{font:inherit;color:#e6edf3;background:#17202a;border:1px solid #3a4c5d;border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}#now{background:#6cc7f0;border-color:#6cc7f0;color:#06202e;font-weight:600}button:focus-visible{outline:2px solid #6cc7f0;outline-offset:2px}
+@media(max-width:900px){nav>div{padding:0 6px;gap:0}a{padding:9px 10px}}
+@media(max-width:560px){nav>div{overflow-x:auto}a{flex-direction:column}a{flex:1;justify-content:center;padding:8px 5px;font-size:12px;line-height:1.15;gap:3px;text-align:center}a.unsaved:after{content:"";width:8px;height:8px;padding:0}img{width:24px;height:24px}}
+</style></head><body><nav id="mods" aria-label="Mods"><div>${MODS.map((m) => `<a href="#${m.id}"><img data-src="/${m.id}/symbol.webp" alt="">${m.name}</a>`).join('')}</div></nav><div id="up" role="status" hidden><div><span id="news"></span><button type="button" id="later">Later</button><button type="button" id="now">Update now</button></div></div><div id="frames"></div>
 <script>
 const key=location.search,tabs=[...document.querySelectorAll('#mods a')],frames=new Map();
 for(const a of tabs){const id=a.hash.slice(1),i=a.firstChild,f=document.createElement('iframe');i.src=i.dataset.src+key;f.title=a.textContent;f.src='/'+id+'/'+key;frames.set(id,f);
@@ -31,6 +34,13 @@ function show(first){const id=frames.has(location.hash.slice(1))?location.hash.s
  for(const[k,f]of frames)f.classList.toggle('on',k===id);if(first!==true)frames.get(id).contentWindow.refresh?.()}
 for(const a of tabs)a.onclick=e=>{e.preventDefault();history.replaceState(null,'',a.hash);show()};
 onhashchange=show;show(true);
+// A newer version on the internet? Nothing is changed until the button is pressed.
+const $=i=>document.getElementById(i),up=(o)=>fetch('/update'+key,o).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error);return j});
+up().then(r=>{if(!r.available)return;$('news').textContent='An update is available'+(r.news?': '+r.news:'.');$('up').hidden=false}).catch(()=>{});
+$('later').onclick=()=>$('up').hidden=true;
+$('now').onclick=async()=>{const n=$('news');if(document.querySelector('.busy')){n.textContent='Still saving. Press Update now again in a moment.';return}$('now').disabled=true;$('later').hidden=true;n.textContent='Updating...';
+ try{const v=(await up({method:'POST'})).version;for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,500));try{if((await up()).version===v){onbeforeunload=null;return location.reload()}}catch{}}n.textContent='Updated. Close the black window and start MODS.bat again.'}
+ catch(e){n.textContent='The update did not work: '+e.message;$('now').disabled=false;$('later').hidden=false}};
 onbeforeunload=e=>{if(document.querySelector('.unsaved,.busy'))e.preventDefault()};
 </script></body></html>`;
 // What the page shows until this PC has a key.
@@ -67,7 +77,7 @@ function refreshFiles(root) {
 function serve(root) {
   refreshFiles(root);
   const apps = new Map(MODS.map((m) => [m.id, m.mod.app(root, { dir: __dirname, before: () => installAll(root) })]));
-  return MODS[0].mod.listen('The mods', root, (u, q, s) => {
+  const srv = MODS[0].mod.listen('The mods', root, (u, q, s) => {
     const m = /^\/(\w+)(\/.*)$/.exec(u.pathname), app = m && apps.get(m[1]), icon = m && /^\/icons\/([a-z-]+\.webp)$/.exec(m[2]);
     const json = (c, o) => { s.writeHead(c, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
     if (u.pathname === '/pc') { try { return json(200, { pc: KEY.pcCode() }); } catch (e) { return json(500, { error: e.message }); } }
@@ -76,10 +86,22 @@ function serve(root) {
       return q.on('end', () => { try { KEY.unlock(root, JSON.parse(b).key); refreshFiles(root); json(200, {}); } catch (e) { json(400, { error: e.message }); } });
     }
     const open = KEY.unlocked(root); if (app && !open) return json(403, { error: 'These mods need a key for this PC.' });
+    if (u.pathname === '/update') {
+      if (!open) return json(403, { error: 'These mods need a key for this PC.' });
+      if (q.method !== 'POST') return UPDATE.check().then((r) => json(200, r));
+      return UPDATE.apply().then((version) => { s.on('finish', () => restart(srv, u, root)); json(200, { version }); }).catch((e) => json(500, { error: e.message }));
+    }
     if (!app) { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(open ? SHELL : LOCK); }
     if (q.method === 'GET' && icon) return apps.get('heroic')(new URL('/icons/' + icon[1], u), q, s);   // the pictures are the same for all
     app(new URL(m[2] + u.search, u), q, s);
   });
+  return srv;
+}
+// After an update: the new version takes over at the same address, in the same window.
+function restart(srv, u, root) {
+  const port = srv.address().port; srv.close(); if (srv.closeAllConnections) setTimeout(() => srv.closeAllConnections(), 200);
+  const c = spawn(process.execPath, [__filename, root], { stdio: 'inherit', env: { ...process.env, DF_MODS_ADDRESS: port + ' ' + u.searchParams.get('key') } });
+  c.on('exit', (code) => process.exit(code || 0)); c.on('error', (e) => { console.error(e.message); process.exit(1); });
 }
 function removeAll(root) {
   const bad = []; for (const m of MODS) try { m.mod.remove(root); } catch (e) { bad.push(e.message); }
