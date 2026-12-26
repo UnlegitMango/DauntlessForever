@@ -27,7 +27,7 @@ If you already did this with the last `leaderboard.gs.txt`, keep your sheet and 
 ## Every day
 
 New runs come in with the status `new`. Check them, then choose `approved` or `rejected` in the first column. Approved runs
-show on the website within about a minute. You can correct any field; the time is written like `3:27` or `3:27.45`.
+show on the website within about a minute. You can correct any field; the time is written like `3:27` or `3:27.456`.
 
 Anybody with the website can send runs, so nothing shows before you approve it. If 300 runs are waiting, no more are taken
 until you have worked through some. Delete rows you do not want.

@@ -24,8 +24,8 @@ function rows_(s) { var n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1,
 function answer_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function text_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n); }
 // 207.45 <-> 3:27.45
-function clock_(t) { var c = Math.round(t * 100), m = Math.floor(c / 6000), s = Math.floor(c % 6000 / 100), h = c % 100; return m + ':' + (s < 10 ? '0' : '') + s + (h ? '.' + (h < 10 ? '0' : '') + h : ''); }
-function seconds_(t) { var m = /^(\d{1,3}):(\d{1,2})(?:[.,](\d{1,2}))?$/.exec(String(t).trim()); return m ? Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number((m[3] + '0').slice(0, 2)) / 100 : 0) : 0; }
+function clock_(t) { var c = Math.round(t * 1000), m = Math.floor(c / 60000), s = Math.floor(c % 60000 / 1000), h = c % 1000; return m + ':' + (s < 10 ? '0' : '') + s + (h ? '.' + ('00' + h).slice(-3) : ''); }
+function seconds_(t) { var m = /^(\d{1,3}):(\d{1,2})(?:[.,](\d{1,3}))?$/.exec(String(t).trim()); return m ? Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number((m[3] + '00').slice(0, 3)) / 1000 : 0) : 0; }
 
 function doGet() {
   var out = [], rows = rows_(sheet_());

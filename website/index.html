@@ -10,7 +10,7 @@ button,select,input{font:inherit;color:var(--text);background:var(--card);border
 .hero{display:flex;align-items:end;justify-content:space-between;gap:16px;height:232px;clip-path:inset(-60px -60px 0);border-bottom:3px solid var(--c)}.hero>div{align-self:center;max-width:460px;text-shadow:0 2px 12px #000}.hero p{color:#d5dde4;font-size:17px;margin-bottom:14px}.hero img{height:224px;flex:none;filter:drop-shadow(0 0 22px #000c)}
 .primary{background:var(--c);border-color:var(--c);color:#17130a;font-weight:700}#add{padding:10px 20px}
 .pages{display:flex;gap:28px;margin:10px 0 16px}.pages button{padding:8px 0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font-size:20px;font-weight:700;color:#c2ccd5;text-shadow:0 2px 10px #000}.pages button:hover{color:var(--text)}.pages [aria-pressed=true]{color:var(--text);border-color:var(--c)}
-.modes{display:flex;gap:10px;margin-bottom:16px}.modes button{--c:#e2b85c;flex:1;display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 16px 6px 12px;font-size:18px;font-weight:700;text-align:left;background:#141a22e6;border:2px solid var(--line);border-radius:12px}
+.modes{margin-top:16px}.modes{display:flex;gap:10px;margin-bottom:16px}.modes button{--c:#e2b85c;flex:1;display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 16px 6px 12px;font-size:18px;font-weight:700;text-align:left;background:#141a22e6;border:2px solid var(--line);border-radius:12px}
 .modes button.heroic{--c:#a99bff}.modes button.gauntlet{--c:#ef9550}.modes img{width:44px;height:44px;object-fit:contain;opacity:.6}.modes button:hover{border-color:var(--c)}.modes [aria-pressed=true]{border-color:var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 34%,#141a22),#141a22)}.modes [aria-pressed=true] img{opacity:1}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.seg{display:flex}.seg:empty{display:none}#team{margin-left:auto}.cells{display:flex;gap:6px}.cells button{position:relative;width:42px;height:38px;padding:0;display:grid;place-items:center}.cells .gear{margin:0;width:27px;height:27px}.cells [aria-pressed=true]{border-color:#ff7d6b;background:#4a1f1c}.cells [aria-pressed=true] .gear{opacity:.4}.cells [aria-pressed=true]:after{content:"";position:absolute;width:40px;height:3px;border-radius:2px;background:#ff7d6b;transform:rotate(-41deg)}.seg button{border-radius:0;font-weight:600;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}.seg [aria-pressed=true]{background:var(--c);border-color:var(--c);color:#17130a}
 #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));gap:8px}.tile{display:flex;align-items:center;gap:10px;min-height:60px;padding:4px 10px 4px 6px;text-align:left;line-height:1.25;background:#1b222cf0;font-weight:600}.tile:hover{background:#222b36}.tile span{min-width:0;overflow-wrap:anywhere}.tile b{display:block;color:var(--c);font-size:14px;font-variant-numeric:tabular-nums}.none{color:#a9b5c0}.none .pic{opacity:.65}
@@ -23,8 +23,8 @@ dialog{width:min(620px,94vw);max-height:92vh;padding:0;color:var(--text);backgro
 @media(max-width:700px){main{padding:0 12px 24px}h1{font-size:28px}.hero{height:190px;gap:0}.hero>div{flex:1 1 52%;min-width:0}.hero p{font-size:14px;margin-bottom:10px}.hero img{flex:0 1 191px;min-width:0;width:48%;height:150px;margin:0 -12px 0 0;object-fit:contain;object-position:right bottom}#add{padding:8px 14px}
 .modes{gap:6px}.modes button{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;font-size:13.5px;line-height:1.2;text-align:center}.modes img{width:36px;height:36px}.seg button{padding:7px 9px;font-size:14px}.cells{gap:4px}.cells button{width:36px;height:34px}.cells .gear{width:24px;height:24px}.cells [aria-pressed=true]:after{width:34px}.gear{width:20px;height:20px}#tiles{grid-template-columns:1fr 1fr;gap:6px}.tile{font-size:13.5px;gap:8px;min-height:56px}.pic{width:62px;height:62px;margin:-8px}.gauntlet .pic{width:36px;height:36px;margin:2px}.row{padding-right:10px;gap:8px}.rank{width:28px}}
 </style></head><body class="trials"><main>
-<header class="hero"><div><h1>Leaderboards</h1><p>Trials, Heroic Escalation and Gauntlet in Dauntless, then and now.</p><button type="button" class="primary" id="add" hidden>Send a run</button></div><img id="luck" src="luck.webp" alt=""></header>
-<nav class="pages" id="pages" aria-label="Page"></nav><nav class="modes" id="modes" aria-label="Mode"></nav>
+<header class="hero"><div><h1>Leaderboards</h1><p>Trials, Heroic Escalation and Gauntlet in Dauntless.</p><button type="button" class="primary" id="add" hidden>Send a run</button></div><img id="luck" src="luck.webp" alt=""></header>
+<nav class="modes" id="modes" aria-label="Mode"></nav>
 <div class="bar"><button type="button" id="back" hidden>&#8592; Back</button><div class="cells" id="cells" role="group" aria-label="Omnicell"></div><div class="seg" id="team" role="group" aria-label="Solo or groups"></div></div>
 <p id="msg" role="status" hidden></p><div id="list"></div><p class="foot" id="foot"></p>
 </main>
@@ -32,7 +32,7 @@ dialog{width:min(620px,94vw);max-height:92vh;padding:0;color:var(--text);backgro
 <script src="lists.js"></script><script src="run.js"></script>
 <script>if(typeof LISTS==="undefined"||typeof RUN==="undefined")document.getElementById("msg").textContent="Some files of the website are missing. Unzip the whole folder first (right-click the zip, Extract All), then open index.html in it."</script>
 <script>
-const $=i=>document.getElementById(i),S=LISTS;let sheet='',R=[],OLD=null,loaded=false,F;const V={page:'historic',mode:'trials',group:false,without:[],board:''};
+const $=i=>document.getElementById(i),S=LISTS;let sheet='',R=[],OLD=null,loaded=false,F;const V={mode:'trials',group:false,without:[],board:''};
 document.documentElement.style.setProperty('--art','url("'+new URL('background.webp',location.href)+'")');
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c;$('msg').hidden=!t};
@@ -40,44 +40,46 @@ const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c;$('msg').hidden
 const findSheet=async()=>{try{const r=await fetch('SHEET-LINK.txt',{cache:'no-store'});return r.ok?(/https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,200}\/exec(?![\w/])/.exec(await r.text())||[''])[0]:''}catch{return''}};
 async function ask(run){let j;try{j=await(await fetch(sheet,{signal:AbortSignal.timeout(30000),...(run?{method:'POST',body:JSON.stringify(run)}:{})})).json()}catch{throw Error('The leaderboard could not be reached. Try again in a moment.')}if(j.error)throw Error(RUN.str(j.error,200));return j}
 const me=()=>{try{const o=JSON.parse(localStorage.me);return{name:RUN.str(o.name,32),weapon:S.weapons.includes(o.weapon)?o.weapon:'',omnicell:S.omnicells.includes(o.omnicell)?o.omnicell:''}}catch{return{}}};
-const MODES={trials:['Trials','Behemoth'],heroic:['Heroic Escalation','Escalation'],gauntlet:['Gauntlet','Season']},FRESH=7*864e5;
-const clock=t=>{if(t<0)return'-'+clock(-t);const c=Math.round(t*100),s=Math.floor(c%6000/100),h=c%100;return Math.floor(c/6000)+':'+String(s).padStart(2,'0')+(h?'.'+String(h).padStart(2,'0'):'')};
-const seconds=t=>{const m=/^\s*(\d{1,3}):([0-5]?\d)(?:[.,](\d{1,2}))?\s*$/.exec(t);return m?+m[1]*60+ +m[2]+(m[3]?+m[3].padEnd(2,'0')/100:0):0};
+const MODES={trials:['Trials','Behemoth'],heroic:['Heroic Escalation','Escalation'],gauntlet:['Gauntlet','Season']};
+// With all three decimals in a ranking, with two on the small tiles.
+const clock=(t,full)=>{if(t<0)return'-'+clock(-t,full);const c=Math.round(t*1000);return full?Math.floor(c/6e4)+':'+String(Math.floor(c%6e4/1000)).padStart(2,'0')+'.'+String(c%1000).padStart(3,'0'):short(Math.round(t*100))};
+const short=c=>Math.floor(c/6000)+':'+String(Math.floor(c%6000/100)).padStart(2,'0')+(c%100?'.'+String(c%100).padStart(2,'0'):'');
+const seconds=t=>{const m=/^\s*(\d{1,3}):([0-5]?\d)(?:[.,](\d{1,3}))?\s*$/.exec(t);return m?+m[1]*60+ +m[2]+(m[3]?+m[3].padEnd(3,'0')/1000:0):0};
 const icon=c=>Object.assign(gear({omnicell:c})[0],{alt:'',title:''});
 const picture=b=>{const i=el('img',{className:'pic',src:b.icon?'icons/'+b.icon+'.webp':'gauntlet.webp',alt:'',loading:'lazy'});let n=0;i.onerror=()=>{if(n++<4)setTimeout(()=>{i.src=i.src.replace(/\?try=\d+$/,'')+'?try='+n},300*n);else i.style.visibility='hidden'};return i};
-const title=b=>V.mode==='heroic'?b.name+' Escalation':b.name,hist=()=>V.page==='historic';
+const title=b=>V.mode==='heroic'?b.name+' Escalation':b.name;
 const order=(a,b)=>(b.level||0)-(a.level||0)||a.time-b.time||(a.date<b.date?-1:a.date>b.date?1:0);
 // The times sent here.
-const sent=(id,any)=>R.filter(r=>r.mode===V.mode&&r.board===id&&(any||r.players.length>1===V.group)).map(r=>({...r,isNew:hist()||Date.now()-Date.parse(r.date)<FRESH}));
+const sent=id=>R.filter(r=>r.mode===V.mode&&r.board===id&&r.players.length>1===V.group).map(r=>({...r,isNew:true}));
 // The old official times. In the Gauntlet these are guilds, with the time that was left.
-function official(b){if(!OLD)return[];if(V.mode==='gauntlet')return(OLD.gauntlet[b.id]||[]).map(([level,left,n])=>({level,left,time:0,date:'',players:[{name:OLD.names[n]}]}));
- return((OLD.trials[b.name]||{})[V.group?'group':'solo']||[]).map(([t,date,p])=>({time:t/1000,date,players:p.flatMap((n,i)=>i%3?[]:[{name:OLD.names[n],weapon:OLD.weapons[p[i+1]],omnicell:OLD.omnicells[p[i+2]]}])}))}
-const CHOICE=['Tempest','Revenant','Discipline','Bastion'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),tempest=r=>uses(r,'Tempest'),cells=()=>!(hist()&&V.mode==='gauntlet');
-// Best first. A Slayer shows once, alone or in a group, with the fastest run. Of the old times the first 100 show.
-function ranked(b){const old=hist(),seen=new Set(),l=[...(old?official(b):[]),...sent(b.id,old&&V.mode==='gauntlet')].filter(r=>!cells()||!V.without.some(c=>uses(r,c))).sort(order);
- return l.filter(r=>{const n=r.players.map(p=>p.name.toLowerCase());if(n.some(x=>seen.has(x)))return false;n.forEach(x=>seen.add(x));return true}).filter((r,i)=>!old||i<100||r.isNew)}
+function official(b){if(!OLD)return[];if(V.mode==='gauntlet')return(V.group&&OLD.gauntlet[b.id]||[]).map(([level,left,n])=>({level,left,time:0,date:'',players:[{name:OLD.names[n]}]}));
+ return(V.mode==='trials'&&(OLD.trials[b.name]||{})[V.group?'group':'solo']||[]).map(([t,cool,p])=>({time:t/1000,date:'',cool,players:p.flatMap((n,i)=>i%3?[]:[{name:OLD.names[n],weapon:OLD.weapons[p[i+1]],omnicell:OLD.omnicells[p[i+2]]}])}))}
+const CHOICE=['Tempest','Revenant','Discipline','Bastion'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),tempest=r=>uses(r,'Tempest'),cells=()=>!(V.mode==='gauntlet'&&V.group),TOP=25;
+// Best first. A Slayer shows once, alone or in a group, with the fastest run. The first 25 show.
+function ranked(b){const seen=new Set(),l=[...official(b),...sent(b.id)].filter(r=>!cells()||!V.without.some(c=>uses(r,c))).sort(order);
+ return l.filter(r=>{const n=r.players.map(p=>p.name.toLowerCase());if(n.some(x=>seen.has(x)))return false;n.forEach(x=>seen.add(x));return true}).slice(0,TOP)}
 // Tempest had a cooldown of 4 seconds until trial week 231 began, and 6 since then.
-const cooldown=(r,long)=>{if(!tempest(r))return null;const s=r.date&&r.date<'2023-12-14'?4:6;return el('span',{className:'cd cd'+s,title:'Tempest with a cooldown of '+s+' seconds',textContent:s+'s'+(long?' cooldown':'')})};
+const cooldown=(r,long)=>{if(!tempest(r))return null;const s=r.cool||6;return el('span',{className:'cd cd'+s,title:'Tempest with a cooldown of '+s+' seconds',textContent:s+'s'+(long?' cooldown':'')})};
 const gear=p=>[p.weapon,p.omnicell].filter(Boolean).map(n=>el('img',{className:'gear',src:'gear/'+n.toLowerCase().replace(/ /g,'-')+'.webp',alt:n,title:n}));
-const result=r=>(r.level?'Level '+r.level+(r.left===undefined?' · ':''):'')+(r.left===undefined?clock(r.time):''),badge=r=>r&&r.isNew?el('i',{className:'badge',style:'font-style:normal',textContent:'New'}):null;
-const boards=()=>V.mode==='gauntlet'&&hist()?Object.keys(OLD?.gauntlet||{}).map(n=>({id:n,name:'Season '+n})):S.boards[V.mode];
-const go=(o,focus)=>{Object.assign(V,o);say(hist()?'':trouble,'bad');if(hist()&&V.mode==='heroic')V.mode='trials';draw();focus?.()?.focus({preventScroll:true})};
+const result=r=>(r.level?'Level '+r.level+(r.left===undefined?' · ':''):'')+(r.left===undefined?clock(r.time,true):''),badge=r=>r&&r.isNew?el('i',{className:'badge',style:'font-style:normal',textContent:'New'}):null;
+// The behemoths with a time come first.
+const timed=b=>!!OLD?.trials[b.name]||R.some(r=>r.mode==='trials'&&r.board===b.id);
+const boards=()=>V.mode==='gauntlet'&&OLD?Object.keys(OLD.gauntlet).map(n=>({id:n,name:'Season '+n})):V.mode==='trials'?[...S.boards.trials.filter(timed),...S.boards.trials.filter(b=>!timed(b))]:S.boards[V.mode];
+const go=(o,focus)=>{Object.assign(V,o);say(trouble,'bad');draw();focus?.()?.focus({preventScroll:true})};
 const choice=(id,opts,now,set)=>$(id).replaceChildren(...opts.map(([v,...k],i)=>{const x=el('button',{type:'button',className:id==='modes'?v:'',onclick(){set(v);$(id).children[i]?.focus({preventScroll:true})}},...k);x.setAttribute('aria-pressed',v===now);return x}));
-function tile(b){const r=ranked(b)[0],n=el('button',{type:'button',className:'tile'+(r?'':' none'),onclick(){go({board:b.id},()=>$('back'));scrollTo(0,Math.min(scrollY,$('pages').offsetTop))}},picture(b),el('span',{},title(b),r?el('b',{},V.mode==='gauntlet'?'Level '+r.level:clock(r.time),...(r.players.length>1?[cooldown(r)]:[...gear(r.players[0]),cooldown(r)]),badge(r)):null,r&&r.players.length>1&&!(r.left>=0)?el('span',{className:'many'},...r.players.map(p=>el('span',{},...gear(p)))):null));n.dataset.board=b.id;return n}
-function row(r,i){const one=r.players.length===1&&r.players[0],bits=[one&&[one.weapon,one.omnicell].filter(Boolean).join(' / '),r.date].filter(Boolean).map(t=>el('span',{textContent:t,style:t===r.date?'white-space:nowrap':''}));const cd=cooldown(r,true);if(cd)bits.push(cd);
+function tile(b){const r=ranked(b)[0],n=el('button',{type:'button',className:'tile'+(r?'':' none'),onclick(){go({board:b.id},()=>$('back'));scrollTo(0,Math.min(scrollY,$('modes').offsetTop))}},picture(b),el('span',{},title(b),r?el('b',{},V.mode==='gauntlet'?'Level '+r.level:clock(r.time),...(r.players.length>1?[cooldown(r)]:[...gear(r.players[0]),cooldown(r)]),badge(r)):null,r&&r.players.length>1&&!(r.left>=0)?el('span',{className:'many'},...r.players.map(p=>el('span',{},...gear(p)))):null));n.dataset.board=b.id;return n}
+function row(r,i){const one=r.players.length===1&&r.players[0],bits=[one&&[one.weapon,one.omnicell].filter(Boolean).join(' / '),].filter(Boolean).map(t=>el('span',{textContent:t}));const cd=cooldown(r,true);if(cd)bits.push(cd);
  if(r.video)bits.push(el('a',{href:'https://www.youtube.com/watch?v='+r.video,target:'_blank',rel:'noreferrer',textContent:'Watch the run'}));
  return el('div',{className:'row'+(r.isNew?' new':'')},el('div',{className:'rank r'+(i+1),textContent:i+1}),el('div',{className:'txt'},el('div',{className:'who'},...r.players.map(p=>el('span',{className:'p'},el('span',{className:'n',textContent:p.name}),...gear(p))),badge(r)),el('div',{className:'sub'},...bits.flatMap((x,j)=>j?[' · ',x]:[x]))),el('div',{className:'time',textContent:result(r)}))}
 function draw(){const l=boards(),b=l.find(x=>x.id===V.board);document.body.className=V.mode;if(!b)V.board='';
- choice('pages',[['historic','Historic'],['new','New times']],V.page,page=>go({page}));
- choice('modes',Object.entries(MODES).filter(([k])=>!hist()||k!=='heroic').map(([k,v])=>[k,el('img',{src:k+'.webp',alt:''}),v[0]]),V.mode,mode=>go({mode,board:''}));
+ choice('modes',Object.entries(MODES).map(([k,v])=>[k,el('img',{src:k+'.webp',alt:''}),v[0]]),V.mode,mode=>go({mode,board:'',group:mode==='gauntlet'}));
  $('cells').hidden=!cells();$('cells').replaceChildren(...CHOICE.map((c,i)=>{const out=V.without.includes(c),x=el('button',{type:'button',title:(out?'Show ':'Hide ')+c,onclick(){go({without:out?V.without.filter(y=>y!==c):[...V.without,c]});$('cells').children[i].focus({preventScroll:true})}},icon(c));x.setAttribute('aria-label','Hide '+c);x.setAttribute('aria-pressed',out);return x}));
- choice('team',hist()&&V.mode==='gauntlet'?[]:[[false,'Solo'],[true,'Groups']],V.group,group=>go({group}));
- $('back').hidden=!b;$('foot').hidden=!hist();$('foot').replaceChildren(V.mode==='gauntlet'?'Official results of the guilds. ':'Official Trials from August 2021 to December 2024 (weeks 108 to 281), best 100 of each behemoth. The game took time off for bonuses, so some are below zero. ','Source: ',el('a',{href:'https://dauntless-leaderboards.com',target:'_blank',rel:'noreferrer',textContent:'dauntless-leaderboards.com'}));
- if(!sheet&&sheetKnown)say(hist()?'':''+(location.protocol==='file:'?'New times and Send a run only work once the website is online.':'New times open soon.')+'');
+ choice('team',[[false,'Solo'],[true,'Groups']],V.group,group=>go({group}));
+ $('back').hidden=!b;$('foot').hidden=V.mode==='heroic';$('foot').replaceChildren(V.mode==='gauntlet'?'The levels of the guilds are official results. ':'The game took time off for bonuses, so some times are below zero. ','Source of the official results: ',el('a',{href:'https://dauntless-leaderboards.com',target:'_blank',rel:'noreferrer',textContent:'dauntless-leaderboards.com'}));
  if(b){const runs=ranked(b);return $('list').replaceChildren(el('div',{className:'head'},picture(b),el('h2',{textContent:title(b)})),runs.length?el('div',{id:'rows'},...runs.map(row)):el('p',{className:'empty',textContent:cells()&&V.without.length?'No time with this choice of omnicells.':V.group?'No group has a time here yet.':'No solo time here yet.'}))}
- const show=hist()?l.filter(x=>ranked(x).length):l;$('list').replaceChildren(show.length||!OLD?el('div',{id:'tiles'},...show.map(tile)):el('p',{className:'empty',textContent:'No times with this choice.'}))}
-let sheetKnown=false,trouble='';$('back').onclick=()=>{const id=V.board;go({board:''},()=>document.querySelector('[data-board="'+id+'"]'))};
-async function load(){if(!sheet)return;if(!loaded&&!hist())say('Loading the runs...');try{const n=RUN.list(S,await ask());if(!loaded)say('');loaded=true;trouble='';if(JSON.stringify(n)!==JSON.stringify(R)){R=n;draw()}}catch(e){if(!loaded){trouble=e.message;say(trouble,'bad')}}}
+ $('list').replaceChildren(el('div',{id:'tiles'},...l.map(tile)))}
+let trouble='';$('back').onclick=()=>{const id=V.board;go({board:''},()=>document.querySelector('[data-board="'+id+'"]'))};
+async function load(){if(!sheet)return;try{const n=RUN.list(S,await ask());if(trouble)say('');loaded=true;trouble='';if(JSON.stringify(n)!==JSON.stringify(R)){R=n;draw()}}catch(e){if(!loaded){trouble=e.message;say(trouble,'bad')}}}
 // New runs show by themselves.
 setInterval(()=>{if(!document.hidden&&!$('dlg').open)load()},60000);
 // ---- sending a run
@@ -86,7 +88,7 @@ const typed=(v,set,p={})=>el('input',{value:v,oninput(e){set(e.target.value)},..
 const behemoths=()=>{const s=pick('',[],v=>F.board=v,'Choose'),put=(to,l)=>to.append(...l.map(b=>el('option',{value:b.id,textContent:b.name}))),l=S.boards[F.mode];put(s,l);s.value=F.board;return s};
 function form(){const same=v=>v.map(x=>[x,x]);
  $('form').replaceChildren(el('h2',{id:'ft',textContent:'Send a run'}),
-  el('div',{className:'grid'},field('Mode',pick(F.mode,Object.entries(MODES).map(([k,v])=>[k,v[0]]),v=>{F.mode=v;F.board='';form()})),field(MODES[F.mode][1],behemoths()),...(F.mode==='gauntlet'?[field('Level',typed(F.level,v=>F.level=v,{type:'number',min:1,max:800}))]:[]),field('Time',typed(F.time,v=>F.time=v,{placeholder:'3:27.45',autocomplete:'off'}))),
+  el('div',{className:'grid'},field('Mode',pick(F.mode,Object.entries(MODES).map(([k,v])=>[k,v[0]]),v=>{F.mode=v;F.board='';form()})),field(MODES[F.mode][1],behemoths()),...(F.mode==='gauntlet'?[field('Level',typed(F.level,v=>F.level=v,{type:'number',min:1,max:800}))]:[]),field('Time',typed(F.time,v=>F.time=v,{placeholder:'3:27.456',autocomplete:'off'}))),
   ...F.players.map((p,i)=>el('div',{className:'pl'},el('header',{},el('b',{textContent:F.players.length>1?'Slayer '+(i+1):'Slayer'}),i?el('button',{type:'button',textContent:'\u2715',ariaLabel:'Remove Slayer '+(i+1),onclick(){F.players.splice(i,1);form()}}):null),
    el('div',{className:'grid'},field('Name',typed(p.name,v=>p.name=v,{maxLength:32,autocomplete:'off'})),field('Weapon',pick(p.weapon,same(S.weapons),v=>p.weapon=v,'Choose')),field('Omnicell',pick(p.omnicell,same(S.omnicells),v=>p.omnicell=v,'Choose'))))),
   ...(F.players.length<4?[el('button',{type:'button',textContent:'+ Add a Slayer',style:'margin-bottom:14px',onclick(){F.players.push(one());form()}})]:[]),
@@ -97,9 +99,9 @@ function form(){const same=v=>v.map(x=>[x,x]);
 $('add').onclick=()=>{if(!F?.tried)F={id:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),mode:V.mode,board:S.boards[V.mode].some(b=>b.id===V.board)?V.board:'',level:'',time:'',video:'',players:[{...one(),...me()}]};form();$('dlg').showModal()};
 $('form').onsubmit=async e=>{e.preventDefault();const m=$('fmsg'),b=$('send');m.className='';if(b.disabled)return;b.disabled=true;
  try{const r=RUN.clean(S,{...F,time:seconds(F.time),level:+F.level});m.textContent='Sending...';F.tried=true;const j=await ask({...r,id:F.id,boardName:S.boards[r.mode].find(x=>x.id===r.board).name,pc:'Website'});if(!j.ok)throw Error('The leaderboard did not take the run. Try again.');
-  try{localStorage.me=JSON.stringify(r.players[0])}catch{}F=null;V.page='new';draw();$('dlg').close();say('Sent. Your run shows here once it has been checked.','ok');$('msg').scrollIntoView({block:'center'})}catch(x){m.className='bad';m.textContent=x.message;b.disabled=false}};
+  try{localStorage.me=JSON.stringify(r.players[0])}catch{}F=null;draw();$('dlg').close();say('Sent. Your run shows here once it has been checked.','ok');$('msg').scrollIntoView({block:'center'})}catch(x){m.className='bad';m.textContent=x.message;b.disabled=false}};
 draw();
 // A script and not a fetch: that also works when the page is opened from a folder.
-document.head.append(el('script',{src:'historic.js',onload(){OLD=HISTORIC;draw()},onerror(){say('The historic times could not be loaded. Reload the page.','bad')}}));
-findSheet().then(u=>{sheet=u;sheetKnown=true;$('add').hidden=!u;if(u)load();else draw()});
+document.head.append(el('script',{src:'historic.js',onload(){OLD=HISTORIC;draw()},onerror(){say('The times could not be loaded. Reload the page.','bad')}}));
+findSheet().then(u=>{sheet=u;$('add').hidden=!u;if(u)load()});
 </script></body></html>
