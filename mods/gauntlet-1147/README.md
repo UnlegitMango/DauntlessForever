@@ -5,7 +5,9 @@
   its own modifiers. Copy single levels or a whole season from the game as a start.
 - **Your own scaling** for every level: behemoth level, health, damage, part health, stagger, start time, and the time you
   win back per kill and per part break.
-- **After your last level** the list starts again, harder each time by as much as you set.
+- **Cycles:** after your last level the list starts again. Each time through has its own HP multiplier, damage, behemoth
+  level, start time and up to four modifiers. You can take over the cycles of any of the game's seasons and change them.
+- **HP multiplier for every behemoth:** one number for the whole Gauntlet, in the game's own seasons too.
 
 Tested so far: the files, the backend and the settings page. Not yet confirmed in a running game: everything the game does
 with them.
@@ -29,7 +31,8 @@ the launcher's set-up or repair for 1.14.7.
 | Change | The fight | The Gauntlet map and level details |
 | --- | --- | --- |
 | Another season | next Gauntlet | after the next loading screen |
-| Your own levels | next Gauntlet | after the next game start |
+| Your own levels and cycles | next Gauntlet | after the next game start |
+| HP multiplier | next Gauntlet | not shown |
 
 If the map still shows the season from before, the level you pick is played in the new season, at most as far as you have
 opened it there.
@@ -41,6 +44,9 @@ opened it there.
 - Your own season is "Season 6" in the game. All levels in your list are open from the start.
 - "Levels open from the start" is only a door: a level counts as completed when you win it. Removing the mod keeps the
   progress of season 5; the launcher does not use that of the others.
+- The HP multipliers change a behemoth's core health. A level's own health, its cycle's and the one for every behemoth are
+  multiplied with each other. "Stonehide" doubles the health once more, by itself.
+- Cycles taken from a season bring their health and damage, not their small changes to parts, stagger and elements.
 - Two rounds in a row never use the same arena, because the game's own levels never do.
 - The game's own levels have five rounds and behemoth levels 10 to 24. Other numbers, escalation bosses, and behemoths
   outside the "Gauntlet" tab are untested. Some modifiers need a certain kind of behemoth and do nothing with others.
@@ -55,6 +61,8 @@ season. Your own levels are a sixth season in tables of their own; the five of t
 starts it gets a small pak with all your levels, and when one of them is played, the hunt server gets one with exactly that
 level in the game's `Archon\Content\Paks`. No file of the game is changed. The Heroic Escalation and Trials mods work the
 same way with files of their own; all three can be installed.
+
+With an HP multiplier, a level of the game's own seasons is played the same way: that level as it is, with more health.
 
 The game only scales behemoths from the second time through a season. So that your first level can have its own scaling, the
 hunt server's pak also holds the Gauntlet game mode with two numbers changed; for the game's own seasons it is the original.

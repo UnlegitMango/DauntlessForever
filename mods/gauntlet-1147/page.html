@@ -23,10 +23,12 @@ select{max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:cente
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:end}.fields label{font-size:13px;color:var(--dim)}.fields input{width:100%;margin-top:4px;font-size:15px}
 .rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}.round{border:1px solid var(--line);border-radius:10px;padding:12px;background:#121a22}.round header{display:flex;gap:6px;align-items:center;margin-bottom:10px}.round header b{flex:1}.round header button{padding:3px 9px}.round select,.mods select{width:100%}.round .beh,.round .mod{margin-top:8px}.mod .dim{margin-top:4px}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px}button:disabled{opacity:.4;cursor:default}
+.cyc{border-top:1px solid var(--line);padding:12px 0}.cyc>.fields{align-items:end}.cyc .mods{margin-top:8px}
 </style></head><body><main>
 <h1>Gauntlet</h1><p>Dauntless 1.14.7, your own hunts only. You can change everything here while the game runs.</p><div id="notes"></div>
 <h2>Season</h2><p>Your next Gauntlet is played in this season. The Gauntlet map in the game shows it after your next loading screen. Progress is kept for each season on its own.</p><div class="seasons" id="seasons"></div>
 <div class="row" style="margin-top:14px"><label for="unlock">Levels open from the start, up to</label><input type="number" id="unlock" style="width:90px"><span class="dim">1 = one after the other, as usual. In your own season your whole list is always open.</span></div>
+<div class="row"><label for="hp">HP multiplier for every behemoth</label><input type="number" id="hp" step="0.1" style="width:90px"><span class="dim">1 = as usual, 2 = twice the health. Works in every season, on top of its own scaling.</span></div>
 <h2>Last Gauntlet</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
 <div id="own"></div>
 </main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
@@ -46,8 +48,8 @@ function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
  let t='No Gauntlet has reached the mod yet.';
  if(h){t=new Date(h.at).toLocaleString()+': season '+(h.season===S.OWN?'"My own"':h.season)+', level '+h.level+'. ';
   if(h.skipped)t+='The mod is switched off, so season 5 was played.';
-  else if(h.season!==S.OWN)t+=h.error?'Problem: '+h.error+'.':"The game's own levels.";
-  else t+=h.rounds.map(r=>r.behemoths.map(k=>cat.behemoths[k]?.name||k).join(' and ')).join(', ')+'. '+({yes:'The hunt server loaded your level.',no:'The hunt server started WITHOUT your level. Please make a report.',failed:'The hunt server refused your level. Please make a report.'}[h.loaded]||(h.error?'It ran without your level: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your level.')}
+  else if(!h.rounds)t+=h.error?'Problem: '+h.error+'.':"The game's own levels.";
+  else t+='Health x'+Math.round(h.scale.health*100)/100+'. '+h.rounds.map(r=>r.behemoths.map(k=>cat.behemoths[k]?.name||k).join(' and ')).join(', ')+'. '+({yes:'The hunt server loaded your level.',no:'The hunt server started WITHOUT your level. Please make a report.',failed:'The hunt server refused your level. Please make a report.'}[h.loaded]||(h.error?'It ran without your level: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your level.')}
  $('last').textContent=t}
 function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
 const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
@@ -67,7 +69,7 @@ function choose(value,groups,label,set){
   $('seek').value='';tab='All';shown();$('pick').showModal();$('tiles').scrollTop=0;$('seek').focus()};
  b.dataset.at=label;return b}
 const byName=(a,b)=>a[1].localeCompare(b[1]);
-let cur=0,from=1;
+let cur=0,from=1,cfrom=5;
 const say2=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
 const num=(v,lim,label,set,step=1,whole=false)=>{const i=el('input',{type:'number',value:v,min:lim[0],max:lim[1],step,ariaLabel:label});i.onchange=()=>{const x=whole?Math.round(i.value||NaN):Math.round(parseFloat(i.value)*100)/100;v=Math.min(lim[1],Math.max(lim[0],Number.isFinite(x)?x:v));set(v);i.value=v;say('Not saved yet')};return i};
 const field=(text,...a)=>el('label',{},text,num(...a));
@@ -83,6 +85,10 @@ function lists(){
  return{beh:GROUPS.map(([g,t])=>[t,beh.filter(([,v])=>g==='seen'?v.seen:v.group===g).map(([k,v])=>[k,v.name+' ('+v.element+')']).sort(byName)]),
   mods:[['used','Used in Gauntlet'],['other','Other modifiers (may do nothing here)'],['pack','Extra behemoths (unfinished in the game)']].map(([g,t])=>[t,mo.filter(([,v])=>v.group===g).map(text).sort(byName)])}}
 let L;
+const cycle=(x,i)=>{const n='Cycle '+(i+2),V=C.levels.length;return el('div',{className:'cyc'},el('div',{className:'row',style:'margin-bottom:8px'},el('b',{textContent:n}),el('span',{className:'dim',style:'flex:1',textContent:'Levels '+(V*(i+1)+1)+' to '+V*(i+2)}),small('✕','Delete '+n.toLowerCase(),()=>C.cycles.splice(i,1))),
+ el('div',{className:'fields'},...[['health','HP multiplier (Core)',.1],['damage','Damage multiplier (Dmg)',.05],['power','Behemoth level (Threat), 0 = as set',1,true],['time','Start time (seconds), 0 = as set']].map(([k,t,st,w])=>el('label',{},t,num(x[k],S.CYCLE[k],n+' '+k,v=>x[k]=v,st,w)))),el('div',{className:'mods'},...modifiers(x.modifiers,S.MAX.cycle,n+' modifier')))};
+// The game's own cycles of a season; its scale is [health, , , , , , damage, ].
+const cyclesOf=s=>cat.cycles[s].map(c=>({power:c.power,time:c.time,health:c.scale?c.scale[0]:1,damage:c.scale?c.scale[6]:1,modifiers:[...c.modifiers]}));
 // max drop-downs for a list of modifiers; not = the ones that are already on
 function modifiers(l,max,label,not=[]){return Array.from({length:Math.min(max,l.length+1)},(_,i)=>{const v=l[i]||'';
  const m=el('div',{className:'mod'},select(v,[['',[['',v?'Remove modifier':'Add a modifier']]],...L.mods.map(([t,x])=>[t,x.filter(([k])=>k===v||!l.includes(k)&&!not.includes(k))])],label+' '+(i+1),x=>{if(x)l[i]=x;else l.splice(i,1)}));
@@ -95,6 +101,7 @@ function editor(){
  cur=Math.min(cur,C.levels.length-1);const V=C.levels,l=V[cur],full=V.length>=S.MAX.levels,g=C.loop,add=x=>{V.splice(cur+1,0,x);cur++};
  const seasons=el('select',{ariaLabel:'Season to copy from'},...Object.keys(cat.seasons).map(s=>el('option',{value:s,textContent:'Season '+s})));seasons.value=from;
  const level=el('select',{ariaLabel:'Level to copy'});const fill=()=>level.replaceChildren(...cat.seasons[seasons.value].map((x,i)=>el('option',{value:i,textContent:'Level '+(i+1)+': '+x.rounds.map(r=>cat.behemoths[r.behemoths[0]].name).join(', ')})));fill();seasons.onchange=()=>{from=seasons.value;fill()};level.style.maxWidth='min(420px,100%)';
+ const cs=el('select',{ariaLabel:'Season to copy cycles from'},...Object.keys(cat.seasons).map(s=>el('option',{value:s,textContent:'Season '+s})));cs.value=cfrom;cs.onchange=()=>cfrom=cs.value;
  return[el('h2',{textContent:'My own season'}),el('p',{},'The fight uses your changes from the next Gauntlet on. The Gauntlet map and the level details in the game are read once, when the game starts: they show changes made here after the next start.'),
   el('div',{className:'row levels'},...V.map((x,i)=>{const b=el('button',{type:'button',textContent:i+1,ariaLabel:'Level '+(i+1),onclick(){cur=i;draw()}});b.setAttribute('aria-pressed',i===cur);return b}),small('+ New level','New level',()=>add({...BASE,modifiers:[],rounds:[{arena:S.ARENAS[0],behemoths:['wolf_normal'],modifiers:[]}]}),full)),
   el('div',{className:'row'},seasons,level,small('Copy this level in','Copy this level in',()=>add(own(seasons.value,level.value)),full),small('Use the whole season instead of mine','Use the whole season instead of mine',()=>{if(confirm('Replace all your levels with season '+seasons.value+'?')){C.levels=cat.seasons[seasons.value].map((_,i)=>own(seasons.value,i));cur=0}})),
@@ -105,15 +112,19 @@ function editor(){
    el('h4',{textContent:'Modifiers in every round'}),el('div',{className:'mods'},...modifiers(l.modifiers,S.MAX.all,'Level modifier',l.rounds.flatMap(r=>r.modifiers))),
    el('h4',{textContent:'Rounds'}),el('div',{className:'rounds'},...l.rounds.map((r,i)=>round(l,r,i))),
    el('div',{style:'margin-top:12px'},small('+ Add a round','Add a round',()=>{const p=l.rounds.at(-1);l.rounds.push({arena:S.ARENAS.find(a=>a!==p.arena),behemoths:[...p.behemoths.slice(0,1)],modifiers:[]})},l.rounds.length>=S.MAX.rounds))),
-  el('div',{className:'panel'},el('h3',{textContent:'After your last level'}),el('p',{textContent:'The list starts again from level '+(V.length+1)+', harder each time through. This is added every time:'}),
+  el('div',{className:'panel'},el('h3',{textContent:'Cycles'}),el('p',{textContent:'After your last level the list starts again. Each time through is a cycle with its own HP multiplier, damage, level, time and modifiers. The multipliers count on top of what a level has itself. Cycle 1 is your levels as they are.'}),
+   el('div',{className:'row',style:'margin-bottom:12px'},cs,small('Use the cycles of this season','Use the cycles of this season',()=>{if(!C.cycles.length||confirm('Replace your cycles with those of season '+cs.value+'?'))C.cycles=cyclesOf(cs.value).slice(0,S.MAX.cycles)}),small('Delete all cycles','Delete all cycles',()=>{if(confirm('Delete all cycles?'))C.cycles=[]},!C.cycles.length)),
+   ...C.cycles.map(cycle),small('+ Add a cycle','Add a cycle',()=>C.cycles.push(structuredClone(C.cycles.at(-1)||{power:0,health:1,damage:1,time:0,modifiers:[]})),C.cycles.length>=S.MAX.cycles)),
+  el('div',{className:'panel'},el('h3',{textContent:'After your last cycle'}),el('p',{textContent:'From level '+(V.length*(C.cycles.length+1)+1)+' on, this is added every time through:'}),
    el('div',{className:'fields'},...[['health','More health (%)'],['damage','More damage (%)'],['power','More behemoth levels'],['time','Less start time (seconds)']].map(([k,t])=>field(t,g[k],S.LOOP[k],t,v=>g[k]=v,1,k==='power'))),
-   el('h4',{textContent:'Extra modifiers from the second time on'}),el('div',{className:'mods'},...modifiers(g.modifiers,S.MAX.extra,'Extra modifier')))]}
+   el('h4',{textContent:'Extra modifiers from then on'}),el('div',{className:'mods'},...modifiers(g.modifiers,S.MAX.extra,'Extra modifier')))]}
 function draw(){
  L??=lists();const y=scrollY,act=document.activeElement?.getAttribute('aria-label');
  $('seasons').replaceChildren(...[1,2,3,4,5,S.OWN].map(s=>{const o=s===S.OWN,b=el('button',{type:'button',ariaLabel:o?'My own season':'Season '+s,onclick(){C.season=s;dirty()}},el('b',{textContent:o?'My own':'Season '+s}),el('small',{textContent:say2((o?C.levels:cat.seasons[s]).length,'level')+(s===5?', the usual one':', then harder')}));b.setAttribute('aria-pressed',s===C.season);return b}));
- $('own').replaceChildren(...editor());$('unlock').value=C.unlock;$('unlock').min=1;$('unlock').max=S.MAX.level;
+ $('own').replaceChildren(...editor());$('unlock').value=C.unlock;$('unlock').min=1;$('unlock').max=S.MAX.level;$('hp').value=C.hp;$('hp').min=S.HP[0];$('hp').max=S.HP[1];
  $('on').checked=C.enabled;notes();if(act)[...document.querySelectorAll('[aria-label]')].find(x=>x.getAttribute('aria-label')===act)?.focus({preventScroll:true});scrollTo(0,y)}
 $('unlock').onchange=()=>{C.unlock=Math.min(S.MAX.level,Math.max(1,Math.round(+$('unlock').value)||1));$('unlock').value=C.unlock;say('Not saved yet')};
+$('hp').onchange=()=>{const x=Math.round(parseFloat($('hp').value)*100)/100;C.hp=Number.isFinite(x)?Math.min(S.HP[1],Math.max(S.HP[0],x)):1;$('hp').value=C.hp;say('Not saved yet')};
 $('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};
 $('reset').onclick=()=>{if(!confirm('Reset everything here, your own levels too?'))return;cur=0;C=structuredClone(S.defaults);dirty()};
 $('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(!C.enabled?'Saved. The mod is off: season 5.':S.status.needRestart?'Saved. Close the game and press Play again first.':'Saved. It counts from your next Gauntlet.','ok')}catch(e){say(e.message,'bad')}};

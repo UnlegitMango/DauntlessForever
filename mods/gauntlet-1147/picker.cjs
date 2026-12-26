@@ -101,7 +101,8 @@ function status(root) {
 }
 function apply(root, raw) {
   const cfg = GAUNTLET.clean(raw);
-  for (let i = 1; i <= cfg.levels.length * 2; i++) GAUNTLET.build(cfg, i);   // everything must build before anything is written
+  for (let i = 1; i <= cfg.levels.length * 2; i++) GAUNTLET.build(cfg, i);
+  for (let i = 1; i <= cfg.cycles.length + 1; i++) GAUNTLET.build(cfg, i * cfg.levels.length + 1);   // everything must build before anything is written
   GAUNTLET.buildAll(cfg);
   const probe = path.join(GAUNTLET.paksDir(root), 'gauntlet1147-test.tmp');
   try { fs.writeFileSync(probe, ''); fs.rmSync(probe); } catch (e) { throw new Error(`The mod cannot write into the game's Paks folder (${e.code}). Nothing was changed.`); }
@@ -113,7 +114,7 @@ function apply(root, raw) {
 function serve(root) {
   const key = crypto.randomBytes(16).toString('hex');
   const page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
-  const { catalog, MAX, LIMIT, LOOP, OWN, ARENAS } = GAUNTLET;
+  const { catalog, MAX, LIMIT, LOOP, CYCLE, HP, OWN, ARENAS } = GAUNTLET;
   const srv = http.createServer((q, s) => {
     const json = (code, o) => { s.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
     const u = new URL(q.url, 'http://127.0.0.1');
@@ -123,7 +124,7 @@ function serve(root) {
     if (q.method === 'GET' && icon) return fs.readFile(path.join(__dirname, 'icons', icon[1]), (e, d) => { if (e) return json(404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
     const run = (body) => {
       try {
-        if (u.pathname === '/state') return json(200, { catalog, MAX, LIMIT, LOOP, OWN, ARENAS, config: readConfig(root), defaults: GAUNTLET.defaults(), status: status(root) });
+        if (u.pathname === '/state') return json(200, { catalog, MAX, LIMIT, LOOP, CYCLE, HP, OWN, ARENAS, config: readConfig(root), defaults: GAUNTLET.defaults(), status: status(root) });
         if (q.method === 'POST' && u.pathname === '/apply') { const config = apply(root, JSON.parse(body)); return json(200, { config, status: status(root) }); }
         if (q.method === 'POST' && u.pathname === '/remove') { remove(root); return json(200, { status: status(root) }); }
         if (q.method === 'POST' && u.pathname === '/keep') { keepFiles(root); return json(200, { status: status(root) }); }

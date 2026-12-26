@@ -16,20 +16,23 @@ const GAME = 'gamemodes/escalation/base_blueprints/', SPECS = GAME + 'gauntlet_m
 const PRESETS = 'gamemodes/_game_content/behemoth/behemoth_tuning_preset6', PRESET = 'GAUNTLET_15_PERCENT', MODE = 'Blueprints/GameMode/BPGM_ArchonGauntlet';
 const OWN = 6, LAST = 5;                                      // your season's number; the season the game came with
 const ARENAS = ['Plaza', 'Forge', 'Hangar'];
-const MAX = { levels: 50, rounds: 6, behemoths: 2, modifiers: 2, all: 2, extra: 2, shown: 100, level: 999 };
+const MAX = { levels: 50, rounds: 6, behemoths: 2, modifiers: 2, all: 2, extra: 2, cycles: 60, cycle: 4, shown: 400, level: 999 };
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8'));
 const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 
 // ---------------------------------------------------------------- settings
 const LIMIT = { time: [30, 3600], kill: [0, 600], part: [0, 300], power: [1, 40], health: [0.1, 50], damage: [0, 20], parts: [0.1, 50], stagger: [0.1, 50] };
 const LOOP = { health: [0, 500], damage: [0, 500], power: [0, 20], time: [0, 600] };
+const HP = [0.1, 50];
+// One time through your list ("cycle"), as in the game: health and damage multiply the level's own; 0 = the level's own.
+const CYCLE = { power: [0, 40], health: HP, damage: [0, 20], time: [0, 3600] };
 const LEVEL = { time: 420, kill: 120, part: 30, power: 15, health: 1, damage: 1, parts: 1, stagger: 1 };
 const num = (v, [a, b], d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v * 100) / 100)) : d);
 const names = (l, of, max, but = []) => [...new Set((Array.isArray(l) ? l : []).filter((x) => has(of, x) && !but.includes(x)))].slice(0, max);
 const list = (l, max) => (Array.isArray(l) ? l : []).filter((x) => x && typeof x === 'object').slice(0, max);
 // A level of one of the game's seasons, as a level of your own.
 const copyOf = (l) => ({ ...LEVEL, time: l.time, kill: l.kill, part: l.part, power: l.power, modifiers: [], rounds: JSON.parse(JSON.stringify(l.rounds)) });
-function defaults() { return { enabled: true, season: LAST, unlock: 1, levels: catalog.seasons[1].slice(0, 5).map(copyOf), loop: { health: 20, damage: 10, power: 1, time: 0, modifiers: [] } }; }
+function defaults() { return { enabled: true, season: LAST, unlock: 1, hp: 1, cycles: [], levels: catalog.seasons[1].slice(0, 5).map(copyOf), loop: { health: 20, damage: 10, power: 1, time: 0, modifiers: [] } }; }
 function cleanLevel(l) {
   const o = {}; for (const k of Object.keys(LEVEL)) o[k] = num(l[k], LIMIT[k], LEVEL[k]);
   o.power = Math.round(o.power); o.modifiers = names(l.modifiers, catalog.modifiers, MAX.all); o.rounds = [];
@@ -46,19 +49,33 @@ function clean(c) {
   const d = defaults(); if (!c || typeof c !== 'object') return d;
   d.enabled = c.enabled !== false; if (Number.isInteger(c.season) && c.season >= 1 && c.season <= OWN) d.season = c.season;
   d.unlock = Math.round(num(c.unlock, [1, MAX.level], 1));
+  d.hp = num(c.hp, HP, 1);
+  d.cycles = list(c.cycles, MAX.cycles).map((x) => ({ power: Math.round(num(x.power, CYCLE.power, 0)), health: num(x.health, HP, 1), damage: num(x.damage, CYCLE.damage, 1), time: num(x.time, CYCLE.time, 0), modifiers: names(x.modifiers, catalog.modifiers, MAX.cycle) }));
+  for (const x of d.cycles) if (x.time) x.time = Math.max(LIMIT.time[0], x.time);
   const levels = list(c.levels, MAX.levels).map(cleanLevel).filter(Boolean); if (levels.length) d.levels = levels;
   if (c.loop && typeof c.loop === 'object') { for (const k of Object.keys(LOOP)) d.loop[k] = num(c.loop[k], LOOP[k], d.loop[k]); d.loop.power = Math.round(d.loop.power); d.loop.modifiers = names(c.loop.modifiers, catalog.modifiers, MAX.extra); }
   return d;
 }
 function load() { try { return clean(JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, ''))); } catch { return Object.assign(defaults(), { enabled: false }); } }
 const seasonOf = (cfg) => (cfg.enabled ? cfg.season : LAST);
-// Level n of your season. After the last one the list starts again, harder each time round.
+// Level n of your season. After the last one the list starts again: first with the cycles that were set up, then harder
+// each time round.
 function levelAt(cfg, n) {
-  const L = cfg.levels.length, l = cfg.levels[(n - 1) % L], k = Math.floor((n - 1) / L), g = cfg.loop, up = (v, pct) => v * (1 + pct * k / 100);
-  const all = k ? [...new Set([...l.modifiers, ...g.modifiers])] : l.modifiers;
-  return { ...l, loop: k, power: Math.max(l.power, Math.min(LIMIT.power[1], l.power + g.power * k)), time: Math.min(l.time, Math.max(LIMIT.time[0], l.time - g.time * k)), health: up(l.health, g.health), damage: up(l.damage, g.damage),
-    rounds: l.rounds.map((r) => ({ ...r, modifiers: [...all, ...r.modifiers.filter((m) => !all.includes(m))] })) };
+  const L = cfg.levels.length, l = cfg.levels[(n - 1) % L], pass = Math.floor((n - 1) / L), g = cfg.loop;
+  const c = pass ? cfg.cycles[Math.min(pass, cfg.cycles.length) - 1] : null, k = pass - (c ? Math.min(pass, cfg.cycles.length) : 0), up = (v, pct) => v * (1 + pct * k / 100);
+  const power = (c && c.power) || l.power, time = (c && c.time) || l.time, all = [...new Set([...l.modifiers, ...(c ? c.modifiers : []), ...(k ? g.modifiers : [])])];
+  return { ...l, loop: pass, power: Math.max(power, Math.min(LIMIT.power[1], power + g.power * k)), time: Math.min(time, Math.max(LIMIT.time[0], time - g.time * k)),
+    health: up(l.health * (c ? c.health : 1), g.health) * cfg.hp, damage: up(l.damage * (c ? c.damage : 1), g.damage), rounds: l.rounds.map((r) => ({ ...r, modifiers: [...all, ...r.modifiers.filter((m) => !all.includes(m))] })) };
 }
+// Level n of one of the game's seasons as the game plays it, only with the health multiplied. scale: the game's own
+// eight numbers (health, bonus to parts, parts, bonus to wounds, wounds, stagger, damage, elements).
+function officialAt(cfg, s, n) {
+  const list = catalog.seasons[s], l = copyOf(list[(n - 1) % list.length]), c = catalog.cycles[s][Math.floor((n - 1) / list.length) - 1];
+  if (c) Object.assign(l, { time: c.time, power: c.power, modifiers: c.modifiers });
+  const scale = [...((c && c.scale) || [1, 0, 1, 0, 1, 1, 1, 1])]; scale[0] *= cfg.hp;
+  return { ...l, scale, health: scale[0], parts: scale[2], stagger: scale[5], damage: scale[6] };
+}
+const playedAt = (cfg, s, n) => (s === OWN ? levelAt(cfg, n) : cfg.hp !== 1 ? officialAt(cfg, s, n) : null);   // null = no pak needed
 
 // ---------------------------------------------------------------- cooked data tables (UE 4.2x, .uasset + .uexp)
 function tables() {
@@ -207,28 +224,30 @@ function specRow(t, tpl, n, l) {
   return shut(t, r);
 }
 const firstRow = (t) => rowBytes(t, [...t.rows.values()][0]);
-function tuningRow(t, tpl, l, preset) {
-  const r = open(t, tpl); put(r, 'TimeLimitOverride', float(l.time)); put(r, 'BehemothLevelOverride', int(l.power)); setItems(t, r, 'Modifier', []);
+function tuningRow(t, tpl, l, preset, modifiers = []) {
+  const r = open(t, tpl), one = items(t, r, 'Modifier')[0]; put(r, 'TimeLimitOverride', float(l.time)); put(r, 'BehemothLevelOverride', int(l.power)); setItems(t, r, 'Modifier', modifiers.map((m) => handle(t, one, m)));
   at(r, 'Tuning').data = handle(t, at(r, 'Tuning').data, preset); return shut(t, r);
 }
 const scaled = (l) => ['health', 'damage', 'parts', 'stagger'].some((k) => Math.abs(l[k] - 1) > 1e-6);
 const shownLevels = (cfg) => cfg.levels.length * Math.floor(MAX.shown / cfg.levels.length);
-// What the hunt server loads for level n of your season: one level, with its own time, behemoth level and scaling. The
+// What the hunt server loads for level n of a season: one level, with its own time, behemoth level and scaling. The
 // game mode only scales from the second time through a season; its copy of the sum (level - 1) / levels - 1 loses the
 // last "- 1" here, so the first level can be scaled as well.
-function build(cfg, n) {
-  const f = tables(), l = levelAt(cfg, n), E = shownLevels(cfg), files = [];
+function build(cfg, n, season = OWN) {
+  const f = tables(), l = playedAt(cfg, season, n), E = season === OWN ? shownLevels(cfg) : catalog.seasons[season].length, files = [];
   const s = table(f, SPECS); setRows(s, [[numbered(s, 'GAUNTLET_S1_LEVEL', (n - 1) % E + 1), specRow(s, firstRow(s), n, l)]]); files.push(...done(s, SPECS));
-  const t = table(f, TUNING), row = tuningRow(t, firstRow(t), l, scaled(l) ? PRESET : 'None');
+  const t = table(f, TUNING), row = tuningRow(t, firstRow(t), l, l.scale || scaled(l) ? PRESET : 'None', season === OWN ? [] : l.modifiers);
   setRows(t, Array.from({ length: n }, (_, i) => [numbered(t, 'Gauntlet_Cycle', i + 1), row])); files.push(...done(t, TUNING));
   const p = table(f, PRESETS), els = open(p, items(p, open(p, rowBytes(p, p.rows.get(PRESET))), 'TuningDatas')[0]), old = p.rows.get(PRESET), all = open(p, rowBytes(p, old));
-  const set = { HealthScale: l.health, BonusPctOfMaxHealthToParts: 0, PartHealthScale: l.parts, BonusPctOfMaxHealthToExpose: 0, ExposeHealthScale: l.parts, StaggerHealthScale: l.stagger, DamageScale: l.damage, ElementalHealthScale: l.stagger };
-  for (const [k, v] of Object.entries(set)) put(els, k, float(v));
+  const scale = l.scale || [l.health, 0, l.parts, 0, l.parts, l.stagger, l.damage, l.stagger];
+  ['HealthScale', 'BonusPctOfMaxHealthToParts', 'PartHealthScale', 'BonusPctOfMaxHealthToExpose', 'ExposeHealthScale', 'StaggerHealthScale', 'DamageScale', 'ElementalHealthScale'].forEach((k, i) => put(els, k, float(scale[i])));
   setItems(p, all, 'TuningDatas', [shut(p, els)]); p.edit(old.at, old.end, shut(p, all)); files.push(...done(p, PRESETS));
   const m = Buffer.from(f[MODE + '.uexp']);
   for (const o of catalog.cycleOnes) { if (m[o - 1] !== 0x1D || m.readInt32LE(o) !== 1) throw new Error('unexpected game mode'); m.writeInt32LE(0, o); }
   files.push([MODE + '.uasset', f[MODE + '.uasset']], [MODE + '.uexp', m]);
-  files.push(...['.uasset', '.uexp'].map((x) => [GAME + 'gauntlet_mode_seasons_setup' + x, f[GAME + 'gauntlet_mode_seasons_setup' + x]]));
+  const u = table(f, GAME + 'gauntlet_mode_seasons_setup'), mine = u.rows.get('Season0' + OWN);   // the season that is played reads the tables above
+  if (season !== OWN) for (const k of ['SeasonSpecificationTable', 'SeasonTuningTable']) { const to = u.get(u.rows.get('Season0' + season), k), g = u.get(mine, k); u.edit(to.at, to.end, Buffer.from(u.b.subarray(g.at, g.end))); }
+  files.push(...done(u, GAME + 'gauntlet_mode_seasons_setup'));
   return files;
 }
 // For the game itself, which loads its paks once, at its start: a sixth season with all your levels, the harder rounds
@@ -403,19 +422,20 @@ function join(b, root, dest, p) {
     n = Math.min(n, access(cfg, p, s)); b.gauntlet_level = s * PACK + n; dest.url = dest.url.replace(/\?GauntletLevel=\d+/, '?GauntletLevel=' + b.gauntlet_level); dest.label = 'ISLAND/GAUNTLET ' + b.gauntlet_level;
   }
   const e = { at: new Date().toISOString(), season: s, level: n };
-  if (s !== OWN) {
+  const l = playedAt(cfg, s, n);
+  if (!l) {
     following++; if (from !== s) e.asked = from; if (!cfg.enabled) e.skipped = 'the mod is switched off';
     try { place(root, []); } catch (x) { e.error = x.message; } note(e); console.log(`Gauntlet mod: season ${s}, level ${n}`); return null;
   }
-  const l = levelAt(cfg, n), key = n + JSON.stringify(l), before = now;
+  if (s !== OWN) e.hp = cfg.hp; const key = s + '/' + n + JSON.stringify(l), before = now;
   Object.assign(e, { rounds: l.rounds.map((r) => ({ arena: r.arena, behemoths: r.behemoths, modifiers: r.modifiers })), scale: { power: l.power, time: l.time, health: l.health, damage: l.damage, parts: l.parts, stagger: l.stagger }, loaded: '' });
   // The game ignores this option. It tells the backend that a changed level is another place, so a new try never lands on
   // a server that was started with the old one.
   dest.url += '?GauntletMod=' + crypto.createHash('sha1').update(key).digest('hex').slice(0, 8);
-  let k; try { k = place(root, build(cfg, n), key); } catch (x) { e.error = x.message; note(e); console.log('Gauntlet mod: ' + x.message); return l; }
+  let k; try { k = place(root, build(cfg, n, s), key); } catch (x) { e.error = x.message; note(e); console.log('Gauntlet mod: ' + x.message); return l; }
   if (k === before) return l;                                                  // the same level, already on its way
   e.pak = k.name; note(e); follow(root, e);
-  console.log(`Gauntlet mod: your level ${n}: ${l.rounds.map((r) => r.behemoths.join(' + ')).join(', ')}`);
+  console.log(`Gauntlet mod: season ${s}, level ${n}, health x${+l.health.toFixed(3)}: ${l.rounds.map((r) => r.behemoths.join(' + ')).join(', ')}`);
   return l;
 }
 if (require.main === module) {
@@ -423,4 +443,4 @@ if (require.main === module) {
   if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid, hold || ''], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
   else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold ? Infinity : 120000);
 }
-module.exports = { join, start, service, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, copyOf, levelAt, access, build, buildAll, place, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, MAX, LIMIT, LOOP, OWN, ARENAS, CONFIG };
+module.exports = { join, start, service, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, copyOf, levelAt, officialAt, access, build, buildAll, place, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, MAX, LIMIT, LOOP, CYCLE, HP, OWN, ARENAS, CONFIG };
