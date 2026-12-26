@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gauntlet</title>
+<style>
+:root{--bg:#0e141b;--card:#17202a;--line:#2a3846;--text:#e6edf3;--dim:#93a4b4;--accent:#6cc7f0;--bad:#f08a7a;--ok:#7fd8a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif;padding-bottom:110px}
+main{max-width:1060px;margin:0 auto;padding:28px 20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 4px}p{margin:0 0 12px;color:var(--dim)}
+button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}button{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pic{width:68px;height:68px;margin:-8px -8px -8px -10px;object-fit:contain;flex:none}.beh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:58px;padding:6px 10px}.beh span{flex:1;min-width:0}.beh:after{content:"▾";color:var(--dim)}.beh:disabled{opacity:.5;cursor:default}
+.dim{color:var(--dim);font-size:13px}.beh small,.tile small{display:block;color:var(--dim);font-size:13px}
+dialog{width:min(860px,94vw);height:min(720px,88vh);padding:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
+.dtop{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--line)}.dtop input{flex:1;min-width:0}#tiles{overflow:auto;padding:4px 14px 14px}#tiles h3{font-size:14px;margin:14px 0 8px;color:var(--dim)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}.tabs [aria-pressed=true]{border-color:var(--accent);background:#22303d}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.tile{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px;min-height:58px}.tile[aria-pressed=true]{border-color:var(--accent);background:#22303d}
+.need{color:#e7c46a;font-size:13px}label.check{display:flex;gap:8px;align-items:center;margin:12px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px solid var(--line)}footer>div{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center}
+#msg{flex:1;font-size:14px}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}#save{background:var(--accent);border-color:var(--accent);color:#06202e;font-weight:600}
+.note{border:1px solid #6b5a2a;background:#2a2416;border-radius:8px;padding:10px 14px;margin:14px 0;color:#eddcae}
+@media(max-width:760px){footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
+select{max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row+.row{margin-top:10px}[aria-pressed=true]{border-color:var(--accent);background:#22303d}
+.seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.seasons button{text-align:left;padding:10px 12px}.seasons b,.seasons small{display:block}.seasons small{color:var(--dim);font-size:13px}
+.levels{margin-bottom:14px}.levels button{min-width:46px}.panel{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}.panel h3{margin:0 0 10px;font-size:16px}.panel h4{font-size:14px;margin:16px 0 6px;color:var(--dim);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:end}.fields label{font-size:13px;color:var(--dim)}.fields input{width:100%;margin-top:4px;font-size:15px}
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}.round{border:1px solid var(--line);border-radius:10px;padding:12px;background:#121a22}.round header{display:flex;gap:6px;align-items:center;margin-bottom:10px}.round header b{flex:1}.round header button{padding:3px 9px}.round select,.mods select{width:100%}.round .beh,.round .mod{margin-top:8px}.mod .dim{margin-top:4px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px}button:disabled{opacity:.4;cursor:default}
+</style></head><body><main>
+<h1>Gauntlet</h1><p>Dauntless 1.14.7, your own hunts only. You can change everything here while the game runs.</p><div id="notes"></div>
+<h2>Season</h2><p>Your next Gauntlet is played in this season. The Gauntlet map in the game shows it after your next loading screen. Progress is kept for each season on its own.</p><div class="seasons" id="seasons"></div>
+<div class="row" style="margin-top:14px"><label for="unlock">Levels open from the start, up to</label><input type="number" id="unlock" style="width:90px"><span class="dim">1 = one after the other, as usual. In your own season your whole list is always open.</span></div>
+<h2>Last Gauntlet</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
+<div id="own"></div>
+</main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
+<script>
+const $=i=>document.getElementById(i),key=location.search;let S,C,cat;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+const api=async(p,b)=>{let r;try{r=await fetch(p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const dirty=()=>{say('Not saved yet');draw()};
+function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
+ const box=(t,label,run)=>n.push(el('div',{className:'note'},t,...(label?[el('div',{style:'margin-top:8px'},el('button',{type:'button',textContent:label,onclick:run}))]:[])));
+ if(s.undone)box('The mod is NOT active: the launcher replaced the server files and took it out. '+(s.keeps?'':'Turn on "Keep my server files" below first. ')+'Then press Save, close the game and press Play again.');
+ if(s.keeps===false)box('"Keep my server files" is off in the launcher. The launcher will take the mod out the next time it starts. While it is on, you get no new server files.','Turn it on',async()=>{try{S.status=(await api('/keep',{})).status;notes();say('"Keep my server files" is on.','ok')}catch(e){say(e.message,'bad')}});
+ if(s.keeps===null)box('In the launcher, open Settings and turn on "Keep my server files". Without it the launcher takes the mod out at its next start.');
+ if(s.needRestart)box('Close the game and press Play again once: the mod was just added or updated while the game was running.');
+ $('notes').replaceChildren(...n);
+ let t='No Gauntlet has reached the mod yet.';
+ if(h){t=new Date(h.at).toLocaleString()+': season '+(h.season===S.OWN?'"My own"':h.season)+', level '+h.level+'. ';
+  if(h.skipped)t+='The mod is switched off, so season 5 was played.';
+  else if(h.season!==S.OWN)t+=h.error?'Problem: '+h.error+'.':"The game's own levels.";
+  else t+=h.rounds.map(r=>r.behemoths.map(k=>cat.behemoths[k]?.name||k).join(' and ')).join(', ')+'. '+({yes:'The hunt server loaded your level.',no:'The hunt server started WITHOUT your level. Please make a report.',failed:'The hunt server refused your level. Please make a report.'}[h.loaded]||(h.error?'It ran without your level: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your level.')}
+ $('last').textContent=t}
+function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
+const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
+const face=(v,t)=>{const b=cat.behemoths[v];return b?[pic(v),el('span',{},b.name,el('small',{textContent:b.element}))]:[el('span',{textContent:t})]};
+const GROUPS=[['seen','Fought in Gauntlet'],['heroic','Heroic'],['normal','Non-heroic'],['boss','Escalation bosses (untested here)'],['lesser','Lesser']],TAB={};for(const[k,t]of GROUPS)TAB[t]={seen:'Gauntlet',boss:'Bosses'}[k]||t;
+let shown=()=>{},tab='All';
+// Like select(), for behemoths: a button that opens the icons.
+function choose(value,groups,label,set){
+ const text=groups.flatMap(g=>g[1]).find(([v])=>v===value),b=el('button',{type:'button',className:'beh',ariaLabel:label+': '+(text?text[1]:'')},...face(value,text?text[1]:''));
+ b.onclick=()=>{
+  shown=()=>{
+   $('tabs').replaceChildren(...['All',...groups.map(g=>TAB[g[0]]).filter(Boolean)].map(t=>{const x=el('button',{type:'button',textContent:t,onclick(){tab=t;shown();[...$('tabs').children].find(y=>y.textContent===t).focus()}});x.setAttribute('aria-pressed',t===tab);return x}));
+   const q=$('seek').value.trim().toLowerCase(),out=[];
+   for(const[g,opts]of groups){if(tab!=='All'&&TAB[g]!==tab)continue;const l=opts.filter(([,t])=>!q||t.toLowerCase().includes(q));if(!l.length)continue;if(g)out.push(el('h3',{textContent:g}));
+    out.push(el('div',{className:'tiles',style:g?'':'margin-top:12px'},...l.map(([v,t])=>{const x=el('button',{type:'button',className:'tile',onclick(){$('pick').close();set(v);dirty();document.querySelector('[data-at="'+label+'"]')?.focus()}},...face(v,t));x.setAttribute('aria-pressed',v===value);return x})))}
+   $('tiles').replaceChildren(...(out.length?out:[el('p',{textContent:'No behemoth matches.',style:'padding:14px 0'})]))};
+  $('seek').value='';tab='All';shown();$('pick').showModal();$('tiles').scrollTop=0;$('seek').focus()};
+ b.dataset.at=label;return b}
+const byName=(a,b)=>a[1].localeCompare(b[1]);
+let cur=0,from=1;
+const say2=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
+const num=(v,lim,label,set,step=1,whole=false)=>{const i=el('input',{type:'number',value:v,min:lim[0],max:lim[1],step,ariaLabel:label});i.onchange=()=>{const x=whole?Math.round(i.value||NaN):Math.round(parseFloat(i.value)*100)/100;v=Math.min(lim[1],Math.max(lim[0],Number.isFinite(x)?x:v));set(v);i.value=v;say('Not saved yet')};return i};
+const field=(text,...a)=>el('label',{},text,num(...a));
+const small=(t,label,run,off)=>el('button',{type:'button',textContent:t,ariaLabel:label,title:label,disabled:!!off,onclick(){run();dirty()}});
+const swap=(l,a,b)=>{[l[a],l[b]]=[l[b],l[a]]};
+// The game always moves on to another arena: neighbours never share one.
+const settle=l=>l.rounds.forEach((r,i)=>{const p=l.rounds[i-1]?.arena;if(r.arena===p)r.arena=S.ARENAS.find(a=>a!==p&&a!==l.rounds[i+1]?.arena)});
+const own=(s,n)=>{const l=cat.seasons[s][n];return{...BASE,time:l.time,kill:l.kill,part:l.part,power:l.power,modifiers:[],rounds:structuredClone(l.rounds)}};
+const BASE={time:420,kill:120,part:30,power:15,health:1,damage:1,parts:1,stagger:1};
+function lists(){
+ const beh=Object.entries(cat.behemoths),mo=Object.entries(cat.modifiers),names=mo.map(([,v])=>v.name);
+ const text=([k,v])=>[k,v.name+(names.filter(n=>n===v.name).length>1?' - '+k.replace('HM_','').toLowerCase().replaceAll('_',' '):'')];
+ return{beh:GROUPS.map(([g,t])=>[t,beh.filter(([,v])=>g==='seen'?v.seen:v.group===g).map(([k,v])=>[k,v.name+' ('+v.element+')']).sort(byName)]),
+  mods:[['used','Used in Gauntlet'],['other','Other modifiers (may do nothing here)'],['pack','Extra behemoths (unfinished in the game)']].map(([g,t])=>[t,mo.filter(([,v])=>v.group===g).map(text).sort(byName)])}}
+let L;
+// max drop-downs for a list of modifiers; not = the ones that are already on
+function modifiers(l,max,label,not=[]){return Array.from({length:Math.min(max,l.length+1)},(_,i)=>{const v=l[i]||'';
+ const m=el('div',{className:'mod'},select(v,[['',[['',v?'Remove modifier':'Add a modifier']]],...L.mods.map(([t,x])=>[t,x.filter(([k])=>k===v||!l.includes(k)&&!not.includes(k))])],label+' '+(i+1),x=>{if(x)l[i]=x;else l.splice(i,1)}));
+ if(v)m.append(el('div',{className:'dim',textContent:cat.modifiers[v].desc}));return m})}
+function round(l,r,i){const n='Round '+(i+1),R=l.rounds,b=[];
+ for(let j=0;j<Math.min(S.MAX.behemoths,r.behemoths.length+1);j++){const v=r.behemoths[j]||'';b.push(choose(v,[...(j||r.behemoths.length>1?[['',[['',v?'Remove behemoth':'Add a second behemoth']]]]:[]),...L.beh],n+' behemoth '+(j+1),x=>{if(x)r.behemoths[j]=x;else r.behemoths.splice(j,1)}))}
+ return el('div',{className:'round'},el('header',{},el('b',{textContent:n}),small('◀',n+': earlier',()=>{swap(R,i,i-1);settle(l)},!i),small('▶',n+': later',()=>{swap(R,i,i+1);settle(l)},i===R.length-1),small('✕','Delete '+n.toLowerCase(),()=>{R.splice(i,1);settle(l)},R.length<2)),
+  select(r.arena,[['',S.ARENAS.filter(a=>a===r.arena||a!==R[i-1]?.arena&&a!==R[i+1]?.arena).map(a=>[a,'Arena: '+a])]],n+' arena',a=>r.arena=a),...b,...modifiers(r.modifiers,S.MAX.modifiers,n+' modifier',l.modifiers))}
+function editor(){
+ cur=Math.min(cur,C.levels.length-1);const V=C.levels,l=V[cur],full=V.length>=S.MAX.levels,g=C.loop,add=x=>{V.splice(cur+1,0,x);cur++};
+ const seasons=el('select',{ariaLabel:'Season to copy from'},...Object.keys(cat.seasons).map(s=>el('option',{value:s,textContent:'Season '+s})));seasons.value=from;
+ const level=el('select',{ariaLabel:'Level to copy'});const fill=()=>level.replaceChildren(...cat.seasons[seasons.value].map((x,i)=>el('option',{value:i,textContent:'Level '+(i+1)+': '+x.rounds.map(r=>cat.behemoths[r.behemoths[0]].name).join(', ')})));fill();seasons.onchange=()=>{from=seasons.value;fill()};level.style.maxWidth='min(420px,100%)';
+ return[el('h2',{textContent:'My own season'}),el('p',{},'The fight uses your changes from the next Gauntlet on. The Gauntlet map and the level details in the game are read once, when the game starts: they show changes made here after the next start.'),
+  el('div',{className:'row levels'},...V.map((x,i)=>{const b=el('button',{type:'button',textContent:i+1,ariaLabel:'Level '+(i+1),onclick(){cur=i;draw()}});b.setAttribute('aria-pressed',i===cur);return b}),small('+ New level','New level',()=>add({...BASE,modifiers:[],rounds:[{arena:S.ARENAS[0],behemoths:['wolf_normal'],modifiers:[]}]}),full)),
+  el('div',{className:'row'},seasons,level,small('Copy this level in','Copy this level in',()=>add(own(seasons.value,level.value)),full),small('Use the whole season instead of mine','Use the whole season instead of mine',()=>{if(confirm('Replace all your levels with season '+seasons.value+'?')){C.levels=cat.seasons[seasons.value].map((_,i)=>own(seasons.value,i));cur=0}})),
+  el('div',{className:'panel'},el('div',{className:'row'},el('h3',{textContent:'Level '+(cur+1),style:'flex:1;margin:0'}),small('◀ Earlier','Move level earlier',()=>{swap(V,cur,cur-1);cur--},!cur),small('Later ▶','Move level later',()=>{swap(V,cur,cur+1);cur++},cur===V.length-1),small('Duplicate','Duplicate level',()=>add(structuredClone(l)),full),small('Delete','Delete level',()=>V.splice(cur,1),V.length<2)),
+   el('h4',{textContent:'Time'}),el('div',{className:'fields'},...[['time','Start time (seconds)'],['kill','Extra per kill (seconds)'],['part','Extra per part break (seconds)']].map(([k,t])=>field(t,l[k],S.LIMIT[k],t,v=>l[k]=v))),
+   el('h4',{textContent:'Behemoth scaling (1 = normal, 2 = twice as much)'}),el('div',{className:'fields'},field('Behemoth level',l.power,S.LIMIT.power,'Behemoth level',v=>l.power=v,1,true),...[['health','Health'],['damage','Damage'],['parts','Part and wound health'],['stagger','Stagger and element resistance']].map(([k,t])=>field(t,l[k],S.LIMIT[k],t,v=>l[k]=v,.1))),
+   el('p',{className:'dim',style:'margin-top:8px',textContent:'The game\'s own levels use behemoth levels 10 to 24.'}),
+   el('h4',{textContent:'Modifiers in every round'}),el('div',{className:'mods'},...modifiers(l.modifiers,S.MAX.all,'Level modifier',l.rounds.flatMap(r=>r.modifiers))),
+   el('h4',{textContent:'Rounds'}),el('div',{className:'rounds'},...l.rounds.map((r,i)=>round(l,r,i))),
+   el('div',{style:'margin-top:12px'},small('+ Add a round','Add a round',()=>{const p=l.rounds.at(-1);l.rounds.push({arena:S.ARENAS.find(a=>a!==p.arena),behemoths:[...p.behemoths.slice(0,1)],modifiers:[]})},l.rounds.length>=S.MAX.rounds))),
+  el('div',{className:'panel'},el('h3',{textContent:'After your last level'}),el('p',{textContent:'The list starts again from level '+(V.length+1)+', harder each time through. This is added every time:'}),
+   el('div',{className:'fields'},...[['health','More health (%)'],['damage','More damage (%)'],['power','More behemoth levels'],['time','Less start time (seconds)']].map(([k,t])=>field(t,g[k],S.LOOP[k],t,v=>g[k]=v,1,k==='power'))),
+   el('h4',{textContent:'Extra modifiers from the second time on'}),el('div',{className:'mods'},...modifiers(g.modifiers,S.MAX.extra,'Extra modifier')))]}
+function draw(){
+ L??=lists();const y=scrollY,act=document.activeElement?.getAttribute('aria-label');
+ $('seasons').replaceChildren(...[1,2,3,4,5,S.OWN].map(s=>{const o=s===S.OWN,b=el('button',{type:'button',ariaLabel:o?'My own season':'Season '+s,onclick(){C.season=s;dirty()}},el('b',{textContent:o?'My own':'Season '+s}),el('small',{textContent:say2((o?C.levels:cat.seasons[s]).length,'level')+(s===5?', the usual one':', then harder')}));b.setAttribute('aria-pressed',s===C.season);return b}));
+ $('own').replaceChildren(...editor());$('unlock').value=C.unlock;$('unlock').min=1;$('unlock').max=S.MAX.level;
+ $('on').checked=C.enabled;notes();if(act)[...document.querySelectorAll('[aria-label]')].find(x=>x.getAttribute('aria-label')===act)?.focus({preventScroll:true});scrollTo(0,y)}
+$('unlock').onchange=()=>{C.unlock=Math.min(S.MAX.level,Math.max(1,Math.round(+$('unlock').value)||1));$('unlock').value=C.unlock;say('Not saved yet')};
+$('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};
+$('reset').onclick=()=>{if(!confirm('Reset everything here, your own levels too?'))return;cur=0;C=structuredClone(S.defaults);dirty()};
+$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(!C.enabled?'Saved. The mod is off: season 5.':S.status.needRestart?'Saved. Close the game and press Play again first.':'Saved. It counts from your next Gauntlet.','ok')}catch(e){say(e.message,'bad')}};
+$('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
+$('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
+$('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;try{S.status=(await api('/remove',{})).status;C=structuredClone(S.defaults);draw();say('Removed. Saving here installs it again.','ok')}catch(e){say(e.message,'bad')}};
+api('/state').then(r=>{S=r;C=r.config;cat=r.catalog;draw();say(r.status.installed||r.status.undone?'':'Not installed yet: Save installs it.')}).catch(e=>say(e.message,'bad'));
+</script></body></html>

@@ -1,0 +1,5548 @@
+{
+ "behemoths": {
+  "funguy_normal": {
+   "name": "Agarus",
+   "element": "Terra",
+   "group": "boss",
+   "icon": "agarus"
+  },
+  "funguy_heroic": {
+   "name": "Blightbringer Agarus",
+   "element": "Terra",
+   "group": "boss",
+   "icon": "agarus"
+  },
+  "amber_normal": {
+   "name": "Alyra",
+   "element": "Radiant",
+   "group": "normal",
+   "icon": "alyra",
+   "seen": true
+  },
+  "host_beta": {
+   "name": "Lesser Boreus",
+   "element": "Frost",
+   "group": "lesser",
+   "icon": "boreus"
+  },
+  "host_normal": {
+   "name": "Boreus",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "boreus",
+   "seen": true
+  },
+  "host_alpha": {
+   "name": "Dreadfrost Boreus",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "dreadfrost-boreus",
+   "seen": true
+  },
+  "host_heroic": {
+   "name": "Dreadfrost Boreus (Heroic)",
+   "element": "Frost",
+   "group": "heroic",
+   "icon": "dreadfrost-boreus"
+  },
+  "host_radiant": {
+   "name": "Lightbound Boreus",
+   "element": "Radiant",
+   "group": "normal",
+   "icon": "lightbound-boreus",
+   "seen": true
+  },
+  "sally_beta": {
+   "name": "Lesser Charrogg",
+   "element": "Blaze",
+   "group": "lesser",
+   "icon": "charrogg"
+  },
+  "sally_normal": {
+   "name": "Charrogg",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "charrogg",
+   "seen": true
+  },
+  "sally_alpha": {
+   "name": "Firebrand Charrogg",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "firebrand-charrogg",
+   "seen": true
+  },
+  "sally_heroic": {
+   "name": "Firebrand Charrogg (Heroic)",
+   "element": "Blaze",
+   "group": "heroic",
+   "icon": "firebrand-charrogg"
+  },
+  "sally_terrogg": {
+   "name": "Sporestruck Charrogg",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "sporestruck-charrogg",
+   "seen": true
+  },
+  "glitter_normal": {
+   "name": "Chronovore",
+   "element": "Radiant",
+   "group": "boss",
+   "icon": "the-chronovore",
+   "seen": true
+  },
+  "glitter_heroic": {
+   "name": "Soulreaper Chronovore",
+   "element": "Radiant",
+   "group": "boss",
+   "icon": "the-chronovore",
+   "seen": true
+  },
+  "fulgar_beta": {
+   "name": "Lesser Drask",
+   "element": "Shock",
+   "group": "lesser",
+   "icon": "drask"
+  },
+  "fulgar_normal": {
+   "name": "Drask",
+   "element": "Shock",
+   "group": "normal",
+   "icon": "drask",
+   "seen": true
+  },
+  "fulgar_alpha": {
+   "name": "Thunderdeep Drask",
+   "element": "Shock",
+   "group": "normal",
+   "icon": "thunderdeep-drask",
+   "seen": true
+  },
+  "fulgar_umbral": {
+   "name": "Shadowtouched Drask",
+   "element": "Umbral",
+   "group": "normal",
+   "icon": "shadowtouched-drask",
+   "seen": true
+  },
+  "lerawr_beta": {
+   "name": "Lesser Embermane",
+   "element": "Blaze",
+   "group": "lesser",
+   "icon": "embermane"
+  },
+  "lerawr_normal": {
+   "name": "Embermane",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "embermane",
+   "seen": true
+  },
+  "lerawr_alpha": {
+   "name": "Bloodfire Embermane",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "bloodfire-embermane",
+   "seen": true
+  },
+  "lerawr_heroic": {
+   "name": "Bloodfire Embermane (Heroic)",
+   "element": "Blaze",
+   "group": "heroic",
+   "icon": "bloodfire-embermane",
+   "seen": true
+  },
+  "terramane_normal": {
+   "name": "Fenroar",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "fenroar",
+   "seen": true
+  },
+  "terramane_alpha": {
+   "name": "Earthshaper Fenroar",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "earthshaper-fenroar",
+   "seen": true
+  },
+  "wolf_normal": {
+   "name": "Frostwülf",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "frostwulf",
+   "seen": true
+  },
+  "beaver_beta": {
+   "name": "Lesser Gnasher",
+   "element": "Neutral",
+   "group": "lesser",
+   "icon": "gnasher"
+  },
+  "beaver_normal": {
+   "name": "Gnasher",
+   "element": "Neutral",
+   "group": "normal",
+   "icon": "gnasher",
+   "seen": true
+  },
+  "beaver_alpha": {
+   "name": "Ragetail Gnasher",
+   "element": "Neutral",
+   "group": "normal",
+   "icon": "ragetail-gnasher",
+   "seen": true
+  },
+  "beaver_heroic": {
+   "name": "Ragetail Gnasher (Heroic)",
+   "element": "Neutral",
+   "group": "heroic",
+   "icon": "ragetail-gnasher"
+  },
+  "beaver_frost": {
+   "name": "Deepfrost Gnasher",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "deepfrost-gnasher",
+   "seen": true
+  },
+  "beaver_blaze": {
+   "name": "Flameborn Gnasher",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "flameborn-gnasher",
+   "seen": true
+  },
+  "lavaroller_normal": {
+   "name": "Hellion",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "hellion",
+   "seen": true
+  },
+  "lavaroller_alpha": {
+   "name": "Scorchstone Hellion",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "scorchstone-hellion",
+   "seen": true
+  },
+  "lavaroller_heroic": {
+   "name": "Scorchstone Hellion (Heroic)",
+   "element": "Blaze",
+   "group": "heroic",
+   "icon": "scorchstone-hellion",
+   "seen": true
+  },
+  "scissors_normal": {
+   "name": "Kharabak",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "kharabak",
+   "seen": true
+  },
+  "scissors_alpha": {
+   "name": "Razorwing Kharabak",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "razorwing-kharabak",
+   "seen": true
+  },
+  "scissors_heroic": {
+   "name": "Razorwing Kharabak (Heroic)",
+   "element": "Terra",
+   "group": "heroic",
+   "icon": "razorwing-kharabak"
+  },
+  "paper_normal": {
+   "name": "Koshai",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "koshai",
+   "seen": true
+  },
+  "paper_heroic": {
+   "name": "Koshai (Heroic)",
+   "element": "Terra",
+   "group": "heroic",
+   "icon": "koshai",
+   "seen": true
+  },
+  "paper_radiant": {
+   "name": "Lightbound Koshai",
+   "element": "Radiant",
+   "group": "normal",
+   "icon": "lightbound-koshai",
+   "seen": true
+  },
+  "paper_umbral": {
+   "name": "Shadowtouched Koshai",
+   "element": "Umbral",
+   "group": "normal",
+   "icon": "shadowtouched-koshai",
+   "seen": true
+  },
+  "thunderbird_normal": {
+   "name": "Malkarion",
+   "element": "Shock",
+   "group": "boss",
+   "icon": "malkarion",
+   "seen": true
+  },
+  "thunderbird_heroic": {
+   "name": "Stormrider Malkarion",
+   "element": "Shock",
+   "group": "boss",
+   "icon": "malkarion",
+   "seen": true
+  },
+  "electroquill_normal": {
+   "name": "Nayzaga",
+   "element": "Shock",
+   "group": "normal",
+   "icon": "nayzaga",
+   "seen": true
+  },
+  "electroquill_alpha": {
+   "name": "Shockjaw Nayzaga",
+   "element": "Shock",
+   "group": "normal",
+   "icon": "shockjaw-nayzaga",
+   "seen": true
+  },
+  "electroquill_heroic": {
+   "name": "Shockjaw Nayzaga (Heroic)",
+   "element": "Shock",
+   "group": "heroic",
+   "icon": "shockjaw-nayzaga"
+  },
+  "electroquill_umbral": {
+   "name": "Shadowtouched Nayzaga",
+   "element": "Umbral",
+   "group": "normal",
+   "icon": "shadowtouched-nayzaga",
+   "seen": true
+  },
+  "mcrollin_normal": {
+   "name": "Pangar",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "pangar",
+   "seen": true
+  },
+  "mcrollin_alpha": {
+   "name": "Frostback Pangar",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "frostback-pangar",
+   "seen": true
+  },
+  "mcrollin_heroic": {
+   "name": "Frostback Pangar (Heroic)",
+   "element": "Frost",
+   "group": "heroic",
+   "icon": "frostback-pangar",
+   "seen": true
+  },
+  "habanero_normal": {
+   "name": "Phaelanx",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "phaelanx",
+   "seen": true
+  },
+  "bullseye_beta": {
+   "name": "Lesser Quillshot",
+   "element": "Neutral",
+   "group": "lesser",
+   "icon": "quillshot"
+  },
+  "bullseye_normal": {
+   "name": "Quillshot",
+   "element": "Neutral",
+   "group": "normal",
+   "icon": "quillshot",
+   "seen": true
+  },
+  "bullseye_alpha": {
+   "name": "Deadeye Quillshot",
+   "element": "Neutral",
+   "group": "normal",
+   "icon": "deadeye-quillshot",
+   "seen": true
+  },
+  "bullseye_heroic": {
+   "name": "Deadeye Quillshot (Heroic)",
+   "element": "Neutral",
+   "group": "heroic",
+   "icon": "deadeye-quillshot",
+   "seen": true
+  },
+  "bullseye_blaze": {
+   "name": "Flameborn Quillshot",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "flameborn-quillshot",
+   "seen": true
+  },
+  "bugbear_normal": {
+   "name": "Rezakiri",
+   "element": "Radiant",
+   "group": "normal",
+   "icon": "rezakiri",
+   "seen": true
+  },
+  "bugbear_blaze": {
+   "name": "Flameborn Rezakiri",
+   "element": "Blaze",
+   "group": "normal",
+   "icon": "flameborn-rezakiri",
+   "seen": true
+  },
+  "shadowcat_normal": {
+   "name": "Riftstalker",
+   "element": "Umbral",
+   "group": "normal",
+   "icon": "riftstalker",
+   "seen": true
+  },
+  "shadowcat_heroic": {
+   "name": "Riftstalker (Heroic)",
+   "element": "Umbral",
+   "group": "heroic",
+   "icon": "riftstalker",
+   "seen": true
+  },
+  "mantis_normal": {
+   "name": "Sahvyt",
+   "element": "Shock",
+   "group": "normal",
+   "icon": "sahvyt",
+   "seen": true
+  },
+  "moonface_beta": {
+   "name": "Lesser Shrike",
+   "element": "Neutral",
+   "group": "lesser",
+   "icon": "shrike"
+  },
+  "moonface_normal": {
+   "name": "Shrike",
+   "element": "Neutral",
+   "group": "normal",
+   "icon": "shrike",
+   "seen": true
+  },
+  "moonface_alpha": {
+   "name": "Moonreaver Shrike",
+   "element": "Neutral",
+   "group": "normal",
+   "icon": "moonreaver-shrike",
+   "seen": true
+  },
+  "moonface_heroic": {
+   "name": "Moonreaver Shrike (Heroic)",
+   "element": "Neutral",
+   "group": "heroic",
+   "icon": "moonreaver-shrike",
+   "seen": true
+  },
+  "crowbear_normal": {
+   "name": "Shrowd",
+   "element": "Umbral",
+   "group": "normal",
+   "icon": "shrowd",
+   "seen": true
+  },
+  "crowbear_alpha": {
+   "name": "Bloodshot Shrowd",
+   "element": "Umbral",
+   "group": "normal",
+   "icon": "bloodshot-shrowd",
+   "seen": true
+  },
+  "rock_normal": {
+   "name": "Skarn",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "skarn",
+   "seen": true
+  },
+  "rock_alpha": {
+   "name": "Rockfall Skarn",
+   "element": "Terra",
+   "group": "normal",
+   "icon": "rockfall-skarn",
+   "seen": true
+  },
+  "rock_heroic": {
+   "name": "Rockfall Skarn (Heroic)",
+   "element": "Terra",
+   "group": "heroic",
+   "icon": "rockfall-skarn",
+   "seen": true
+  },
+  "rock_frost": {
+   "name": "Deepfrost Skarn",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "deepfrost-skarn",
+   "seen": true
+  },
+  "snowflake_normal": {
+   "name": "Skraev",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "skraev",
+   "seen": true
+  },
+  "snowflake_alpha": {
+   "name": "Winterhorn Skraev",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "winterhorn-skraev",
+   "seen": true
+  },
+  "snowflake_heroic": {
+   "name": "Winterhorn Skraev (Heroic)",
+   "element": "Frost",
+   "group": "heroic",
+   "icon": "winterhorn-skraev",
+   "seen": true
+  },
+  "snowflake_alpha_oneeye": {
+   "name": "Kaltauga, Scourge of the Skaldish Highlands",
+   "element": "Frost",
+   "group": "normal",
+   "icon": "winterhorn-skraev",
+   "seen": true
+  },
+  "shockmane_normal": {
+   "name": "Stormclaw",
+   "element": "Shock",
+   "group": "normal",
+   "icon": "stormclaw",
+   "seen": true
+  },
+  "shockmane_alpha": {
+   "name": "Tempestborne Stormclaw",
+   "element": "Shock",
+   "group": "normal",
+   "icon": "tempestborne-stormclaw",
+   "seen": true
+  },
+  "shockmane_heroic": {
+   "name": "Tempestborne Stormclaw (Heroic)",
+   "element": "Shock",
+   "group": "heroic",
+   "icon": "tempestborne-stormclaw",
+   "seen": true
+  },
+  "randall_normal": {
+   "name": "Thrax",
+   "element": "Umbral",
+   "group": "boss",
+   "icon": "thrax",
+   "seen": true
+  },
+  "randall_heroic": {
+   "name": "Feareater Thrax",
+   "element": "Umbral",
+   "group": "boss",
+   "icon": "thrax",
+   "seen": true
+  },
+  "armstrong_normal": {
+   "name": "Torgadoro",
+   "element": "Blaze",
+   "group": "boss",
+   "icon": "torgadoro",
+   "seen": true
+  },
+  "armstrong_heroic": {
+   "name": "Landbreaker Torgadoro",
+   "element": "Blaze",
+   "group": "boss",
+   "icon": "torgadoro",
+   "seen": true
+  },
+  "mint_normal": {
+   "name": "Urska",
+   "element": "Frost",
+   "group": "boss",
+   "icon": "urska",
+   "seen": true
+  },
+  "mint_heroic": {
+   "name": "Bonechiller Urska",
+   "element": "Frost",
+   "group": "boss",
+   "icon": "urska",
+   "seen": true
+  },
+  "salt_heroic": {
+   "name": "Valomyr (Heroic)",
+   "element": "Radiant",
+   "group": "heroic",
+   "icon": "valomyr",
+   "seen": true
+  },
+  "salt_normal": {
+   "name": "Valomyr",
+   "element": "Radiant",
+   "group": "normal",
+   "icon": "valomyr",
+   "seen": true
+  }
+ },
+ "modifiers": {
+  "HM_AFTERSHOCK": {
+   "name": "Aftershock",
+   "desc": "Behemoth slam attacks cause targeted shockwaves.",
+   "group": "used"
+  },
+  "HM_ARMOUR_SHELLSHOCK": {
+   "name": "Shockfall",
+   "desc": "Behemoth rock attacks shellshock and deal bonus damage to Slayers.",
+   "group": "other"
+  },
+  "HM_BEHEMOTH_LIFESTEAL": {
+   "name": "Vicious Vigor",
+   "desc": "Behemoth regains 1000 health when damaging a Slayer with physical attacks.",
+   "group": "other"
+  },
+  "HM_BLAZE_BOMBER": {
+   "name": "Blaze Bombers",
+   "desc": "Blaze Bombers spawn periodically. Killing them before they self-destruct grants a stacking damage buff.",
+   "group": "other"
+  },
+  "HM_BLEEDOUT_RADIANT_JAIL": {
+   "name": "Incandescent Incarceration",
+   "desc": "Slayers that go down will be trapped by a radiant orb.",
+   "group": "other"
+  },
+  "HM_BLEEDOUTVINES": {
+   "name": "Bleedout Vines",
+   "desc": "When you enter bleedout, vines surround you.",
+   "group": "other"
+  },
+  "HM_BLIZZARD": {
+   "name": "Whiteout",
+   "desc": "An icy gale wind blows, whipping up blizzards on the battlefield that obscure visibility. Destroy the ice globes to end the blizzards.",
+   "group": "other"
+  },
+  "HM_COMBUSTION": {
+   "name": "Combustion",
+   "desc": "Behemoths' physical attacks set Slayers on fire.",
+   "group": "used"
+  },
+  "HM_ENTROPY": {
+   "name": "Entropy",
+   "desc": "Behemoths' physical attacks cause Corruption.",
+   "group": "used"
+  },
+  "HM_TOXIC_TOUCH": {
+   "name": "Toxic Touch",
+   "desc": "Behemoths' physical attacks leave a pool of poison beneath Slayers struck.",
+   "group": "other"
+  },
+  "HM_STONEHIDE": {
+   "name": "Stonehide",
+   "desc": "Behemoths' have twice as much health, but lose 10% of their health every time they are staggered.",
+   "group": "used"
+  },
+  "HM_VITALITY": {
+   "name": "Vitality",
+   "desc": "Behemoths heal continuously, but die when all parts are broken. Heals 10,000 health a second, so normal damage will not kill it: break every part, the tail too.",
+   "group": "used"
+  },
+  "HM_COMPLEX_ICY_GRASP": {
+   "name": "Icy Grasp",
+   "desc": "Behemoths have been touched by frost energy, and will periodically cause icy spikes to erupt.",
+   "group": "other"
+  },
+  "HM_COMPLEX_UMBRAL_INSTABILITY": {
+   "name": "Umbral Instability",
+   "desc": "Behemoths have been touched by unstable umbral energy and will periodically create black holes that must be destroyed.",
+   "group": "other"
+  },
+  "HM_DANGER_ZONES_ISLAND": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "other"
+  },
+  "HM_DANGER_ZONES_ISLAND_BLAZE": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "other"
+  },
+  "HM_DANGER_ZONES_ISLAND_FROST": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "other"
+  },
+  "HM_DANGER_ZONES_ISLAND_UMBRAL": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "other"
+  },
+  "HM_DANGER_ZONES_ISLAND_TERRA": {
+   "name": "Poison Pools",
+   "desc": "Poison Pools periodically appear on the island. Avoid them to minimize damage.",
+   "group": "other"
+  },
+  "HM_DANGER_ZONES_ISLAND_SWARM": {
+   "name": "Poison Pools",
+   "desc": "Poison Pools periodically appear on the island. Avoid them to minimize damage.",
+   "group": "other"
+  },
+  "HM_PAPER_VINES_ISLAND_TERRA": {
+   "name": "Thorn Pods",
+   "desc": "Thorn Pods spawn in the arena, preventing evasion and dealing damage over time. Vines can be destroyed, or destroy the pods to eliminate the whole patch.",
+   "group": "other"
+  },
+  "HM_DAZINGBLOWS": {
+   "name": "Dazing Blows",
+   "desc": "Behemoth attacks briefly stun Slayers.",
+   "group": "other"
+  },
+  "HM_DEADLY": {
+   "name": "Deadly",
+   "desc": "Behemoth physical attacks deal increased damage.",
+   "group": "used"
+  },
+  "HM_DEATHSTRIKE": {
+   "name": "Deathstrike",
+   "desc": "Behemoths' physical attacks deal massively increased damage.",
+   "group": "other"
+  },
+  "HM_DEATHTIMER": {
+   "name": "Respawn Timer",
+   "desc": "Slayers have a 30s delay before being able to be respawned.",
+   "group": "other"
+  },
+  "HM_DESPERATION": {
+   "name": "Desperation",
+   "desc": "Behemoths are unable to enter rage. Once below half health, they become enraged until defeated.",
+   "group": "other"
+  },
+  "HM_ELECTRIFIED_OBJECTS": {
+   "name": "Shielded",
+   "desc": "Objects created by Behemoths are temporarily electrified, shocking players that attack them.",
+   "group": "other"
+  },
+  "HM_ELECTRIFY": {
+   "name": "Electrify",
+   "desc": "Behemoths' physical attacks shock Slayers.",
+   "group": "used"
+  },
+  "HM_ELECTROQUILL_VINES": {
+   "name": "Cradle of Thorns",
+   "desc": "This behemoth has been corrupted by the power of Koshai.",
+   "group": "other"
+  },
+  "HM_ELEMENTAL": {
+   "name": "Elemental",
+   "desc": "Behemoth attacks are fully elemental, and deal bonus damage.",
+   "group": "other"
+  },
+  "HM_ENVIRONMENT_DEEPFREEZE": {
+   "name": "Deep Freeze",
+   "desc": "Frost damage is increased. Player stamina costs are increased.",
+   "group": "used"
+  },
+  "HM_FAST_ATTACKS": {
+   "name": "Behemoth Blitz",
+   "desc": "Behemoth attack speed is increased.",
+   "group": "used"
+  },
+  "HM_FEROCITY": {
+   "name": "Ferocity",
+   "desc": "Slayer attack speed is increased, but damage taken is increased.",
+   "group": "other"
+  },
+  "HM_FIREBALLS_WALLS": {
+   "name": "Firewalls",
+   "desc": "Volcanic turrets periodically spawn on the edge of the arena and shoot fireballs.",
+   "group": "other"
+  },
+  "HM_TERRA_BUFF_PYLONS": {
+   "name": "Crystal Pylons",
+   "desc": "Crystal Pylons occasionally spawn in the arena. Destroying a pylon grants all nearby slayers 30% increased Attack Speed for a short time.",
+   "group": "other"
+  },
+  "HM_FREE_DODGES": {
+   "name": "Evasive Technique",
+   "desc": "Dodging no longer costs stamina.",
+   "group": "other"
+  },
+  "HM_FRIGID_TOUCH": {
+   "name": "Frigid Touch",
+   "desc": "Behemoth physical attacks apply Chilled to Slayers.",
+   "group": "used"
+  },
+  "HM_FURY": {
+   "name": "Fury",
+   "desc": "Behemoth rage lasts longer, and empowers the Behemoth's defense and attack.",
+   "group": "used"
+  },
+  "HM_GLOBAL_BOAR": {
+   "name": "Gruk-gruks",
+   "desc": "Gruk-gruks periodically spawn and charge at Slayers.",
+   "group": "other"
+  },
+  "HM_GLOBAL_SHARKCAT": {
+   "name": "Styxian Sacrifice",
+   "desc": "Styxian predator fauna will hunt lone and injured Slayers, but will keep their distance from Behemoths.",
+   "group": "other"
+  },
+  "HM_GLOBAL_SLIME_BLAZE": {
+   "name": "Blaze Smollusks",
+   "desc": "Blaze smollusks inhabit the area and will lay trails of dangerous blaze slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_GLOBAL_SLIME_SHOCK": {
+   "name": "Shock Smollusks",
+   "desc": "Shock Smollusks inhabit the area and will lay trails of dangerous shock slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_GLOBAL_TESLA_TOWERS": {
+   "name": "Static Shock",
+   "desc": "Spires periodically spawn and target Slayers with Shock projectiles.",
+   "group": "other"
+  },
+  "HM_GLOBAL_UMBRAL_INSTABILITY": {
+   "name": "Umbral Instability",
+   "desc": "Behemoths have been touched by unstable umbral energy and will periodically create black holes that must be destroyed.",
+   "group": "other"
+  },
+  "HM_HEROIC": {
+   "name": "Heroic",
+   "desc": "Behemoths are tougher and deal more damage.",
+   "group": "other"
+  },
+  "HM_HEROICPLUS": {
+   "name": "Heroic+",
+   "desc": "Behemoths are tougher and deal more damage.",
+   "group": "other"
+  },
+  "HM_HOST_BOMBER": {
+   "name": "Bombers",
+   "desc": "Bombers spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "group": "used"
+  },
+  "HM_HOST_MECHANIC": {
+   "name": "Ice Shield",
+   "desc": "Killing any minion grants a bonus the next time you deal damage to the Boreus or its ice shield. Stacks multiple times.",
+   "group": "other"
+  },
+  "HM_HOST_SPITTER": {
+   "name": "Spitters",
+   "desc": "Spitters spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "group": "other"
+  },
+  "HM_HOST_STALKER": {
+   "name": "Stalkers",
+   "desc": "Stalkers spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "group": "other"
+  },
+  "HM_HOTSPOT": {
+   "name": "Hot Spot",
+   "desc": "Shock slam attacks leave a temporary shock zone",
+   "group": "other"
+  },
+  "HM_ICY_GRAVE": {
+   "name": "Icy Grave",
+   "desc": "When Slayers are chilled, a deadly trap starts to spring.",
+   "group": "other"
+  },
+  "HM_INCDMG_CB": {
+   "name": "Whirling Death",
+   "desc": "Chain Blades deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_EB": {
+   "name": "Fencer's Spirit",
+   "desc": "Swords deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_GA": {
+   "name": "Executioner's Spirit",
+   "desc": "Axes deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_IH": {
+   "name": "Crushing Strength",
+   "desc": "Hammers deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_MS": {
+   "name": "Piercing Strength",
+   "desc": "Spears deal increased damage.",
+   "group": "other"
+  },
+  "HM_INFERNO": {
+   "name": "Inferno",
+   "desc": "Behemoth on fire effects last longer and deal more damage.",
+   "group": "other"
+  },
+  "HM_JAGGED": {
+   "name": "Jagged",
+   "desc": "Attacks that would cause wound now cause crippling wound.",
+   "group": "other"
+  },
+  "HM_LANTERNCHARGE_INC": {
+   "name": "Aetheric Atmosphere",
+   "desc": "+100% Lantern Charge Speed",
+   "group": "other"
+  },
+  "HM_LESS_NORMAL_MORE_EXPOSE": {
+   "name": "Tough Hide",
+   "desc": "Behemoth parts take less damage, but wounded parts take much more damage.",
+   "group": "used"
+  },
+  "HM_LIGHTNING_CURSE": {
+   "name": "Cursed Lightning",
+   "desc": "Party will periodically be struck by a lightning curse that targets all but one Slayer. If only one Slayer is present, they will take the lightning curse.",
+   "group": "other"
+  },
+  "HM_LIGHTNING_STARS": {
+   "name": "Lightning Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "group": "other"
+  },
+  "HM_FROZEN_STARS": {
+   "name": "Lightning Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "group": "other"
+  },
+  "HM_UMBRAL_STARS": {
+   "name": "Umbral Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate causing corruption after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "group": "other"
+  },
+  "HM_TERRA_MUSHROOMS": {
+   "name": "Toxic Mushrooms",
+   "desc": "Mushrooms periodically spawn near Slayers and detonate after a short time, leaving a pool of poison. If destroyed by Slayers, they spawn a buff.",
+   "group": "other"
+  },
+  "HM_MAXSTAM_INC": {
+   "name": "Enduring Winds",
+   "desc": "Maximum Stamina is substantially increased.",
+   "group": "other"
+  },
+  "HM_MOMENTUM": {
+   "name": "Momentum",
+   "desc": "Unstable attacks increase Behemoth damage if they are not interrupted. Interrupting unstable attacks reduces increased damage.",
+   "group": "used"
+  },
+  "HM_MOONFACE_VINES": {
+   "name": "Gust of Thorns",
+   "desc": "This behemoth has been corrupted by the power of Koshai.",
+   "group": "other"
+  },
+  "HM_NEARSIGHT": {
+   "name": "Nearsight",
+   "desc": "Slayers' vision will become shrouded by a cloud of umbral aether.",
+   "group": "other"
+  },
+  "HM_OBJECTS_BUFFHP": {
+   "name": "Fortifications",
+   "desc": "Objects created by Behemoths have increased health.",
+   "group": "other"
+  },
+  "HM_POISON_ARENA": {
+   "name": "Poison Island",
+   "desc": "Players take constant damage over time. All player damage lifesteals. Heal orbs spawn when the behemoth is staggered.",
+   "group": "other"
+  },
+  "HM_RAGESIGHT": {
+   "name": "Nearsight",
+   "desc": "When a Behemoth becomes enraged, slayers' vision is shrouded by a cloud of umbral aether.",
+   "group": "other"
+  },
+  "HM_RAZORLEAFSHIELD": {
+   "name": "Leaf Shield",
+   "desc": "On enrage, behemoths gain a shield that blocks projectile damage and prevents stamina regeneration. It can be destroyed by projectile damage or by causing a stagger.",
+   "group": "other"
+  },
+  "HM_ROTATING_LIGHTNING": {
+   "name": "Whirling Lightning",
+   "desc": "A rotating spire periodically spawns that shoots out lightning in two directions.",
+   "group": "other"
+  },
+  "HM_SALLY_VINES": {
+   "name": "Armour of Thorns",
+   "desc": "This behemoth's head and tail have been covered by vines - attacks from these parts wound and cause bonus damage.",
+   "group": "other"
+  },
+  "HM_SALT_HEROIC": {
+   "name": "Piercing Light",
+   "desc": "Valomyr's drones are more dangerous and harder to kill.",
+   "group": "other"
+  },
+  "HM_SCISSORS_VINES": {
+   "name": "Sovereign's Chosen",
+   "desc": "This behemoth has been corrupted by the power of Koshai.",
+   "group": "other"
+  },
+  "HM_SHADOWCAT_HEROIC": {
+   "name": "Chaotic Void",
+   "desc": "Attacks in Riftstalker's void rift are more varied.",
+   "group": "other"
+  },
+  "HM_SHARKCAT": {
+   "name": "Styxian Sacrifice",
+   "desc": "Styxian predator fauna will hunt lone and injured Slayers, but will keep their distance from Behemoths",
+   "group": "other"
+  },
+  "HM_SHELLSHOCKING_PROJECTILES": {
+   "name": "Aether Shrapnel",
+   "desc": "Behemoth projectiles explode, dealing bonus damage and Shellshocking Slayers.",
+   "group": "other"
+  },
+  "HM_SLIME_BLAZE": {
+   "name": "Blaze Smollusks",
+   "desc": "Blaze smollusks inhabit the area and will lay trails of dangerous blaze slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_SLIME_FROST": {
+   "name": "Frost Smollusks",
+   "desc": "Frost smollusks inhabit the area and will lay trails of dangerous frost slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_SLIME_NEUTRAL": {
+   "name": "Aether Smollusks",
+   "desc": "Aether smollusks inhabit the area and will lay trails of dangerous slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_SLIME_RADIANT": {
+   "name": "Radiant Smollusks",
+   "desc": "Radiant smollusks inhabit the area and will lay trails of dangerous radiant slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_SLIME_SHOCK": {
+   "name": "Shock Smollusks",
+   "desc": "Shock smollusks inhabit the area and will lay trails of dangerous shock slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_SLIME_TERRA": {
+   "name": "Terra Smollusks",
+   "desc": "Terra smollusks inhabit the area and will lay trails of dangerous terra slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_SLIME_UMBRAL": {
+   "name": "Umbral Smollusks",
+   "desc": "Umbral smollusks inhabit the area and will lay trails of dangerous umbral slime wherever they traverse.",
+   "group": "other"
+  },
+  "HM_SPLITTING_LAVA": {
+   "name": "Splitting Lava",
+   "desc": "A lava ball periodically spawns and repeatedly divides in two. Destroying a lava ball grants a buff.",
+   "group": "other"
+  },
+  "HM_SPLITTING_UMBRAL": {
+   "name": "Splitting Umbral",
+   "desc": "An umbral projectile periodically spawns and repeatedly divides in two. Destroying an umbral projectile grants a buff.",
+   "group": "other"
+  },
+  "HM_TAILATTACK_FLAMEDMGINC": {
+   "name": "Flaming Tail",
+   "desc": "Behemoth tail attacks do bonus fire damage and cause Slayers to be set on fire.",
+   "group": "used"
+  },
+  "HM_TESLA_TOWERS": {
+   "name": "Static Shock",
+   "desc": "Spires periodically spawn and target Slayers with Shock projectiles.",
+   "group": "other"
+  },
+  "HM_TEST_SELF_REVIVE": {
+   "name": "Last Stand",
+   "desc": "Slayers have only one self-revive each.",
+   "group": "used"
+  },
+  "HM_THICK_SKULL": {
+   "name": "Thick Skull",
+   "desc": "Behemoths are more difficult to stagger.",
+   "group": "used"
+  },
+  "HM_TRACKING_LIGHTNING_STRIKES": {
+   "name": "Tracking Lightning",
+   "desc": "Slayers will periodically be targeted by a lightning curse that predicts their movements.",
+   "group": "other"
+  },
+  "HM_VOLATILE_CRYSTAL": {
+   "name": "Volatile Crystal",
+   "desc": "Collect shards to get team bonus damage, but avoid the crystal's detonation!",
+   "group": "other"
+  },
+  "HM_VOLCANIC": {
+   "name": "Volcanic Vitriol",
+   "desc": "Volcanoes erupt from the ground, spewing lava pools around the battlefield.",
+   "group": "other"
+  },
+  "HM_WEAKSPOT": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have a conductive weak point.",
+   "group": "other"
+  },
+  "HM_WEAKSPOT_BLAZE": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have a combustible weak point.",
+   "group": "other"
+  },
+  "HM_WEAKSPOT_UMBRAL": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have an unstable weak point.",
+   "group": "other"
+  },
+  "HM_WEAKSPOT_TERRA": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have an unstable weak point.",
+   "group": "other"
+  },
+  "HM_WISP_COLLECTION": {
+   "name": "Shard Collection",
+   "desc": "Behemoths are more durable, collect shards to gain bonus damage for your team!",
+   "group": "other"
+  },
+  "HM_PLANAR_VOYAGE_GLOBAL": {
+   "name": "Planar Voyage",
+   "desc": "Step on a portal to visit the Umbral realm.. Slayers in the Umbral realm cannot be staggered and take 50% less damage. Upon returning, for every 750 damage dealt, allies get a short 10% damage buff.",
+   "group": "used"
+  },
+  "HM_POISON_BLOOD": {
+   "name": "Poison Blood",
+   "desc": "Breaking a behemoth part spawns a pool of poison",
+   "group": "used"
+  },
+  "HM_PRIMAL_BLOODLESS": {
+   "name": "Bloodless Suppression",
+   "desc": "The ancient pillar prevents all wound damage. Destroy the pillar to enable wound damage and cause Behemoth attacks to drain health until the round ends or the pillar is rebuilt.",
+   "group": "other"
+  },
+  "HM_PRIMAL_IMMORTAL": {
+   "name": "Immortal Suppression",
+   "desc": "The ancient pillar prevents all healing. Destroy the pillar to enable healing and prevent Behemoths from falling below 25% health until the pillar is rebuilt.",
+   "group": "other"
+  },
+  "HM_PRIMAL_UNBREAKABLE": {
+   "name": "Unbreakable Suppression",
+   "desc": "The ancient pillar prevents all part damage. Destroy the pillar to enable part damage and cause damaging radiant crystals to grow on Behemoths until the pillar is rebuilt.",
+   "group": "other"
+  },
+  "HM_ELDER_SPIKES": {
+   "name": "Elder Shields",
+   "desc": "Behemoth is surrounded by spiked shields that shock slayers that attack it.",
+   "group": "other"
+  },
+  "HM_SUMMON_LERAWR_BETA": {
+   "name": "Lesser Embermanes",
+   "desc": "Meant to bring Lesser Embermanes along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_FULGAR_BETA": {
+   "name": "Lesser Drasks",
+   "desc": "Meant to bring Lesser Drasks along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_BEAVER_BETA": {
+   "name": "Lesser Gnashers",
+   "desc": "Meant to bring Lesser Gnashers along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SALLY_BETA": {
+   "name": "Lesser Charroggs",
+   "desc": "Meant to bring Lesser Charroggs along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_BULLSEYE_BETA": {
+   "name": "Lesser Quillshots",
+   "desc": "Meant to bring Lesser Quillshots along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_ELECTROQUILL_WEAK": {
+   "name": "Weak Nayzagas",
+   "desc": "Meant to bring Weak Nayzagas along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SHRIKES_WEAK": {
+   "name": "Weak Shrikes",
+   "desc": "Meant to bring Weak Shrikes along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_MOONFACE_BETA": {
+   "name": "Lesser Shrikes",
+   "desc": "Meant to bring Lesser Shrikes along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SCISSORS_NORMAL": {
+   "name": "Kharabaks",
+   "desc": "Meant to bring Kharabaks along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_ROCK_NORMAL": {
+   "name": "Skarns",
+   "desc": "Meant to bring Skarns along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SALT_NORMAL": {
+   "name": "Valomyrs",
+   "desc": "Meant to bring Valomyrs along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SNOWFLAKE_NORMAL": {
+   "name": "Skraevs",
+   "desc": "Meant to bring Skraevs along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SHADOWCAT_NORMAL": {
+   "name": "Riftstalkers",
+   "desc": "Meant to bring Riftstalkers along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_PAPER_NORMAL": {
+   "name": "Koshais",
+   "desc": "Meant to bring Koshais along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SWORD_MASTER": {
+   "name": "Sword Master",
+   "desc": "Swords deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "used"
+  },
+  "HM_AXE_MASTER": {
+   "name": "Axe Master",
+   "desc": "Axes deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "used"
+  },
+  "HM_PIKE_MASTER": {
+   "name": "Pike Master",
+   "desc": "War Pikes deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "used"
+  },
+  "HM_HAMMER_MASTER": {
+   "name": "Hammer Master",
+   "desc": "Hammers deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "used"
+  },
+  "HM_REPEATER_MASTER": {
+   "name": "Repeater Master",
+   "desc": "Ostian Repeaters deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "used"
+  },
+  "HM_CHAIN_MASTER": {
+   "name": "Chain Master",
+   "desc": "Chain Blades deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "used"
+  },
+  "HM_STRIKER_MASTER": {
+   "name": "Striker Master",
+   "desc": "Aether Strikers deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "used"
+  },
+  "HM_UNSHAKABLE": {
+   "name": "Unshakable",
+   "desc": "Behemoths cannot be staggered.",
+   "group": "used"
+  },
+  "HM_PUSHANDPULL": {
+   "name": "Push and Pull",
+   "desc": "Slayers take continuous slow damage over time, but have 5% lifesteal on attacks.",
+   "group": "used"
+  },
+  "HM_ANEMIC": {
+   "name": "Exhaustion",
+   "desc": "While at full health, deal 50% increased damage. While missing any health, deal 50% decreased damage.",
+   "group": "used"
+  },
+  "HM_TOXIC_SHIELD": {
+   "name": "Toxic Shields",
+   "desc": "When you gain shields, lose an equal amount of health.",
+   "group": "used"
+  }
+ },
+ "seasons": {
+  "1": [
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 10,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "host_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 12,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "scissors_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 14,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 16,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "electroquill_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lavaroller_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "sally_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shockmane_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mcrollin_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "snowflake_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "electroquill_alpha"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal",
+       "fulgar_normal"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "thunderbird_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_blaze",
+       "bullseye_blaze"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "crowbear_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "terramane_normal",
+       "scissors_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "sally_terrogg"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "host_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": [
+       "HM_FRIGID_TOUCH"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": [
+       "HM_FRIGID_TOUCH"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "snowflake_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "host_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": [
+       "HM_LESS_NORMAL_MORE_EXPOSE"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "host_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "sally_terrogg"
+      ],
+      "modifiers": [
+       "HM_LESS_NORMAL_MORE_EXPOSE"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": [
+       "HM_LESS_NORMAL_MORE_EXPOSE"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": [
+       "HM_MOMENTUM"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": [
+       "HM_MOMENTUM"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": [
+       "HM_MOMENTUM"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": [
+       "HM_MOMENTUM"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": [
+       "HM_MOMENTUM"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "fulgar_umbral"
+      ],
+      "modifiers": [
+       "HM_STONEHIDE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "host_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": [
+       "HM_STONEHIDE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_alpha"
+      ],
+      "modifiers": [
+       "HM_STONEHIDE"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bugbear_normal",
+       "bugbear_blaze"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bullseye_alpha",
+       "bullseye_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_blaze",
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lerawr_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "terramane_normal",
+       "wolf_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": [
+       "HM_FRIGID_TOUCH"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_normal",
+       "electroquill_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "snowflake_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_frost",
+       "rock_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "electroquill_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal",
+       "shockmane_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": [
+       "HM_STONEHIDE"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": [
+       "HM_LESS_NORMAL_MORE_EXPOSE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": [
+       "HM_STONEHIDE"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_blaze"
+      ],
+      "modifiers": [
+       "HM_LESS_NORMAL_MORE_EXPOSE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": [
+       "HM_STONEHIDE"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "thunderbird_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "randall_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mint_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 15,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lerawr_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mcrollin_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 16,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bullseye_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_terrogg"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 17,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "host_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 19,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": [
+       "HM_FAST_ATTACKS"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "snowflake_alpha"
+      ],
+      "modifiers": [
+       "HM_FAST_ATTACKS"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": [
+       "HM_FAST_ATTACKS"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": [
+       "HM_FAST_ATTACKS"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": [
+       "HM_FAST_ATTACKS"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": [
+       "HM_FURY"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": [
+       "HM_FURY"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": [
+       "HM_FURY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": [
+       "HM_FURY"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": [
+       "HM_FURY"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_alpha"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "electroquill_alpha"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": [
+       "HM_AFTERSHOCK"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": [
+       "HM_AFTERSHOCK"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": [
+       "HM_AFTERSHOCK"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": [
+       "HM_AFTERSHOCK"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": [
+       "HM_AFTERSHOCK"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "thunderbird_normal",
+       "fulgar_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "armstrong_normal",
+       "lerawr_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "randall_normal",
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mint_normal",
+       "armstrong_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": [
+       "HM_TAILATTACK_FLAMEDMGINC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": [
+       "HM_TAILATTACK_FLAMEDMGINC"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": [
+       "HM_TAILATTACK_FLAMEDMGINC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": [
+       "HM_TAILATTACK_FLAMEDMGINC"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": [
+       "HM_TAILATTACK_FLAMEDMGINC"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": [
+       "HM_THICK_SKULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": [
+       "HM_THICK_SKULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": [
+       "HM_THICK_SKULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": [
+       "HM_THICK_SKULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_alpha",
+       "rock_frost"
+      ],
+      "modifiers": [
+       "HM_THICK_SKULL"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": [
+       "HM_ENVIRONMENT_DEEPFREEZE"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": [
+       "HM_ENVIRONMENT_DEEPFREEZE"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_normal"
+      ],
+      "modifiers": [
+       "HM_ENVIRONMENT_DEEPFREEZE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_normal"
+      ],
+      "modifiers": [
+       "HM_ENVIRONMENT_DEEPFREEZE"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": [
+       "HM_ENVIRONMENT_DEEPFREEZE"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "randall_normal"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mint_normal"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": [
+       "HM_POISON_BLOOD"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": [
+       "HM_POISON_BLOOD"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": [
+       "HM_POISON_BLOOD"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": [
+       "HM_POISON_BLOOD"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "wolf_normal",
+       "lerawr_alpha"
+      ],
+      "modifiers": [
+       "HM_POISON_BLOOD"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "crowbear_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": [
+       "HM_FRIGID_TOUCH"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION",
+       "HM_ELECTRIFY"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "crowbear_normal",
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "habanero_normal",
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_blaze",
+       "scissors_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_blaze",
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bullseye_blaze",
+       "bullseye_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_alpha",
+       "mcrollin_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "thunderbird_heroic"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "armstrong_heroic"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "randall_heroic"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mint_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 15,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 16,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 17,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_alpha"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "crowbear_alpha"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "shockmane_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bullseye_blaze"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 19,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_alpha",
+       "paper_radiant"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_terrogg"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "electroquill_alpha"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "thunderbird_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "host_radiant"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_radiant"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "snowflake_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "host_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "sally_terrogg"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "thunderbird_normal"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": [
+       "HM_TEST_SELF_REVIVE"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": [
+       "HM_ELECTRIFY"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_radiant"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "host_radiant"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": [
+       "HM_ENTROPY"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mint_normal"
+      ],
+      "modifiers": [
+       "HM_COMBUSTION"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bullseye_blaze"
+      ],
+      "modifiers": [
+       "HM_FRIGID_TOUCH"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": [
+       "HM_FRIGID_TOUCH"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_umbral"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": [
+       "HM_FRIGID_TOUCH"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "randall_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shadowcat_heroic"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "crowbear_alpha"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "thunderbird_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "randall_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": [
+       "HM_PUSHANDPULL"
+      ]
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mint_normal"
+      ],
+      "modifiers": [
+       "HM_ANEMIC"
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 15,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 16,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "electroquill_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 17,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 19,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "randall_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "rock_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "randall_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "randall_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "thunderbird_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mcrollin_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "snowflake_alpha_oneeye"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mint_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bullseye_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_alpha",
+       "moonface_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "paper_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "host_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "glitter_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "terramane_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "terramane_normal",
+       "sally_terrogg"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bullseye_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "fulgar_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "electroquill_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "thunderbird_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 23,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "sally_terrogg"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bullseye_alpha",
+       "bullseye_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 24,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lavaroller_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "armstrong_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 15,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "snowflake_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 16,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bullseye_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "snowflake_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mcrollin_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 17,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 18,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "host_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "host_radiant"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "amber_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bugbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "salt_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 19,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "lavaroller_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "habanero_normal"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "fulgar_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shadowcat_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "randall_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "sally_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lerawr_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "moonface_heroic"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bugbear_blaze"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bullseye_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "electroquill_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shockmane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "thunderbird_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "scissors_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 20,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mcrollin_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "wolf_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mint_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "electroquill_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "sally_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "lerawr_heroic"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "host_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "rock_frost"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "electroquill_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "shadowcat_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 21,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "lerawr_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "lavaroller_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "bullseye_blaze"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "bullseye_heroic"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "armstrong_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 22,
+    "rounds": [
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "mcrollin_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "mantis_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "fulgar_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "shockmane_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 23,
+    "rounds": [
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "paper_umbral"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "paper_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "crowbear_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "terramane_alpha"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "crowbear_alpha",
+       "bullseye_alpha"
+      ],
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "time": 420.0,
+    "kill": 120.0,
+    "part": 30.0,
+    "power": 24,
+    "rounds": [
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "beaver_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "moonface_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Plaza",
+      "behemoths": [
+       "bullseye_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Forge",
+      "behemoths": [
+       "salt_normal"
+      ],
+      "modifiers": []
+     },
+     {
+      "arena": "Hangar",
+      "behemoths": [
+       "glitter_heroic"
+      ],
+      "modifiers": []
+     }
+    ]
+   }
+  ]
+ },
+ "cycleOnes": [
+  8217,
+  8834
+ ]
+}
