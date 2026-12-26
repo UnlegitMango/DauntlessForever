@@ -100,9 +100,9 @@ function apply(root, raw) {
 }
 
 const send = (s, code, o) => { s.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
-// Answers the page's requests. nav: shown above the page; dir: where reports go; before: runs ahead of a save.
-function app(root, { nav = '', dir = __dirname, before = () => { } } = {}) {
-  const page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8').replace('<main>', () => '<main>' + nav);
+// Answers the page's requests. dir: where reports go; before: runs ahead of a save.
+function app(root, { dir = __dirname, before = () => { } } = {}) {
+  const page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
   const { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS } = HEROIC;
   return (u, q, s) => {
     const json = (code, o) => send(s, code, o);

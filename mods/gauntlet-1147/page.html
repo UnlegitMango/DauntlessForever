@@ -154,5 +154,7 @@ $('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;now=nul
 $('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
 $('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
 $('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;try{S.status=(await api('/remove',{})).status;at=1;now=null;C=structuredClone(S.defaults);draw();say('Removed. Saving here installs it again.','ok')}catch(e){say(e.message,'bad')}};
+// Another mod's page may have saved in the meantime (see ../all.cjs).
+async function refresh(){if(!S)return;try{S.status=(await api('/state')).status;notes();if(S.status.installed&&$('msg').textContent.startsWith('Not installed yet'))say('')}catch{}}
 api('/state').then(r=>{S=r;C=r.config;cat=r.catalog;at=C.play||1;draw();say(r.status.installed||r.status.undone?'':'Not installed yet: Save installs it.')}).catch(e=>say(e.message,'bad'));
 </script></body></html>
