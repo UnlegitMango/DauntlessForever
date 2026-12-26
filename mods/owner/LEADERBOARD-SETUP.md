@@ -12,7 +12,8 @@ German names of the buttons are in brackets.
    **Advanced > Go to ...** (Erweitert > ... öffnen). It may only touch this one sheet.
 5. Copy the **web app URL**. It ends with `/exec`.
 6. In the mods page, open the **Leaderboards** tab, paste it there and press **Connect**. That connects your own PC, to try
-   it out. For everybody else the address goes into `address.txt` and out with an update.
+   it out. For everybody else, send
+   me the address: it is built into the mods and the website.
 
 ## Every day
 

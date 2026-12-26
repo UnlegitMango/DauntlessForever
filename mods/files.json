@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "news": "Leaderboards",
  "files": {
   "README.md": "723cece4b9c85c97f7f8e0ec68341d1434b19d2e0476a1fca612e81b30c9ede4",
@@ -98,7 +98,7 @@
   "key.cjs": "14437f369504bc58af62772786bc26b9aa16ba82d214bd65503431da10aaa970",
   "leaderboard-1147/address.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "leaderboard-1147/boards.json": "1bbddd228590edba1c9cbcac789fcebb03a27a50c9eb5fadd31644ded0ca3322",
-  "leaderboard-1147/page.html": "afcb7581b19b95550f596c1566ee42fb7608f2a8c11c29a25bcdfcc0d3525a02",
+  "leaderboard-1147/page.html": "023615940518ed7434589d4f92bdc6d228aaeca5cb62d84baf330259a7411e62",
   "leaderboard-1147/picker.cjs": "2259652f4df9c86c7a6828dc66270ce645db6c9f70bb384df40a1a203ad546b6",
   "leaderboard-1147/run.js": "7e74dfa85dcdfacf678c96eabf358e8fd3f45a3b675a819eeba8dbc16882f093",
   "leaderboard-1147/symbol.webp": "e18892067b38a4bd142fa98c23a22d71d50e507590229ed0246a26d683090398",
