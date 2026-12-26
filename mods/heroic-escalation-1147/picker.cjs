@@ -90,7 +90,7 @@ function status(root) {
   return { root, installed: hook && config, undone: config && !hook, running, needRestart, keeps: keepsFiles(root), hunts: lastHunts(root) };
 }
 function apply(root, raw) {
-  const cfg = HEROIC.clean(raw), bad = HEROIC.checkAmps(cfg); if (bad) throw new Error(bad);
+  const cfg = HEROIC.clean(raw);
   for (const h of cfg.heroic ? HEROIC.catalog.heroics.filter((x) => x.id === cfg.heroic) : HEROIC.catalog.heroics) HEROIC.build(cfg, h);   // everything must build before anything is written
   const probe = path.join(HEROIC.paksDir(root), 'heroic1147-test.tmp');
   try { fs.writeFileSync(probe, ''); fs.rmSync(probe); } catch (e) { throw new Error(`The mod cannot write into the game's Paks folder (${e.code}). Nothing was changed.`); }
@@ -107,8 +107,8 @@ function app(root, { nav = '', dir = __dirname, before = () => { } } = {}) {
   return (u, q, s) => {
     const json = (code, o) => send(s, code, o);
     if (q.method === 'GET' && u.pathname === '/') { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(page); }
-    const icon = /^\/icons\/([a-z-]+\.webp)$/.exec(u.pathname);
-    if (q.method === 'GET' && icon) return fs.readFile(path.join(__dirname, 'icons', icon[1]), (e, d) => { if (e) return json(404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
+    const icon = /^\/(icons\/[a-z-]+\.webp|background\.webp)$/.exec(u.pathname);
+    if (q.method === 'GET' && icon) return fs.readFile(path.join(__dirname, icon[1]), (e, d) => { if (e) return json(404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
     const run = (body) => {
       try {
         if (u.pathname === '/state') return json(200, { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, config: readConfig(root), defaults: HEROIC.defaults(), status: status(root) });

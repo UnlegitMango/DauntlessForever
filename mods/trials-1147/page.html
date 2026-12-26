@@ -19,6 +19,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px 
 @media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
 .trials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.trial{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.trial h2{margin:0 0 10px}.trial h3{font-size:14px;margin:16px 0 6px;color:var(--dim)}.trial select{width:100%}.mod{margin-top:8px}.mod .dim{margin-top:4px}
 @media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0e141b26,#0e141b8c),var(--art,none) center/cover no-repeat}html{background:var(--bg)}body{background:none}
+main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1130px){main{margin:0 auto;border-radius:0}}
 </style></head><body><main>
 <h1>Trials</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next Trial you start.</p><div id="notes"></div>
 <h2>Last Trial</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
@@ -27,6 +29,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px 
 </main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
 <script>
 const $=i=>document.getElementById(i),key=location.search;let S,C,cat;
+document.documentElement.style.setProperty('--art','url("'+new URL('background.webp'+key,location.href)+'")');
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
 const api=async(p,b)=>{let r;try{r=await fetch(location.pathname.replace(/\/$/,'')+p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};

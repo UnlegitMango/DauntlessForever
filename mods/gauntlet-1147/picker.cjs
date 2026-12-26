@@ -121,8 +121,8 @@ function app(root, { nav = '', dir = __dirname, before = () => { } } = {}) {
   return (u, q, s) => {
     const json = (code, o) => send(s, code, o);
     if (q.method === 'GET' && u.pathname === '/') { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(page); }
-    const icon = /^\/icons\/([a-z-]+\.webp)$/.exec(u.pathname);
-    if (q.method === 'GET' && icon) return fs.readFile(path.join(__dirname, 'icons', icon[1]), (e, d) => { if (e) return json(404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
+    const icon = /^\/(icons\/[a-z-]+\.webp|background\.webp)$/.exec(u.pathname);
+    if (q.method === 'GET' && icon) return fs.readFile(path.join(__dirname, icon[1]), (e, d) => { if (e) return json(404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
     const run = (body) => {
       try {
         if (u.pathname === '/state') return json(200, { catalog, MAX, LIMIT, LOOP, CYCLE, HP, OWN, ARENAS, config: readConfig(root), defaults: GAUNTLET.defaults(), status: status(root) });
