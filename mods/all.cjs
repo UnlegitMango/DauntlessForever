@@ -9,7 +9,7 @@ const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trial
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
 const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. The Mods tab has none.
 // The page around the three mods: the tabs, and each mod's own page in a frame of its own. All of them stay open, so a
-// click on a tab only shows another one: nothing is loaded again and choices that are not saved yet stay as they are.
+// click on a tab only shows another one: nothing is loaded again and everything on it stays as it is.
 const SHELL = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dauntless mods</title>
 <style>
@@ -24,14 +24,14 @@ img{width:32px;height:32px;opacity:.75}a:hover img,[aria-current] img{opacity:1}
 <script>
 const key=location.search,tabs=[...document.querySelectorAll('#mods a')],frames=new Map();
 for(const a of tabs){const id=a.hash.slice(1),i=a.firstChild,f=document.createElement('iframe');i.src=i.dataset.src+key;f.title=a.textContent;f.src='/'+id+'/'+key;frames.set(id,f);
- f.onload=()=>{const m=f.contentDocument.getElementById('msg');if(!m)return;const look=()=>{const u=m.textContent.includes('Not saved yet');a.classList.toggle('unsaved',u);a.title=u?'Not saved yet':''};new MutationObserver(look).observe(m,{childList:true,characterData:true,subtree:true});look()};
+ f.onload=()=>{const m=f.contentDocument.getElementById('msg');if(!m)return;const look=()=>{const t=m.textContent,u=t.startsWith('Not saved');a.classList.toggle('unsaved',u);a.classList.toggle('busy',t.startsWith('Saving'));a.title=u?t:''};new MutationObserver(look).observe(m,{childList:true,characterData:true,subtree:true});look()};
  document.getElementById('frames').append(f)}
 function show(first){const id=frames.has(location.hash.slice(1))?location.hash.slice(1):tabs[0].hash.slice(1);
  for(const a of tabs)if(a.hash==='#'+id){a.setAttribute('aria-current','page');document.title=a.textContent+' - Dauntless mods'}else a.removeAttribute('aria-current');
  for(const[k,f]of frames)f.classList.toggle('on',k===id);if(first!==true)frames.get(id).contentWindow.refresh?.()}
 for(const a of tabs)a.onclick=e=>{e.preventDefault();history.replaceState(null,'',a.hash);show()};
 onhashchange=show;show(true);
-onbeforeunload=e=>{if(document.querySelector('.unsaved'))e.preventDefault()};
+onbeforeunload=e=>{if(document.querySelector('.unsaved,.busy'))e.preventDefault()};
 </script></body></html>`;
 // What the page shows until this PC has a key.
 const LOCK = `<!DOCTYPE html>
@@ -51,13 +51,21 @@ api('/pc').then(r=>$('code').textContent=r.pc,bad);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'))}};
 document.forms[0].onsubmit=async e=>{e.preventDefault();$('msg').textContent='';try{await api('/unlock',{key:$('k').value});location.reload()}catch(x){bad(x)}};
 </script></body></html>`;
-// The first save of one of the three puts the files of all three in place, so the game has to be started again only once. A mod without
+// The first change on one of the three puts the files of all three in place, so the game has to be started again only once. A mod without
 // saved choices of its own changes nothing in the game.
 function installAll(root) {
   let changed = false; for (const m of HOOKED) if (m.mod.install(root)) changed = true;
   if (changed) for (const m of HOOKED) m.mod.filesChanged(root);
 }
+// When the page opens: the files of mods that are in use are brought up to date, and put back if the launcher took them
+// out, so that nothing has to be saved again after an update. If that fails the page says what is wrong.
+function refreshFiles(root) {
+  if (!KEY.unlocked(root)) return;
+  try { if (HOOKED.some((m) => { const s = m.mod.status(root); return s.installed || s.undone; })) installAll(root); } catch (e) { console.log(e.message); }
+  MODS.find((m) => m.id === 'extras').mod.update(root).catch((e) => console.log('Mods tab: ' + e.message));
+}
 function serve(root) {
+  refreshFiles(root);
   const apps = new Map(MODS.map((m) => [m.id, m.mod.app(root, { dir: __dirname, before: () => installAll(root) })]));
   return MODS[0].mod.listen('The mods', root, (u, q, s) => {
     const m = /^\/(\w+)(\/.*)$/.exec(u.pathname), app = m && apps.get(m[1]), icon = m && /^\/icons\/([a-z-]+\.webp)$/.exec(m[2]);
@@ -65,7 +73,7 @@ function serve(root) {
     if (u.pathname === '/pc') { try { return json(200, { pc: KEY.pcCode() }); } catch (e) { return json(500, { error: e.message }); } }
     if (q.method === 'POST' && u.pathname === '/unlock') {
       let b = ''; q.setEncoding('utf8'); q.on('data', (d) => { b += d; if (b.length > 5000) q.destroy(); });
-      return q.on('end', () => { try { KEY.unlock(root, JSON.parse(b).key); json(200, {}); } catch (e) { json(400, { error: e.message }); } });
+      return q.on('end', () => { try { KEY.unlock(root, JSON.parse(b).key); refreshFiles(root); json(200, {}); } catch (e) { json(400, { error: e.message }); } });
     }
     const open = KEY.unlocked(root); if (app && !open) return json(403, { error: 'These mods need a key for this PC.' });
     if (!app) { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(open ? SHELL : LOCK); }

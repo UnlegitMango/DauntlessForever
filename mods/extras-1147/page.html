@@ -27,15 +27,20 @@ main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1
 <div class="top"><img id="symbol" alt="" width="84" height="84"><div><h1>Mods</h1><p>Extra mods for Dauntless 1.14.7. Turn them on or off here; it counts from the next time you start the game.</p></div></div><div id="notes"></div>
 <div id="mods" style="margin-top:22px"></div>
 <p class="dim" id="others"></p><button type="button" id="report">Make a report</button>
-</main><footer><div><span id="msg" role="status"></span><button id="gone">Remove all</button><button id="save">Save</button></div></footer>
+</main><footer><div><span id="msg" role="status"></span><button id="gone">Remove all</button><button id="save" hidden></button></div></footer>
 <script>
 const $=i=>document.getElementById(i),key=location.search;let S,C;$('symbol').src='symbol.webp'+key;
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
 const api=async(p,b)=>{let r;try{r=await fetch(location.pathname.replace(/\/$/,'')+p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
-const dirty=()=>{say('Not saved yet');draw()},any=()=>Object.values(C).some(c=>c.on);
+// Every change is saved by itself, shortly after the last one. The button only shows when there is something to press.
+let gen=0,timer=0,saving=null,flash='';
+const offer=t=>{$('save').hidden=!t;$('save').textContent=t||''};
+const later=(t='')=>{gen++;flash=t||flash;say('Saving...');clearTimeout(timer);timer=setTimeout(save,400)};
+function save(){clearTimeout(timer);return saving??=(async()=>{try{let g;const had=S.status.ue4ss;do{g=gen;say(any()&&!S.status.ue4ss?'Saving: getting UE4SS, this can take a minute...':'Saving...');S.status=(await api('/apply',C)).status}while(g!==gen);if(S.status.ue4ss!==had)draw();else others();offer('');say(flash+done(),'ok');flash=''}catch(e){say('Not saved: '+e.message,'bad');offer('Try again')}finally{saving=null}})()}
+const dirty=()=>{later();draw()},any=()=>Object.values(C).some(c=>c.on),done=()=>S.status.running?'Saved. Close the game and press Play again.':'Saved. It counts the next time you press Play.';
 function draw(){const s=S.status,n=[],box=t=>n.push(el('div',{className:'note',textContent:t}));
- if(!s.ue4ss)box('These mods need UE4SS, which is not installed yet. When you save with a mod turned on, the launcher\'s own tool downloads it from GitHub. That can take a minute.');
+ if(!s.ue4ss)box('These mods need UE4SS, which is not installed yet. When you turn a mod on, the launcher\'s own tool downloads it from GitHub. That can take a minute.');
  if(s.own.length)box('You already had your own copy of: '+s.own.join(', ')+'. It is used as it is, and never deleted from here.');
  $('notes').replaceChildren(...n);
  $('mods').replaceChildren(...S.mods.map(m=>{const c=C[m.id],i=el('input',{type:'checkbox',className:'switch',checked:c.on,onchange(){c.on=i.checked;dirty();document.querySelector('[data-at="'+m.id+'"]').focus()}});i.dataset.at=m.id;
@@ -44,11 +49,12 @@ function draw(){const s=S.status,n=[],box=t=>n.push(el('div',{className:'note',t
   if(m.note&&c.on)d.append(el('p',{className:'need',textContent:m.note}));
   if(m.option&&c.on){const o=el('select',{},...m.option.values.map(v=>el('option',{value:v,textContent:v})));o.value=c.value;o.onchange=()=>{c.value=o.value;dirty()};d.append(el('label',{className:'opt'},m.option.label,o))}
   return d}));
- $('others').textContent=s.others.length?'Other UE4SS mods that are turned on in the launcher: '+s.others.join(', ')+'. Saving with a mod on also turns on the launcher\'s Modded mode, so these run too.':'Saving with a mod on also turns on Modded mode in the launcher, for your game and your own servers.'}
+ others()}
+function others(){const s=S.status;$('others').textContent=s.others.length?'Other UE4SS mods that are turned on in the launcher: '+s.others.join(', ')+'. Turning a mod on also turns on the launcher\'s Modded mode, so these run too.':'Turning a mod on also turns on Modded mode in the launcher, for your game and your own servers.'}
 const take=r=>{S=r;C=structuredClone(r.choices);draw()};
-$('save').onclick=async()=>{$('save').disabled=true;say(any()&&!S.status.ue4ss?'Getting UE4SS...':'Saving...');try{take(await api('/apply',C));say(S.status.running?'Saved. Close the game and press Play again.':'Saved. It counts the next time you press Play.','ok')}catch(e){say(e.message,'bad')}$('save').disabled=false};
-$('gone').onclick=async()=>{if(!confirm('Turn these mods off and remove their files and settings?'))return;try{take(await api('/remove',{}));say('Removed.','ok')}catch(e){say(e.message,'bad')}};
+$('save').onclick=()=>{gen++;save()};
+$('gone').onclick=async()=>{if(!confirm('Turn these mods off and remove their files and settings?'))return;clearTimeout(timer);await saving;clearTimeout(timer);try{take(await api('/remove',{}));say('Removed.','ok')}catch(e){say(e.message,'bad')}};
 $('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
-async function refresh(){if(!S||$('msg').textContent.includes('Not saved yet')||$('save').disabled)return;try{take(await api('/state'))}catch{}}
-api('/state').then(take).catch(e=>{say(e.message,'bad');$('save').disabled=$('gone').disabled=true});
+async function refresh(){if(!S||/^(Not saved|Saving)/.test($('msg').textContent))return;const g=gen;try{const r=await api('/state');if(g===gen)take(r)}catch{}}
+api('/state').then(take).catch(e=>{say(e.message,'bad');$('gone').disabled=true});
 </script></body></html>

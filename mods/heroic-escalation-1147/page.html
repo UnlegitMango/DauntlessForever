@@ -32,7 +32,7 @@ main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1
 <h2>Amps</h2><p>After each round a station offers three amps and you take one. Choose what each station offers: fill all three slots, or set just one and leave the rest random.</p><div id="plan"></div>
 <label class="check"><input type="checkbox" id="best"> Always offer amps at their best rank</label>
 <label class="check"><input type="checkbox" id="names"> Keep the game's original amp names</label><p class="dim" id="renamed"></p>
-</main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
+</main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save" hidden></button></div></footer>
 <script>
 const $=i=>document.getElementById(i),key=location.search;let S,C,cat;
 document.documentElement.style.setProperty('--art','url("'+new URL('background.webp'+key,location.href)+'")');$('symbol').src='symbol.webp'+key;
@@ -40,11 +40,16 @@ const COLOR={Shock:'#5aa9ff',Blaze:'#ff8a4c',Umbral:'#a77bf3',Terra:'#7fc46b',Fr
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
 const api=async(p,b)=>{let r;try{r=await fetch(location.pathname.replace(/\/$/,'')+p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
-const dirty=()=>{say('Not saved yet');draw()};
+// Every change is saved by itself, shortly after the last one. The button only shows when there is something to press.
+let gen=0,timer=0,saving=null,flash='';
+const offer=t=>{$('save').hidden=!t;$('save').textContent=t||''};
+const later=(t='')=>{gen++;flash=t||flash;say('Saving...');clearTimeout(timer);timer=setTimeout(save,400)};
+function save(){clearTimeout(timer);return saving??=(async()=>{try{let g;do{g=gen;say('Saving...');S.status=(await api('/apply',C)).status}while(g!==gen);notes();offer('');say(flash+done(),'ok');flash=''}catch(e){say('Not saved: '+e.message,'bad');offer('Try again')}finally{saving=null}})()}
+const dirty=()=>{later();draw()};
 const heroic=()=>cat.heroics.find(h=>h.id===C.heroic);
 function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
  const box=(t,label,run)=>n.push(el('div',{className:'note'},t,...(label?[el('div',{style:'margin-top:8px'},el('button',{type:'button',textContent:label,onclick:run}))]:[])));
- if(s.undone)box('The mod is NOT active: the launcher replaced the server files and took it out. '+(s.keeps?'':'Turn on "Keep my server files" below first. ')+'Then press Save, close the game and press Play again.');
+ if(s.undone)box('The mod is NOT active: the launcher replaced the server files and took it out. '+(s.keeps?'':'Turn on "Keep my server files" below first. ')+'Then put it back, close the game and press Play again.','Put it back',()=>{gen++;save()});
  if(s.keeps===false)box('"Keep my server files" is off in the launcher. The launcher will take the mod out the next time it starts. While it is on, you get no new server files.','Turn it on',async()=>{try{S.status=(await api('/keep',{})).status;notes();say('"Keep my server files" is on.','ok')}catch(e){say(e.message,'bad')}});
  if(s.keeps===null)box('In the launcher, open Settings and turn on "Keep my server files". Without it the launcher takes the mod out at its next start.');
  if(s.needRestart)box('Close the game and press Play again once: the mod was just added or updated while the game was running.');
@@ -97,12 +102,13 @@ function plan(){
    d.append(c)});
   return d}))}
 $('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};$('names').onchange=e=>{C.amps.originalNames=e.target.checked;dirty()};$('best').onchange=e=>{C.amps.bestRank=e.target.checked;dirty()};
-$('reset').onclick=()=>{C=structuredClone(S.defaults);dirty()};
-$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?(!S.status.needRestart?'Saved. It counts from your next heroic; changed amp names show after a game restart.':'Saved. Close the game and press Play again first.'):'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
+$('reset').onclick=()=>{if(!confirm('Reset all choices here?'))return;C=structuredClone(S.defaults);dirty()};
+const done=()=>!C.enabled?'Saved. The mod is off.':S.status.needRestart?'Saved. Close the game and press Play again first.':'Saved. It counts from your next heroic; changed amp names show after a game restart.';
+$('save').onclick=()=>{gen++;save()};
 $('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
 $('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
-$('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;try{S.status=(await api('/remove',{})).status;C=structuredClone(S.defaults);draw();say('Removed. Saving here installs it again.','ok')}catch(e){say(e.message,'bad')}};
+$('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;clearTimeout(timer);await saving;clearTimeout(timer);try{S.status=(await api('/remove',{})).status;C=structuredClone(S.defaults);draw();say('Removed. Any change here puts it back.','ok')}catch(e){say(e.message,'bad')}};
 // Another mod's page may have saved in the meantime (see ../all.cjs).
-async function refresh(){if(!S)return;try{S.status=(await api('/state')).status;notes();if(S.status.installed&&$('msg').textContent.startsWith('Not installed yet'))say('')}catch{}}
-api('/state').then(r=>{S=r;C=r.config;cat=r.catalog;draw();say(r.status.installed||r.status.undone?'':'Not installed yet: Save installs it.')}).catch(e=>say(e.message,'bad'));
+async function refresh(){if(!S)return;try{S.status=(await api('/state')).status;notes();if(S.status.installed&&$('msg').textContent.startsWith('Not in use yet')){say('');offer('')}}catch{}}
+api('/state').then(r=>{S=r;C=r.config;cat=r.catalog;draw();if(!r.status.installed&&!r.status.undone){say('Not in use yet. Change something or press Turn on.');offer('Turn on')}}).catch(e=>say(e.message,'bad'));
 </script></body></html>

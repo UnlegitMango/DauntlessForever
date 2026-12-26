@@ -15,7 +15,7 @@ with them.
 1. Keep this whole folder together and double-click `GAUNTLET.bat`. A page opens in your browser.
 2. If the page says "Keep my server files" is off, press **Turn it on**. While it is off, the launcher takes the mod out
    again every time it starts.
-3. Pick a season and a level, change it, press **Save**. The first time, close the game and press Play again.
+3. Pick a season and a level, change it. It saves by itself. The first time, close the game and press Play again.
 4. Start a Gauntlet level from the hunt screen.
 
 **Remove mod** on the page, or `UNINSTALL.bat` (close the game first), takes everything out again. Do that before running

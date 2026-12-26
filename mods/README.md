@@ -7,12 +7,14 @@ All on one page, with a tab for each.
    back. A key works on one PC only; it is kept when you update or remove the mods.
 3. If the page says "Keep my server files" is off, press **Turn it on**. While it is off, the launcher takes the mods out
    again every time it starts.
-4. Choose, press **Save** on each tab you changed (a tab with changes says "not saved"). The first time, close the game and press Play again.
+4. Choose. Every change is saved by itself (the bottom of the page says "Saved"; a tab that could not save says
+   "not saved"). The first time, close the game and press Play again.
 
-The first save puts all three in place, so one restart is enough. A mod you never saved anything for changes nothing.
+The first change puts all three in place, so one restart is enough. A mod you never changed anything in does nothing.
+After an update, open the page once: that brings the files of the mods you use up to date.
 
 - **Coming from the separate mods?** Nothing to uninstall. Your settings are kept, and the old folders can be deleted.
-- **Turn one off:** untick **Mod on** on its tab and save, or press **Remove mod** there.
+- **Turn one off:** untick **Mod on** on its tab, or press **Remove mod** there.
 - **Mods tab:** Smart Fight Overlay, Trial Shield and Insta Wipe, each with a switch (see `extras-1147/README.md`).
 - **Take everything out:** close the game, then `UNINSTALL ALL.bat`. Do that before running the launcher's set-up or repair
   for 1.14.7.

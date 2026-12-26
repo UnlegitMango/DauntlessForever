@@ -16,7 +16,7 @@ top right stayed empty (cause not found yet; the game's own data for it looks co
 1. Keep this whole folder together and double-click `TRIALS.bat`. A page opens in your browser.
 2. If the page says "Keep my server files" is off, press **Turn it on**. While it is off, the launcher takes the mod out
    again every time it starts.
-3. Choose, press **Save**. The first time, close the game and press Play again.
+3. Choose. It saves by itself. The first time, close the game and press Play again.
 4. Start this week's Trial on Dauntless.
 
 Later changes count from the next Trial, without a restart. **Remove mod** on the page, or `UNINSTALL.bat` (close the game

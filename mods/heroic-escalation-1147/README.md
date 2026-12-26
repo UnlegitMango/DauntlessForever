@@ -14,13 +14,13 @@ results screen (empty before; fixed from how the game's code fills them).
 1. Keep this whole folder together and double-click `HEROIC ESCALATION.bat`. A page opens in your browser.
 2. If the page says "Keep my server files" is off, press **Turn it on**. It is the switch in the launcher's Settings.
    While it is off, the launcher takes the mod out again every time it starts.
-3. Choose, press **Save**. The first time, close the game and press Play again.
+3. Choose. It saves by itself. The first time, close the game and press Play again.
 4. Queue for whichever Heroic Escalation the game offers.
 
 Later changes count from the next heroic you queue for, without a restart. **Remove mod** on the page, or `UNINSTALL.bat`
 (close the game first), takes everything out again.
 Do that before running the launcher's set-up or repair for 1.14.7. Turn "Keep my server files" off when you want
-launcher updates again, then press Save here once more.
+launcher updates again, then open this page once more.
 
 ## Did it work?
 

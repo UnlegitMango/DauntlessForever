@@ -49,7 +49,7 @@ function* walk(dir, rel = '') { for (const e of fs.readdirSync(path.join(dir, re
 function writeIf(f, data) {
   let old; try { old = fs.readFileSync(f); } catch { } if (old && old.equals(data)) return;
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  try { fs.writeFileSync(f, data); } catch (e) { throw new Error('"' + path.basename(f) + '" is in use or cannot be written (' + e.code + '). Close the game, then save again.'); }
+  try { fs.writeFileSync(f, data); } catch (e) { throw new Error('"' + path.basename(f) + '" is in use or cannot be written (' + e.code + '). Close the game, then try again.'); }
 }
 // A copy the player installed on their own (no marker in it) stays as it is; only its option is set.
 function put(folder, m, value) {
@@ -68,6 +68,10 @@ async function apply(root, raw) {
   for (const w of want) if (here(path.join(before.folder, w.m.id))) await ue4ss(root, 'mod', w.m.id, w.on ? 'on' : 'off');
   if (want.some((w) => w.on)) { await ue4ss(root, 'set', 'on'); await ue4ss(root, 'set', 'servers-on'); }   // Modded mode is never switched off here: other mods may need it
   return state(root);
+}
+// After an update of these mods: newer files for the ones this page put in.
+async function update(root) {
+  const s = await state(root); for (const m of MODS) if (here(path.join(s.folder, m.id, MARKER))) put(s.folder, m, s.choices[m.id].value);
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
 function remove(root) {
@@ -114,4 +118,4 @@ function app(root, { dir = __dirname } = {}) {
     q.on('end', () => { busy = busy.then(() => run(body)).then((o) => send(s, 200, { mods: shown, ...o, folder: undefined }), (e) => send(s, 400, { error: e.message })); });
   };
 }
-module.exports = { app, state, apply, remove, report, MODS, MARKER };
+module.exports = { app, state, apply, update, remove, report, MODS, MARKER };
