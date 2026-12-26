@@ -14,12 +14,13 @@ const boards = {
 };
 fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
 const copy = (from, to) => fs.copyFileSync(from, path.join(out, to));
-for (const f of ['index.html', 'run.js', 'luck.webp', 'symbol.webp', 'historic.json']) copy(at(f), f);
+for (const f of ['index.html', 'run.js', 'luck.webp', 'symbol.webp']) copy(at(f), f);
 for (const [m, n] of [['heroic-escalation', 'heroic'], ['trials', 'trials'], ['gauntlet', 'gauntlet']]) copy(mods(m + '-1147', 'symbol.webp'), n + '.webp');
 copy(mods('trials-1147', 'background.webp'), 'background.webp');
 for (const i of new Set(Object.values(boards).flat().map((b) => b.icon).filter(Boolean))) copy(mods('heroic-escalation-1147', 'icons', i + '.webp'), 'icons/' + i + '.webp');
 fs.cpSync(at('gear'), path.join(out, 'gear'), { recursive: true });
 fs.writeFileSync(path.join(out, 'lists.js'), 'const LISTS=' + JSON.stringify({ boards, weapons: DATA.weapons, omnicells: DATA.omnicells }) + ';\n');
+fs.writeFileSync(path.join(out, 'historic.js'), 'const HISTORIC=' + JSON.stringify(json(at('historic.json'))) + ';\n');
 fs.writeFileSync(path.join(out, 'SHEET-LINK.txt'), 'Put the link of your sheet here instead of this line. It ends with /exec\r\n');
 copy(at('NOTICE.txt'), 'NOTICE.txt');
 fs.writeFileSync(path.join(out, '404.html'), '<!DOCTYPE html><title>Not found</title><p>Not found. <a href="/">Dauntless 1.14.7 leaderboards</a></p>');

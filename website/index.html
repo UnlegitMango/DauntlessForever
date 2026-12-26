@@ -30,6 +30,7 @@ dialog{width:min(620px,94vw);max-height:92vh;padding:0;color:var(--text);backgro
 </main>
 <dialog id="dlg" aria-labelledby="ft"><form id="form" novalidate></form></dialog>
 <script src="lists.js"></script><script src="run.js"></script>
+<script>if(typeof LISTS==="undefined"||typeof RUN==="undefined")document.getElementById("msg").textContent="Some files of the website are missing. Unzip the whole folder first (right-click the zip, Extract All), then open index.html in it."</script>
 <script>
 const $=i=>document.getElementById(i),S=LISTS;let sheet='',R=[],OLD=null,loaded=false,F;const V={page:'historic',mode:'trials',group:false,without:[],board:''};
 document.documentElement.style.setProperty('--art','url("'+new URL('background.webp',location.href)+'")');
@@ -72,7 +73,7 @@ function draw(){const l=boards(),b=l.find(x=>x.id===V.board);document.body.class
  $('cells').hidden=!cells();$('cells').replaceChildren(...CHOICE.map((c,i)=>{const out=V.without.includes(c),x=el('button',{type:'button',title:(out?'Show ':'Hide ')+c,onclick(){go({without:out?V.without.filter(y=>y!==c):[...V.without,c]});$('cells').children[i].focus({preventScroll:true})}},icon(c));x.setAttribute('aria-label','Hide '+c);x.setAttribute('aria-pressed',out);return x}));
  choice('team',hist()&&V.mode==='gauntlet'?[]:[[false,'Solo'],[true,'Groups']],V.group,group=>go({group}));
  $('back').hidden=!b;$('foot').hidden=!hist();$('foot').replaceChildren(V.mode==='gauntlet'?'Official results of the guilds. ':'Official Trials from August 2021 to December 2024 (weeks 108 to 281), best 100 of each behemoth. The game took time off for bonuses, so some are below zero. ','Source: ',el('a',{href:'https://dauntless-leaderboards.com',target:'_blank',rel:'noreferrer',textContent:'dauntless-leaderboards.com'}));
- if(!sheet&&sheetKnown)say(hist()?'':'New times open soon.');
+ if(!sheet&&sheetKnown)say(hist()?'':''+(location.protocol==='file:'?'New times and Send a run only work once the website is online.':'New times open soon.')+'');
  if(b){const runs=ranked(b);return $('list').replaceChildren(el('div',{className:'head'},picture(b),el('h2',{textContent:title(b)})),runs.length?el('div',{id:'rows'},...runs.map(row)):el('p',{className:'empty',textContent:cells()&&V.without.length?'No time with this choice of omnicells.':V.group?'No group has a time here yet.':'No solo time here yet.'}))}
  const show=hist()?l.filter(x=>ranked(x).length):l;$('list').replaceChildren(show.length||!OLD?el('div',{id:'tiles'},...show.map(tile)):el('p',{className:'empty',textContent:'No times with this choice.'}))}
 let sheetKnown=false,trouble='';$('back').onclick=()=>{const id=V.board;go({board:''},()=>document.querySelector('[data-board="'+id+'"]'))};
@@ -98,6 +99,7 @@ $('form').onsubmit=async e=>{e.preventDefault();const m=$('fmsg'),b=$('send');m.
  try{const r=RUN.clean(S,{...F,time:seconds(F.time),level:+F.level});m.textContent='Sending...';F.tried=true;const j=await ask({...r,id:F.id,boardName:S.boards[r.mode].find(x=>x.id===r.board).name,pc:'Website'});if(!j.ok)throw Error('The leaderboard did not take the run. Try again.');
   try{localStorage.me=JSON.stringify(r.players[0])}catch{}F=null;V.page='new';draw();$('dlg').close();say('Sent. Your run shows here once it has been checked.','ok');$('msg').scrollIntoView({block:'center'})}catch(x){m.className='bad';m.textContent=x.message;b.disabled=false}};
 draw();
-fetch('historic.json').then(r=>r.json()).then(o=>{OLD=o;draw()}).catch(()=>say('The historic times could not be loaded. Reload the page.','bad'));
+// A script and not a fetch: that also works when the page is opened from a folder.
+document.head.append(el('script',{src:'historic.js',onload(){OLD=HISTORIC;draw()},onerror(){say('The historic times could not be loaded. Reload the page.','bad')}}));
 findSheet().then(u=>{sheet=u;sheetKnown=true;$('add').hidden=!u;if(u)load();else draw()});
 </script></body></html>
