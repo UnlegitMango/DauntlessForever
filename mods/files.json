@@ -1,10 +1,10 @@
 {
- "version": 1,
- "news": "Leaderboards, and updates from this page",
+ "version": 2,
+ "news": "Leaderboards",
  "files": {
-  "README.md": "d4ebc36482c06a64ecdb970a2bced50c1882855a01839538ae22bba3d2bb037b",
+  "README.md": "723cece4b9c85c97f7f8e0ec68341d1434b19d2e0476a1fca612e81b30c9ede4",
   "UNINSTALL ALL.bat": "668986c53dd61f01cde4a39900069e0c949eefbabe6a1265edf4da47bd303ad4",
-  "all.cjs": "285e65e977fd1c2c0fa83d172686b483f2feb3ba80153d3b155045c10f02dc1b",
+  "all.cjs": "388b4fa2980646d365fab03ce7b613728ab0937346ffe1b847beb0fc9c627138",
   "extras-1147/README.md": "5b71ad31c79f009b84c5e0bbe064235a3a3ca92b7f4dd7321760e881251a49bb",
   "extras-1147/files/InstaWipe/Scripts/main.lua": "8c881c8cdcdfe51f80c41439a4331b8f541577bdd6e0dffaf32fc9cd89a496f3",
   "extras-1147/files/SmartFightOverlay/LICENSE-AGPL-3.0.txt": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
@@ -98,9 +98,12 @@
   "key.cjs": "14437f369504bc58af62772786bc26b9aa16ba82d214bd65503431da10aaa970",
   "leaderboard-1147/address.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "leaderboard-1147/boards.json": "1bbddd228590edba1c9cbcac789fcebb03a27a50c9eb5fadd31644ded0ca3322",
-  "leaderboard-1147/page.html": "5aa949996e778fb3633fcb45f7866013968ea18f0add1a46953e1fdbb59881bf",
-  "leaderboard-1147/picker.cjs": "9b7804b09be55b319c76b581fe7fdad40faeff0570c044ce64bee9fea7e447a2",
+  "leaderboard-1147/page.html": "afcb7581b19b95550f596c1566ee42fb7608f2a8c11c29a25bcdfcc0d3525a02",
+  "leaderboard-1147/picker.cjs": "2259652f4df9c86c7a6828dc66270ce645db6c9f70bb384df40a1a203ad546b6",
+  "leaderboard-1147/run.js": "7e74dfa85dcdfacf678c96eabf358e8fd3f45a3b675a819eeba8dbc16882f093",
   "leaderboard-1147/symbol.webp": "e18892067b38a4bd142fa98c23a22d71d50e507590229ed0246a26d683090398",
+  "mods.cjs": "77d9d6f12880e4181cabef02b76dd1fafaed3912fd54062cf833ca664e9a853b",
+  "site.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "trials-1147/README.md": "d8711705eddd82475213a9fd52b496fbb66065df634c3f8fa389dd3331b80d03",
   "trials-1147/background.webp": "dec3352f0cd1ff97817d2f10da158e777d18da0afa2861472234e7c5c87d974f",
   "trials-1147/files/catalog.json": "080df187f4b854672eae14e25d3b4f5c794a900987cfc45a2185a6e311516c01",
@@ -113,6 +116,6 @@
   "trials-1147/source/trial-modifiers-1147.cjs": "386a9eb3fdfb8b8d9b9a82a1fbe6b633b9bfb156232af268916428f62bb46f0a",
   "trials-1147/source/trial-timer-1147.cjs": "157782a8ae71a9a2566dc1b4eed8072deb7802ea3967ea66e4b27a4dcc243380",
   "trials-1147/symbol.webp": "6cf0e4db02ace0ad2cb0b21201e32cf9c649850375a2b1a66067a0536435f90e",
-  "update.cjs": "e4af5f883374db473ca3ff2363c27cf986f30a5978d864a403b56f644b1b0265"
+  "update.cjs": "58090de8179114088b1ef102cef786812a92935155234d7b1785eef05661dbf8"
  }
 }

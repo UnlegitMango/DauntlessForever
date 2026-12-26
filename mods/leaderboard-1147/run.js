@@ -1,0 +1,30 @@
+// Dauntless Forever - what a run on the leaderboards is: used by the mods page and by the website
+// Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
+'use strict';
+(function (out) {
+  const MAX_TIME = 7200, MAX_LEVEL = 800;
+  const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, n);
+  const video = (v) => { const m = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/.exec(str(v, 300)); return m ? m[1] : ''; };
+  // Everything that comes in or goes out passes here. S: { boards, weapons, omnicells }
+  function clean(S, r) {
+    if (!r || typeof r !== 'object') throw new Error('Nothing was filled in.');
+    const mode = str(r.mode, 20), custom = r.custom === true, B = Object.prototype.hasOwnProperty.call(S.boards, mode) && S.boards[mode][custom ? 'custom' : 'standard'];
+    if (!B) throw new Error('Choose Trials, Heroic Escalation or Gauntlet.');
+    const o = { mode, custom, board: str(r.board, 60) }; if (!B.some((x) => x.id === o.board)) throw new Error(mode === 'trials' ? 'Choose the behemoth.' : mode === 'heroic' ? 'Choose the escalation.' : 'Choose the season.');
+    o.time = Math.round(Number(r.time) * 100) / 100; if (!(o.time > 0 && o.time <= MAX_TIME)) throw new Error('Type the time as minutes and seconds, such as 3:27 or 3:27.45.');
+    o.level = 0; if (mode === 'gauntlet') { o.level = Number(r.level); if (!(Number.isInteger(o.level) && o.level > 0 && o.level <= MAX_LEVEL)) throw new Error('Type the level, 1 to ' + MAX_LEVEL + '.'); }
+    o.players = (Array.isArray(r.players) ? r.players : []).slice(0, 4).map((p) => ({ name: str(p && p.name, 32), weapon: str(p && p.weapon, 30), omnicell: str(p && p.omnicell, 30) }));
+    if (!o.players.length) throw new Error('Type the Slayer\'s name.');
+    for (const p of o.players) {
+      if (!p.name) throw new Error('Type the name of every Slayer.');
+      if (!S.weapons.includes(p.weapon)) throw new Error('Choose the weapon of ' + p.name + '.');
+      if (!S.omnicells.includes(p.omnicell)) throw new Error('Choose the omnicell of ' + p.name + '.');
+    }
+    o.changes = custom ? str(r.changes, 300) : ''; if (custom && !o.changes) throw new Error('Say what was changed.');
+    o.video = video(r.video); if (str(r.video, 300) && !o.video) throw new Error('This is not a link to a YouTube video.');
+    return o;
+  }
+  // What the sheet gives out; a row that was edited into something else is left out.
+  const list = (S, j) => { const l = []; for (const r of Array.isArray(j.runs) ? j.runs : []) try { l.push({ ...clean(S, r), date: /^\d{4}-\d\d-\d\d/.test(r.date) ? r.date.slice(0, 10) : '' }); } catch { } return l; };
+  Object.assign(out, { str, video, clean, list });
+})(typeof module === 'object' ? module.exports : (window.RUN = {}));
