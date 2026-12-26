@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
 const FILES = path.join(__dirname, 'files');
-const MOD_FILES = ['trials1147.js', 'catalog.json', 'tables.bin'];
+const MOD_FILES = ['trials1147.js', 'catalog.json', 'tables.bin', 'timer.bin'];
 const TRIALS = require(path.join(FILES, 'trials1147.js'));
 const MARK = 'TRIALS-MOD-1147';
 const ANCHOR = /^([ \t]*)const dest = destinationFor\(b\);[^\r\n]*/gm;

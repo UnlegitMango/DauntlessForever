@@ -24,11 +24,11 @@ const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.c
 // own Normal Trials have 600, Dauntless 650)
 const GAME_POWER = { Hard: 600, Elite: 650 }, POWER = 650, MAX_POWER = 2000;
 const tierDefaults = (tier) => ({ behemoth: '', power: POWER, own: false, modifiers: Array(SLOTS).fill(''), noRevive: tier === 'Elite' });
-function defaults() { return { enabled: true, Hard: tierDefaults('Hard'), Elite: tierDefaults('Elite') }; }
+function defaults() { return { enabled: true, timer: false, Hard: tierDefaults('Hard'), Elite: tierDefaults('Elite') }; }
 // Anything unknown falls back to the game's own behaviour, so a damaged file can never stop a hunt.
 function clean(c) {
   const d = defaults(); if (!c || typeof c !== 'object') return d;
-  d.enabled = c.enabled !== false;
+  d.enabled = c.enabled !== false; d.timer = c.timer === true;
   for (const tier of TIERS) {
     const t = c[tier], o = d[tier]; if (!t || typeof t !== 'object') continue;
     if (has(catalog.behemoths, t.behemoth)) o.behemoth = t.behemoth;
@@ -44,8 +44,8 @@ const touched = (tier, t) => !!t.behemoth || t.own || t.power !== GAME_POWER[tie
 const modifiersOf = (t) => [...(t.noRevive ? [NO_REVIVE] : []), ...t.modifiers.filter(Boolean)];
 
 // ---------------------------------------------------------------- cooked data tables (UE 4.2x, .uasset + .uexp)
-function tables() {
-  const b = zlib.inflateSync(fs.readFileSync(path.join(HERE, 'tables.bin'))), out = {};
+function tables(file = 'tables.bin') {
+  const b = zlib.inflateSync(fs.readFileSync(path.join(HERE, file))), out = {};
   for (let p = 0; p < b.length;) {
     const nl = b.readUInt16LE(p), dl = b.readUInt32LE(p + 2); p += 6;
     out[b.toString('latin1', p, p + nl)] = Buffer.from(b.subarray(p + nl, p + nl + dl)); p += nl + dl;
@@ -152,6 +152,8 @@ function build(cfg, id) {
 }
 // For the game itself: it looks the list at the top of the screen and the Trials screen up in its own copy of the tables,
 // which it loads once, at its start. Every Trial of a difficulty gets the choices, because any of them can be on offer.
+// The Trials timer with hundredths is a piece of the game's screen (see source/trial-timer-1147.cjs), so it is only here.
+const TIMER = 'UI/HUD/Arena/arena_timer_bpw';
 function buildAll(cfg) {
   const f = tables(), files = [];
   for (const tier of TIERS) {
@@ -159,6 +161,7 @@ function buildAll(cfg) {
     const n = tableOf(tier), t = new Table(f[n + '.uasset'], f[n + '.uexp']); for (const row of t.rows.values()) patch(t, row, cfg[tier]);
     const o = t.bytes(); files.push([n + '.uasset', o.ua], [n + '.uexp', o.ue]);
   }
+  if (cfg.timer) { const w = tables('timer.bin'); files.push([TIMER + '.uasset', w.patched], [TIMER + '.uexp', w[TIMER + '.uexp']]); }
   return files;
 }
 // The hunt server gives a behemoth the Trial's power only if the name in the table is the one the behemoth itself reports.
@@ -193,7 +196,7 @@ function sweep(root, max = Infinity) {
   for (const x of mine(dir)) if (x.n <= max) try { fs.rmSync(path.join(dir, x.name), { force: true }); } catch { left++; }
   return left;
 }
-const originals = () => Object.entries(tables());
+const originals = () => { const w = tables('timer.bin'); delete w.patched; return Object.entries({ ...tables(), ...w }); };
 let last = 100, now = null;
 // files: what the next hunt server should load on top of the game, [] = nothing. key: the same queue again within a
 // minute (a party, a retry) keeps the file, because a server may be starting with it right now.
