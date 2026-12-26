@@ -1,0 +1,4 @@
+The historic times (historic.json) and the picture of Karkonos are from Dauntless Leaderboards,
+https://dauntless-leaderboards.com, Copyright 2024 Pierre-Yves Flamand, licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+Changed: only the best 100 times of each behemoth are kept, each Slayer or group once, without account ids.
