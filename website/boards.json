@@ -1,28 +1,4 @@
 {
- "vanilla": [
-  "lerawr_alpha",
-  "electroquill_umbral",
-  "bullseye_alpha",
-  "mcrollin_alpha",
-  "scissors_alpha",
-  "fulgar_umbral",
-  "moonface_alpha",
-  "fulgar_alpha",
-  "bullseye_blaze",
-  "paper_umbral",
-  "rock_alpha",
-  "paper_normal",
-  "crowbear_normal",
-  "beaver_alpha",
-  "snowflake_alpha",
-  "sally_alpha",
-  "habanero_normal",
-  "shockmane_alpha",
-  "thunderbird_normal",
-  "bugbear_normal",
-  "shadowcat_normal",
-  "fulgar_normal"
- ],
  "weapons": [
   "Sword",
   "Axe",
