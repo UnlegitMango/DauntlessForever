@@ -16,7 +16,7 @@ const GAME = 'gamemodes/escalation/base_blueprints/', SPECS = GAME + 'gauntlet_m
 const PRESETS = 'gamemodes/_game_content/behemoth/behemoth_tuning_preset6', PRESET = 'GAUNTLET_15_PERCENT', MODE = 'Blueprints/GameMode/BPGM_ArchonGauntlet';
 const OWN = 6, LAST = 5;                                      // your season's number; the season the game came with
 const ARENAS = ['Plaza', 'Forge', 'Hangar'];
-const MAX = { levels: 50, rounds: 6, behemoths: 2, modifiers: 2, all: 2, extra: 2, cycles: 60, cycle: 4, shown: 400, level: 999 };
+const MAX = { levels: 50, rounds: 6, behemoths: 2, modifiers: 2, all: 4, edits: 200, extra: 2, cycles: 60, cycle: 4, shown: 400, level: 999 };
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8'));
 const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -27,12 +27,14 @@ const HP = [0.1, 50];
 // One time through your list ("cycle"), as in the game: health and damage multiply the level's own; 0 = the level's own.
 const CYCLE = { power: [0, 40], health: HP, damage: [0, 20], time: [0, 3600] };
 const LEVEL = { time: 420, kill: 120, part: 30, power: 15, health: 1, damage: 1, parts: 1, stagger: 1 };
+// How many levels a season of the game has: its list once, then once for each of its harder cycles.
+const countOf = (s) => catalog.seasons[s].length * (catalog.cycles[s].length + 1);
 const num = (v, [a, b], d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v * 100) / 100)) : d);
 const names = (l, of, max, but = []) => [...new Set((Array.isArray(l) ? l : []).filter((x) => has(of, x) && !but.includes(x)))].slice(0, max);
 const list = (l, max) => (Array.isArray(l) ? l : []).filter((x) => x && typeof x === 'object').slice(0, max);
 // A level of one of the game's seasons, as a level of your own.
 const copyOf = (l) => ({ ...LEVEL, time: l.time, kill: l.kill, part: l.part, power: l.power, modifiers: [], rounds: JSON.parse(JSON.stringify(l.rounds)) });
-function defaults() { return { enabled: true, season: LAST, unlock: 1, hp: 1, cycles: [], levels: catalog.seasons[1].slice(0, 5).map(copyOf), loop: { health: 20, damage: 10, power: 1, time: 0, modifiers: [] } }; }
+function defaults() { return { enabled: true, season: LAST, unlock: 1, play: 0, hp: 1, edits: {}, cycles: [], levels: catalog.seasons[1].slice(0, 5).map(copyOf), loop: { health: 20, damage: 10, power: 1, time: 0, modifiers: [] } }; }
 function cleanLevel(l) {
   const o = {}; for (const k of Object.keys(LEVEL)) o[k] = num(l[k], LIMIT[k], LEVEL[k]);
   o.power = Math.round(o.power); o.modifiers = names(l.modifiers, catalog.modifiers, MAX.all); o.rounds = [];
@@ -50,9 +52,14 @@ function clean(c) {
   d.enabled = c.enabled !== false; if (Number.isInteger(c.season) && c.season >= 1 && c.season <= OWN) d.season = c.season;
   d.unlock = Math.round(num(c.unlock, [1, MAX.level], 1));
   d.hp = num(c.hp, HP, 1);
+  // changed levels of the game's own seasons: edits[season][level]
+  for (const s of Object.keys(catalog.seasons)) for (const [n, l] of Object.entries((c.edits && typeof c.edits === 'object' && c.edits[s]) || {})) {
+    const o = /^[1-9]\d{0,3}$/.test(n) && Number(n) <= countOf(s) && l && typeof l === 'object' ? cleanLevel(l) : null; if (o && Object.keys(d.edits[s] ??= {}).length < MAX.edits) d.edits[s][n] = o;
+  }
   d.cycles = list(c.cycles, MAX.cycles).map((x) => ({ power: Math.round(num(x.power, CYCLE.power, 0)), health: num(x.health, HP, 1), damage: num(x.damage, CYCLE.damage, 1), time: num(x.time, CYCLE.time, 0), modifiers: names(x.modifiers, catalog.modifiers, MAX.cycle) }));
   for (const x of d.cycles) if (x.time) x.time = Math.max(LIMIT.time[0], x.time);
   const levels = list(c.levels, MAX.levels).map(cleanLevel).filter(Boolean); if (levels.length) d.levels = levels;
+  if (Number.isInteger(c.play) && c.play > 0 && c.play <= (d.season === OWN ? d.levels.length : countOf(d.season))) d.play = c.play;
   if (c.loop && typeof c.loop === 'object') { for (const k of Object.keys(LOOP)) d.loop[k] = num(c.loop[k], LOOP[k], d.loop[k]); d.loop.power = Math.round(d.loop.power); d.loop.modifiers = names(c.loop.modifiers, catalog.modifiers, MAX.extra); }
   return d;
 }
@@ -67,15 +74,16 @@ function levelAt(cfg, n) {
   return { ...l, loop: pass, power: Math.max(power, Math.min(LIMIT.power[1], power + g.power * k)), time: Math.min(time, Math.max(LIMIT.time[0], time - g.time * k)),
     health: up(l.health * (c ? c.health : 1), g.health) * cfg.hp, damage: up(l.damage * (c ? c.damage : 1), g.damage), rounds: l.rounds.map((r) => ({ ...r, modifiers: [...all, ...r.modifiers.filter((m) => !all.includes(m))] })) };
 }
-// Level n of one of the game's seasons as the game plays it, only with the health multiplied. scale: the game's own
-// eight numbers (health, bonus to parts, parts, bonus to wounds, wounds, stagger, damage, elements).
+// Level n of one of the game's seasons as the game plays it, with your changes to it and the health multiplied. scale: the
+// game's own eight numbers (health, bonus to parts, parts, bonus to wounds, wounds, stagger, damage, elements).
 function officialAt(cfg, s, n) {
-  const list = catalog.seasons[s], l = copyOf(list[(n - 1) % list.length]), c = catalog.cycles[s][Math.floor((n - 1) / list.length) - 1];
-  if (c) Object.assign(l, { time: c.time, power: c.power, modifiers: c.modifiers });
-  const scale = [...((c && c.scale) || [1, 0, 1, 0, 1, 1, 1, 1])]; scale[0] *= cfg.hp;
-  return { ...l, scale, health: scale[0], parts: scale[2], stagger: scale[5], damage: scale[6] };
+  const list = catalog.seasons[s], c = catalog.cycles[s][Math.floor((n - 1) / list.length) - 1], own = editOf(cfg, s, n);
+  const scale = [...((c && c.scale) || [1, 0, 1, 0, 1, 1, 1, 1])], l = own ? { ...own } : { ...copyOf(list[(n - 1) % list.length]), ...(c && { time: c.time, power: c.power, modifiers: c.modifiers }) };
+  if (own) { scale[4] *= own.parts / scale[2]; scale[7] *= own.stagger / scale[5]; Object.assign(scale, { 0: own.health, 2: own.parts, 5: own.stagger, 6: own.damage }); }
+  scale[0] *= cfg.hp; return { ...l, scale, health: scale[0], parts: scale[2], stagger: scale[5], damage: scale[6] };
 }
-const playedAt = (cfg, s, n) => (s === OWN ? levelAt(cfg, n) : cfg.hp !== 1 ? officialAt(cfg, s, n) : null);   // null = no pak needed
+const editOf = (cfg, s, n) => (cfg.edits[s] && cfg.edits[s][n]) || null;
+const playedAt = (cfg, s, n) => (s === OWN ? levelAt(cfg, n) : cfg.hp !== 1 || editOf(cfg, s, n) ? officialAt(cfg, s, n) : null);   // null = no pak needed
 
 // ---------------------------------------------------------------- cooked data tables (UE 4.2x, .uasset + .uexp)
 function tables() {
@@ -418,8 +426,9 @@ const forever = () => process.env.DF_VER === 'forever' || /[\\/]versions[\\/]for
 function join(b, root, dest, p) {
   if (forever() || !b || b.gameType !== 'GAUNTLET' || !dest || dest.city || !dest.url) return null;
   const asked = Number((/\?GauntletLevel=(\d+)/.exec(dest.url) || [])[1]) || 0, cfg = load(), s = seasonOf(cfg), from = Math.floor(asked / PACK); let n = asked % PACK; if (!n) return null;
-  if (from !== s) {                                                             // the map still shows the season from before
-    n = Math.min(n, access(cfg, p, s)); b.gauntlet_level = s * PACK + n; dest.url = dest.url.replace(/\?GauntletLevel=\d+/, '?GauntletLevel=' + b.gauntlet_level); dest.label = 'ISLAND/GAUNTLET ' + b.gauntlet_level;
+  const play = cfg.enabled ? cfg.play : 0;                                      // always this level, whatever was clicked
+  if (from !== s || (play && play !== n)) {                                                             // the map still shows the season from before
+    n = play || Math.min(n, access(cfg, p, s)); b.gauntlet_level = s * PACK + n; dest.url = dest.url.replace(/\?GauntletLevel=\d+/, '?GauntletLevel=' + b.gauntlet_level); dest.label = 'ISLAND/GAUNTLET ' + b.gauntlet_level;
   }
   const e = { at: new Date().toISOString(), season: s, level: n };
   const l = playedAt(cfg, s, n);
@@ -427,7 +436,7 @@ function join(b, root, dest, p) {
     following++; if (from !== s) e.asked = from; if (!cfg.enabled) e.skipped = 'the mod is switched off';
     try { place(root, []); } catch (x) { e.error = x.message; } note(e); console.log(`Gauntlet mod: season ${s}, level ${n}`); return null;
   }
-  if (s !== OWN) e.hp = cfg.hp; const key = s + '/' + n + JSON.stringify(l), before = now;
+  if (s !== OWN) { e.hp = cfg.hp; e.changed = !!editOf(cfg, s, n); } const key = s + '/' + n + JSON.stringify(l), before = now;
   Object.assign(e, { rounds: l.rounds.map((r) => ({ arena: r.arena, behemoths: r.behemoths, modifiers: r.modifiers })), scale: { power: l.power, time: l.time, health: l.health, damage: l.damage, parts: l.parts, stagger: l.stagger }, loaded: '' });
   // The game ignores this option. It tells the backend that a changed level is another place, so a new try never lands on
   // a server that was started with the old one.
@@ -443,4 +452,4 @@ if (require.main === module) {
   if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid, hold || ''], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
   else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold ? Infinity : 120000);
 }
-module.exports = { join, start, service, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, copyOf, levelAt, officialAt, access, build, buildAll, place, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, MAX, LIMIT, LOOP, CYCLE, HP, OWN, ARENAS, CONFIG };
+module.exports = { join, start, service, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, copyOf, levelAt, officialAt, countOf, access, build, buildAll, place, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, MAX, LIMIT, LOOP, CYCLE, HP, OWN, ARENAS, CONFIG };

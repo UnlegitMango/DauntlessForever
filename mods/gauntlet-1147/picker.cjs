@@ -103,6 +103,7 @@ function apply(root, raw) {
   const cfg = GAUNTLET.clean(raw);
   for (let i = 1; i <= cfg.levels.length * 2; i++) GAUNTLET.build(cfg, i);
   for (let i = 1; i <= cfg.cycles.length + 1; i++) GAUNTLET.build(cfg, i * cfg.levels.length + 1);   // everything must build before anything is written
+  for (const s of Object.keys(cfg.edits)) for (const n of Object.keys(cfg.edits[s])) GAUNTLET.build(cfg, Number(n), Number(s));
   GAUNTLET.buildAll(cfg);
   const probe = path.join(GAUNTLET.paksDir(root), 'gauntlet1147-test.tmp');
   try { fs.writeFileSync(probe, ''); fs.rmSync(probe); } catch (e) { throw new Error(`The mod cannot write into the game's Paks folder (${e.code}). Nothing was changed.`); }
@@ -132,7 +133,7 @@ function serve(root) {
         json(404, { error: 'not found' });
       } catch (e) { json(400, { error: e.message }); }
     };
-    let body = ''; q.setEncoding('utf8'); q.on('data', (d) => { body += d; if (body.length > 500000) q.destroy(); }); q.on('end', () => run(body));
+    let body = ''; q.setEncoding('utf8'); q.on('data', (d) => { body += d; if (body.length > 2000000) q.destroy(); }); q.on('end', () => run(body));
   });
   srv.listen(0, '127.0.0.1', () => {
     const url = `http://127.0.0.1:${srv.address().port}/?key=${key}`;
