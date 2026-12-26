@@ -9,12 +9,10 @@ steps are for Netlify, which is free for a site of this size. Other hosts that t
 3. Open <https://app.netlify.com/drop> and drag the folder into the box. After a moment the site is online.
 4. In the site's settings, change the project name to one you like. The address becomes `https://your-name.netlify.app`.
    Choose it well: every copy of the mods has this address in it, so it must not change later.
-5. Send me that address, together with the link of your leaderboard script (`LEADERBOARD-SETUP.md`). Both have to be built
-   into the mods and the website. You get a new `Dauntless-Website.zip` back: put that online as described below.
+5. Send me that address. It has to be built into the mods. You get a new `Dauntless-Website.zip` back, with the download on
+   it: put that online as described below.
 
 ## Every new version
 
 Open your site on Netlify, go to **Deploys**, and drag the new `Dauntless-Website` folder into the box at the bottom. That is
 all: the website is new at once, and everybody's `MODS.bat` gets the new version the next time it starts.
-
-Runs on the leaderboards do not need this. They come straight from your Google Sheet.

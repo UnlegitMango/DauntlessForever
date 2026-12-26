@@ -14,8 +14,6 @@ The first change puts all three in place, so one restart is enough. A mod you ne
 
 - **Coming from the separate mods?** Nothing to uninstall. Your settings are kept, and the old folders can be deleted.
 - **Turn one off:** untick **Mod on** on its tab, or press **Remove mod** there.
-- **Leaderboards tab:** the best runs of everybody, with weapon, omnicell and a link to the video. **Send a run** is there too;
-  a run shows after it has been checked. Names, weapons, times and links that you send are visible to everybody.
 - **Updates** come by themselves: `MODS.bat` gets the newest version from the website of these mods each time it starts. Your
   settings and your key stay. Without internet the version you have is used.
 - **Mods tab:** Smart Fight Overlay, Trial Shield and Insta Wipe, each with a switch (see `extras-1147/README.md`).

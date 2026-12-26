@@ -5,9 +5,9 @@
 const fs = require('fs'), path = require('path');
 const { spawn } = require('child_process');
 const KEY = require('./key.cjs'), UPDATE = require('./update.cjs');
-const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['leaderboard', 'Leaderboards', 'leaderboard-1147'], ['extras', 'Mods', 'extras-1147']]
+const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['extras', 'Mods', 'extras-1147']]
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
-const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. The other tabs have none.
+const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. The Mods tab has none.
 // The page around the three mods: the tabs, and each mod's own page in a frame of its own. All of them stay open, so a
 // click on a tab only shows another one: nothing is loaded again and everything on it stays as it is.
 const SHELL = `<!DOCTYPE html>
