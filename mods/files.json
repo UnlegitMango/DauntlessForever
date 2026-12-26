@@ -1,5 +1,5 @@
 {
- "version": 6,
+ "version": 10,
  "news": "New leaderboards",
  "files": {
   "README.md": "7ce2def64d6582e6a302205fce0bf01473dbf855404c9fb6aff87cad906014e9",
@@ -99,7 +99,7 @@
   "leaderboard-1147/address.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "leaderboard-1147/boards.json": "1bbddd228590edba1c9cbcac789fcebb03a27a50c9eb5fadd31644ded0ca3322",
   "leaderboard-1147/luck.webp": "fb637025096b299cf5bcc52d5a48e9b6cbdcf87e9f26fe0791b1103657eab81b",
-  "leaderboard-1147/page.html": "075837fa1365093a18bb536c322b1c3037ec0387f8b7ba8536959d6edc2f7fd0",
+  "leaderboard-1147/page.html": "df3bd88b1ace618185e2a3e83e413ea208baf0906a0ad05e6e2dee03798d91c6",
   "leaderboard-1147/picker.cjs": "8eb55b0ec0b0133ea9af8e43b0b7dec8cb1e8a348da766475ca5c85b34a1f5e2",
   "leaderboard-1147/run.js": "e10fe395d7820de0292b4d9c4a511fe00a74d87eb6904b85dc29064ffbab0b39",
   "leaderboard-1147/symbol.webp": "5b115532cb6854bb9801b1e2faa74fb3bd53270bd4d10e88a5ea73a64b4cff64",
