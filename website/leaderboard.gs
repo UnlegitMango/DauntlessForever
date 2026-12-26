@@ -43,7 +43,9 @@ function doPost(e) {
   try {
     var b = JSON.parse(e.postData.contents), time = Number(b.time), id = text_(b.id, 64), players = Array.isArray(b.players) ? b.players.slice(0, 4) : [];
     if (!MODES.hasOwnProperty(b.mode) || !/^[\w-]{8,64}$/.test(id) || !/^\w{1,60}$/.test(b.board) || !(time > 0 && time <= 7200) || !players.length || !text_(players[0].name, 32)) return answer_({ error: 'The run is not complete.' });
-    var video = /^[\w-]{11}$/.test(b.video) ? 'https://www.youtube.com/watch?v=' + b.video : '';
+    for (var k = 0; k < players.length; k++) if (!players[k] || !text_(players[k].name, 32) || !text_(players[k].weapon, 30) || !text_(players[k].omnicell, 30)) return answer_({ error: 'Every Slayer needs a name, a weapon and an omnicell.' });
+    if (!/^[\w-]{11}$/.test(b.video)) return answer_({ error: 'Add the YouTube link of the run.' });
+    var video = 'https://www.youtube.com/watch?v=' + b.video;
     var row = ['new', new Date().toISOString().slice(0, 16).replace('T', ' '), MODES[b.mode], text_(b.boardName, 60), b.board, b.mode === 'gauntlet' ? String(Math.floor(Number(b.level) || 0)) : '', clock_(time)];
     for (var i = 0; i < 4; i++) { var p = players[i] || {}; row.push(text_(p.name, 32), text_(p.weapon, 30), text_(p.omnicell, 30)); }
     row.push(video, text_(b.pc, 30), id);

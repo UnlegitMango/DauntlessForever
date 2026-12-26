@@ -29,6 +29,9 @@ If you already did this with the last `leaderboard.gs.txt`, keep your sheet and 
 New runs come in with the status `new`. Check them, then choose `approved` or `rejected` in the first column. Approved runs
 show on the website within about a minute. You can correct any field; the time is written like `3:27` or `3:27.456`.
 
+A run can only be sent with a YouTube link, the exact time, and the name, weapon and omnicell of every Slayer. You can also
+type a run into the sheet yourself, then the link may be missing.
+
 Anybody with the website can send runs, so nothing shows before you approve it. If 300 runs are waiting, no more are taken
 until you have worked through some. Delete rows you do not want.
 
