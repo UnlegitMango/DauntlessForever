@@ -1,7 +1,7 @@
 # Dauntless Forever - makes historic.json, the old official times, for the leaderboard website
 # Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
 #   python3 make-historic.py <database/allData.json of Dauntless-Leaderboards>
-# The data is from https://dauntless-leaderboards.com (Copyright 2024 Pierre-Yves Flamand, Apache License 2.0). This keeps
+# The data is from https://dauntless-leaderboards.com (Copyright 2024 Polfyy, Apache License 2.0). This keeps
 # the best times of each behemoth, for each choice of omnicells, every Slayer once, and leaves out the account ids.
 import json, sys, os
 from itertools import combinations
