@@ -22,7 +22,7 @@ If you already did this with the last `leaderboard.gs.txt`, keep your sheet and 
    your link and save.
 2. Drag the `Dauntless-Website` folder onto your site on Netlify, on the **Deploys** page. No site yet? Make a free account
    at <https://app.netlify.com/signup>, then drag the folder into <https://app.netlify.com/drop>.
-3. Open your website, press **Send a run** and send a test run. It shows up in your sheet, in the **Runs** tab.
+3. Open your website, press **Submit a run** and send a test run. It shows up in your sheet, in the **Runs** tab.
 
 ## Every day
 
