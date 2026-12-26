@@ -21,10 +21,11 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px 
 #msg{flex:1;font-size:14px}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}#save{background:var(--accent);border-color:var(--accent);color:#06202e;font-weight:600}
 .note{border:1px solid #6b5a2a;background:#2a2416;border-radius:8px;padding:10px 14px;margin:14px 0;color:#eddcae}
 @media(max-width:760px){.round{grid-template-columns:repeat(2,minmax(0,1fr))}.round>b{grid-column:span 2;grid-row:auto}.station{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
+.top{display:flex;gap:18px;align-items:center;margin-bottom:18px}.top img{flex:none;filter:drop-shadow(0 2px 8px #000a)}.top h1{font-size:30px}.top p{margin:0}@media(max-width:560px){.top{gap:12px}.top img{width:60px;height:60px}}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0e141b26,#0e141b8c),var(--art,none) center/cover no-repeat}html{background:var(--bg)}body{background:none}
 main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1130px){main{margin:0 auto;border-radius:0}}
 </style></head><body><main>
-<h1>Heroic Escalation</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next heroic you queue for.</p><div id="notes"></div>
+<div class="top"><img id="symbol" alt="" width="84" height="84"><div><h1>Heroic Escalation</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next heroic you queue for.</p></div></div><div id="notes"></div>
 <h2>Last hunt</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
 <h2>Heroic</h2><p>Queue for whichever Heroic Escalation the game offers; you land in the one picked here.</p><div class="heroics" id="heroics"></div>
 <h2>Behemoths</h2><p>Rounds 2 and 4 have two behemoths, which share the round's modifiers. Leave a round on "Game's choice" and the game rolls it as usual. "Random" is rolled anew for every run.</p><div id="rounds"></div>
@@ -33,7 +34,7 @@ main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1
 </main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
 <script>
 const $=i=>document.getElementById(i),key=location.search;let S,C,cat;
-document.documentElement.style.setProperty('--art','url("'+new URL('background.webp'+key,location.href)+'")');
+document.documentElement.style.setProperty('--art','url("'+new URL('background.webp'+key,location.href)+'")');$('symbol').src='symbol.webp'+key;
 const COLOR={Shock:'#5aa9ff',Blaze:'#ff8a4c',Umbral:'#a77bf3',Terra:'#7fc46b',Frost:'#8fe0ff',Radiant:'#f5d76e'};
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};

@@ -6,9 +6,9 @@
 const fs = require('fs'), path = require('path');
 const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147']]
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
-const tabs = (here) => '<style>#mods{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 24px}#mods a{padding:10px 18px;color:var(--dim);text-decoration:none;font-size:16px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}#mods a:hover{color:var(--text)}#mods a[aria-current]{color:var(--text);border-color:var(--accent)}</style><nav id="mods" aria-label="Mods">'
-  + MODS.map((m) => `<a href="/${m.id}/"${m === here ? ' aria-current="page"' : ''}>${m.name}</a>`).join('')
-  + '</nav><script>for(const a of document.querySelectorAll("#mods a")){a.href+=location.search;a.onclick=()=>!document.getElementById("msg").textContent.includes("Not saved yet")||confirm("Your changes here are not saved. Leave anyway?")}</script>';
+const tabs = (here) => '<style>#mods{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 24px}#mods a{display:flex;align-items:center;gap:9px;padding:8px 18px;color:var(--dim);text-decoration:none;font-size:16px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}#mods img{width:32px;height:32px;opacity:.75}#mods a:hover img,#mods [aria-current] img{opacity:1}@media(max-width:560px){#mods a{padding:8px 9px;font-size:14px;gap:6px}#mods img{width:24px;height:24px}}#mods a:hover{color:var(--text)}#mods a[aria-current]{color:var(--text);border-color:var(--accent)}</style><nav id="mods" aria-label="Mods">'
+  + MODS.map((m) => `<a href="/${m.id}/"${m === here ? ' aria-current="page"' : ''}><img data-src="/${m.id}/symbol.webp" alt="">${m.name}</a>`).join('')
+  + '</nav><script>for(const a of document.querySelectorAll("#mods a")){a.href+=location.search;const i=a.firstChild;i.src=i.dataset.src+location.search;a.onclick=()=>!document.getElementById("msg").textContent.includes("Not saved yet")||confirm("Your changes here are not saved. Leave anyway?")}</script>';
 // The first save puts the files of all three in place, so the game has to be started again only once. A mod without
 // saved choices of its own changes nothing in the game.
 function installAll(root) {
