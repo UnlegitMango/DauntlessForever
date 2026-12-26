@@ -14,8 +14,8 @@ The first change puts all three in place, so one restart is enough. A mod you ne
 
 - **Coming from the separate mods?** Nothing to uninstall. Your settings are kept, and the old folders can be deleted.
 - **Turn one off:** untick **Mod on** on its tab, or press **Remove mod** there.
-- **Updates** come by themselves: `MODS.bat` gets the newest version from the website of these mods each time it starts. Your
-  settings and your key stay. Without internet the version you have is used.
+- **New version?** Close the black window, unzip the new folder and start its `MODS.bat`. Your settings and your key stay, and
+  the old folder can be deleted.
 - **Mods tab:** Smart Fight Overlay, Trial Shield and Insta Wipe, each with a switch (see `extras-1147/README.md`).
 - **Take everything out:** close the game, then `UNINSTALL ALL.bat`. Do that before running the launcher's set-up or repair
   for 1.14.7.

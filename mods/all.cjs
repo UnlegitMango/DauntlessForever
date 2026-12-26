@@ -1,6 +1,6 @@
 // Dauntless Forever - starts the mods for Dauntless 1.14.7
 // Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
-//   node all.cjs [package folder]            gets the newest version from the website, then opens the page
+//   node all.cjs [package folder]            opens the page (first gets the newest version, if site.txt names a website; it is empty for now)
 //   node all.cjs --remove [package folder]   takes all mods out again
 // This file and update.cjs stay as small as they can: they have to work even if a version of the rest does not.
 'use strict';

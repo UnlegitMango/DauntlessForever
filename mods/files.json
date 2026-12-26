@@ -1,10 +1,10 @@
 {
- "version": 4,
- "news": "The mods now update themselves",
+ "version": 5,
+ "news": "New version",
  "files": {
-  "README.md": "0737d6b77bb0f509d9d077082ffb3a06560feff2898330cb3b463be732ff337a",
+  "README.md": "ae9d8b70e3a99a0c1a748f2ff99ca4a8acfa11fcd2191c32e9b2f04d43a82510",
   "UNINSTALL ALL.bat": "668986c53dd61f01cde4a39900069e0c949eefbabe6a1265edf4da47bd303ad4",
-  "all.cjs": "388b4fa2980646d365fab03ce7b613728ab0937346ffe1b847beb0fc9c627138",
+  "all.cjs": "bd44f595ba5fa6e7c3519141e58ae3ffcc70f74e6482d6cebcfc1aba76b12690",
   "extras-1147/README.md": "5b71ad31c79f009b84c5e0bbe064235a3a3ca92b7f4dd7321760e881251a49bb",
   "extras-1147/files/InstaWipe/Scripts/main.lua": "8c881c8cdcdfe51f80c41439a4331b8f541577bdd6e0dffaf32fc9cd89a496f3",
   "extras-1147/files/SmartFightOverlay/LICENSE-AGPL-3.0.txt": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
