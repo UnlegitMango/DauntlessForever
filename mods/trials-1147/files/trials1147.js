@@ -3,7 +3,7 @@
 // trials1147.js - what runs inside the local backend. Called when the game asks for a hunt (one line in
 // recorder-1147.js, put there by picker.cjs):
 //   1. the hunt server is told to load the behemoth that was picked for this difficulty;
-//   2. a small pak with this Trial's behemoth and modifiers is put in the game's Paks folder, where the hunt server
+//   2. a small pak with this Trial's behemoth, power and modifiers is put in the game's Paks folder, where the hunt server
 //      that starts next loads it;
 //   3. it goes away again after the hunt, and a Trial without choices does not get it.
 // Settings: config.json beside this file, read again on every queue. Never in Forever / Infinite worlds.
@@ -20,8 +20,10 @@ const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf
 const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 
 // ---------------------------------------------------------------- settings
-// behemoth '' = the one the game offers; own false = the Trial's own modifiers
-const tierDefaults = (tier) => ({ behemoth: '', own: false, modifiers: Array(SLOTS).fill(''), noRevive: tier === 'Elite' });
+// behemoth '' = the one the game offers; own false = the Trial's own modifiers; power = the behemoth's power (the game's
+// own Normal Trials have 600, Dauntless 650)
+const GAME_POWER = { Hard: 600, Elite: 650 }, POWER = 650, MAX_POWER = 2000;
+const tierDefaults = (tier) => ({ behemoth: '', power: POWER, own: false, modifiers: Array(SLOTS).fill(''), noRevive: tier === 'Elite' });
 function defaults() { return { enabled: true, Hard: tierDefaults('Hard'), Elite: tierDefaults('Elite') }; }
 // Anything unknown falls back to the game's own behaviour, so a damaged file can never stop a hunt.
 function clean(c) {
@@ -30,6 +32,7 @@ function clean(c) {
   for (const tier of TIERS) {
     const t = c[tier], o = d[tier]; if (!t || typeof t !== 'object') continue;
     if (has(catalog.behemoths, t.behemoth)) o.behemoth = t.behemoth;
+    if (Number.isFinite(t.power)) o.power = Math.min(MAX_POWER, Math.max(1, Math.round(t.power)));
     o.own = t.own === true; if (typeof t.noRevive === 'boolean') o.noRevive = t.noRevive;
     const seen = new Set(), l = Array.isArray(t.modifiers) ? t.modifiers : [];
     o.modifiers = o.modifiers.map((_, i) => (has(catalog.modifiers, l[i]) && !seen.has(l[i]) ? (seen.add(l[i]), l[i]) : ''));
@@ -37,7 +40,7 @@ function clean(c) {
   return d;
 }
 function load() { try { return clean(JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, ''))); } catch { return Object.assign(defaults(), { enabled: false }); } }
-const touched = (t) => !!t.behemoth || t.own;
+const touched = (tier, t) => !!t.behemoth || t.own || t.power !== GAME_POWER[tier];
 const modifiersOf = (t) => [...(t.noRevive ? [NO_REVIVE] : []), ...t.modifiers.filter(Boolean)];
 
 // ---------------------------------------------------------------- cooked data tables (UE 4.2x, .uasset + .uexp)
@@ -143,24 +146,28 @@ function makePak(files) {
 // The files for one Trial (id = its row, such as Arena_MatchmakerHunt_Hard_New_001) with the choices for its difficulty.
 const TRIAL = /^Arena_MatchmakerHunt_(Hard|Elite)_New_\d{3}$/;
 function build(cfg, id) {
-  const m = TRIAL.exec(id), c = m && cfg[m[1]]; if (!c || !touched(c)) return [];
+  const m = TRIAL.exec(id), c = m && cfg[m[1]]; if (!c || !touched(m[1], c)) return [];
   const f = tables(), n = tableOf(m[1]), t = new Table(f[n + '.uasset'], f[n + '.uexp']); if (!t.rows.has(id)) throw new Error('no ' + id);
-  patch(t, t.rows.get(id), c); const o = t.bytes(); return [[n + '.uasset', o.ua], [n + '.uexp', o.ue]];
+  patch(t, t.rows.get(id), c, true); const o = t.bytes(); return [[n + '.uasset', o.ua], [n + '.uexp', o.ue]];
 }
 // For the game itself: it looks the list at the top of the screen and the Trials screen up in its own copy of the tables,
 // which it loads once, at its start. Every Trial of a difficulty gets the choices, because any of them can be on offer.
 function buildAll(cfg) {
   const f = tables(), files = [];
   for (const tier of TIERS) {
-    if (!touched(cfg[tier])) continue;
+    if (!touched(tier, cfg[tier])) continue;
     const n = tableOf(tier), t = new Table(f[n + '.uasset'], f[n + '.uexp']); for (const row of t.rows.values()) patch(t, row, cfg[tier]);
     const o = t.bytes(); files.push([n + '.uasset', o.ua], [n + '.uexp', o.ue]);
   }
   return files;
 }
-function patch(t, row, c) {
+// The hunt server gives a behemoth the Trial's power only if the name in the table is the one the behemoth itself reports.
+// Most Heroic versions report another one (catalog: reports) and would fight with some power of their own, so the server's
+// table gets that name; the game's own screens keep the Heroic name.
+function patch(t, row, c, server = false) {
+  const b = t.into(row, 'SpecificBehemoth'), power = t.get(b, 'PowerOverride'), f = Buffer.alloc(4); f.writeFloatLE(c.power); t.edit(power.at, power.end, f);
   if (c.behemoth) {
-    const b = t.into(row, 'SpecificBehemoth'), name = t.get(b, 'BehemothName'), asset = t.get(b, 'BehemothAsset'), s = Buffer.from(c.behemoth + '\0', 'latin1');
+    const own = catalog.behemoths[c.behemoth].reports, name = t.get(b, 'BehemothName'), asset = t.get(b, 'BehemothAsset'), s = Buffer.from((server && own || c.behemoth) + '\0', 'latin1');
     t.edit(name.at, name.end, Buffer.concat([int(s.length), s]), [...b.up, name.sizeAt]);
     t.edit(asset.at, asset.at + 8, t.id(catalog.behemoths[c.behemoth].asset));
   }
@@ -267,12 +274,12 @@ function join(b, root, dest) {
   if (forever() || !b || b.gameType !== 'TRIALS' || !dest || dest.city || !dest.url) return null;
   const id = (/\?HuntID=(\w+)/.exec(dest.url) || [])[1] || '', m = TRIAL.exec(id), cfg = load(), c = m && cfg[m[1]];
   const e = { at: new Date().toISOString(), tier: m ? TIER_NAME[m[1]] : '', trial: id };
-  if (!cfg.enabled || !c || !touched(c)) {
+  if (!cfg.enabled || !c || !touched(m[1], c)) {
     following++; e.skipped = !cfg.enabled ? 'the mod is switched off' : c ? 'nothing is chosen for this difficulty' : 'an unknown Trial';
     try { place(root, []); } catch (x) { e.error = x.message; } note(e); return null;
   }
   const key = id + JSON.stringify(c), before = now;
-  Object.assign(e, { behemoth: c.behemoth, modifiers: c.own ? modifiersOf(c) : null, loaded: '' });
+  Object.assign(e, { behemoth: c.behemoth, power: c.power, modifiers: c.own ? modifiersOf(c) : null, loaded: '' });
   if (c.behemoth) dest.url = dest.url.replace(/\?MonsterClass=[^?]*/, '?MonsterClass=' + catalog.behemoths[c.behemoth].asset);
   // The game ignores this option. It tells the backend that a Trial with other choices is another place, so a retry never
   // lands on a server that was started with the old ones.
@@ -280,7 +287,7 @@ function join(b, root, dest) {
   let p; try { p = place(root, build(cfg, id), key); } catch (x) { e.error = x.message; note(e); console.log('Trials mod: ' + x.message); return c; }
   if (p === before) return c;                                                  // the same Trial, already on its way
   e.pak = p.name; note(e); follow(root, e);
-  console.log(`Trials mod: ${e.tier} Trial ${id}: ${c.behemoth || 'its own behemoth'}; ${c.own ? modifiersOf(c).join(' + ') || 'no modifiers' : 'its own modifiers'}`);
+  console.log(`Trials mod: ${e.tier} Trial ${id}: ${c.behemoth || 'its own behemoth'}; power ${c.power}; ${c.own ? modifiersOf(c).join(' + ') || 'no modifiers' : 'its own modifiers'}`);
   return c;
 }
 if (require.main === module) {
@@ -288,4 +295,4 @@ if (require.main === module) {
   if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid, hold || ''], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
   else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold ? Infinity : 120000);
 }
-module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, build, buildAll, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, tableOf, Table, catalog, modifiersOf, TIERS, TIER_NAME, SLOTS, CONFIG };
+module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, build, buildAll, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, tableOf, Table, catalog, modifiersOf, TIERS, TIER_NAME, SLOTS, MAX_POWER, CONFIG };

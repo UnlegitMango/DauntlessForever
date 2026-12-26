@@ -1,6 +1,8 @@
 # Trials mod (Dauntless 1.14.7)
 
 - **Pick the behemoth** of the Normal and the Dauntless Trial: any of 87, not only the 22 of the Trials rotation.
+- **Behemoth power:** 650 on both difficulties, for every behemoth, unless you type another number. (The game itself uses
+  600 on Normal and 650 on Dauntless.)
 - **Pick the modifiers:** keep this week's, or choose up to four, with or without self-revives.
 
 Confirmed in a running game: the mod works and loads the picked behemoth. Known: with Agarus, the behemoth picture in the
@@ -22,6 +24,11 @@ into this folder (your Windows user name is cut out).
 
 ## Good to know
 
+- Because of the 650, a Normal Trial counts as changed even when you pick nothing. Type 600 to get the game's own back.
+  Only the power changes: the health scaling of Normal and Dauntless stays as it was.
+- The game gives a behemoth the Trial's power only if the name in its table matches the behemoth. 17 of the picks (nearly
+  all Heroic versions) report another name and used to fight with a power of their own (often 140 to 420). Fixed; the
+  power itself has not been measured in a running game yet.
 - The Trials screen in Ramsgate and the modifier list at the top during the fight show what was saved when you pressed
   Play (not yet confirmed in a running game). The fight itself uses a change from the next Trial on; those lists only
   after a game restart. People who join you see this week's.

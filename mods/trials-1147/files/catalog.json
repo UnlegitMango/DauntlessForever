@@ -47,7 +47,8 @@
    "element": "Frost",
    "group": "heroic",
    "asset": "/Game/Monsters/tp/host/host_alpha_bp.host_alpha_bp_C",
-   "icon": "dreadfrost-boreus"
+   "icon": "dreadfrost-boreus",
+   "reports": "host_alpha"
   },
   "host_radiant": {
    "name": "Lightbound Boreus",
@@ -82,7 +83,8 @@
    "element": "Blaze",
    "group": "heroic",
    "asset": "/Game/Monsters/sq/sally/sq_sally_alpha_bp.sq_sally_alpha_bp_C",
-   "icon": "firebrand-charrogg"
+   "icon": "firebrand-charrogg",
+   "reports": "sally_alpha"
   },
   "sally_terrogg": {
    "name": "Sporestruck Charrogg",
@@ -103,7 +105,8 @@
    "element": "Radiant",
    "group": "boss",
    "asset": "/Game/Monsters/glit/glitter/normal/glitter_normal_bp.glitter_normal_bp_C",
-   "icon": "the-chronovore"
+   "icon": "the-chronovore",
+   "reports": "glitter_normal"
   },
   "fulgar_beta": {
    "name": "Lesser Drask",
@@ -159,7 +162,8 @@
    "element": "Blaze",
    "group": "heroic",
    "asset": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
-   "icon": "bloodfire-embermane"
+   "icon": "bloodfire-embermane",
+   "reports": "lerawr_alpha"
   },
   "terramane_normal": {
    "name": "Fenroar",
@@ -173,7 +177,8 @@
    "element": "Terra",
    "group": "normal",
    "asset": "/Game/Monsters/aq/terramane/blueprints/terramane_normal_bp.terramane_normal_bp_C",
-   "icon": "earthshaper-fenroar"
+   "icon": "earthshaper-fenroar",
+   "reports": "terramane_normal"
   },
   "wolf_normal": {
    "name": "Frostwülf",
@@ -208,7 +213,8 @@
    "element": "Neutral",
    "group": "heroic",
    "asset": "/Game/Monsters/mcrollin/mcbeaver_alpha_bp.mcbeaver_alpha_bp_C",
-   "icon": "ragetail-gnasher"
+   "icon": "ragetail-gnasher",
+   "reports": "beaver_alpha"
   },
   "beaver_frost": {
    "name": "Deepfrost Gnasher",
@@ -243,7 +249,8 @@
    "element": "Blaze",
    "group": "heroic",
    "asset": "/Game/Monsters/mcrollin/lavaroller_heroic_bp.lavaroller_heroic_bp_C",
-   "icon": "scorchstone-hellion"
+   "icon": "scorchstone-hellion",
+   "reports": "lavaroller_alpha"
   },
   "scissors_normal": {
    "name": "Kharabak",
@@ -264,7 +271,8 @@
    "element": "Terra",
    "group": "heroic",
    "asset": "/Game/Monsters/moonface/scissors/scissors_alpha_bp.scissors_alpha_bp_C",
-   "icon": "razorwing-kharabak"
+   "icon": "razorwing-kharabak",
+   "reports": "scissors_alpha"
   },
   "paper_normal": {
    "name": "Koshai",
@@ -278,7 +286,8 @@
    "element": "Terra",
    "group": "heroic",
    "asset": "/Game/Monsters/aq/paper/paper_normal_bp.paper_normal_bp_C",
-   "icon": "koshai"
+   "icon": "koshai",
+   "reports": "paper_normal"
   },
   "paper_radiant": {
    "name": "Lightbound Koshai",
@@ -306,7 +315,8 @@
    "element": "Shock",
    "group": "boss",
    "asset": "/Game/Monsters/longbird/thunderbird/thunderbird_heroic_bp.thunderbird_heroic_bp_C",
-   "icon": "malkarion"
+   "icon": "malkarion",
+   "reports": "thunderbird"
   },
   "electroquill_normal": {
    "name": "Nayzaga",
@@ -327,7 +337,8 @@
    "element": "Shock",
    "group": "heroic",
    "asset": "/Game/Monsters/sq/electroquill/electroquill_alpha_bp.electroquill_alpha_bp_C",
-   "icon": "shockjaw-nayzaga"
+   "icon": "shockjaw-nayzaga",
+   "reports": "electroquill_alpha"
   },
   "electroquill_umbral": {
    "name": "Shadowtouched Nayzaga",
@@ -355,7 +366,8 @@
    "element": "Frost",
    "group": "heroic",
    "asset": "/Game/Monsters/mcrollin/mcrollin_alpha_bp.mcrollin_alpha_bp_C",
-   "icon": "frostback-pangar"
+   "icon": "frostback-pangar",
+   "reports": "mcrollin_alpha"
   },
   "habanero_normal": {
    "name": "Phaelanx",
@@ -390,7 +402,8 @@
    "element": "Neutral",
    "group": "heroic",
    "asset": "/Game/Monsters/sq/bullseye/bullseye_alpha_bp.bullseye_alpha_bp_C",
-   "icon": "deadeye-quillshot"
+   "icon": "deadeye-quillshot",
+   "reports": "bullseye_alpha"
   },
   "bullseye_blaze": {
    "name": "Flameborn Quillshot",
@@ -460,7 +473,8 @@
    "element": "Neutral",
    "group": "heroic",
    "asset": "/Game/Monsters/moonface/moonface_alpha_bp.moonface_alpha_bp_C",
-   "icon": "moonreaver-shrike"
+   "icon": "moonreaver-shrike",
+   "reports": "moonface_alpha"
   },
   "crowbear_normal": {
    "name": "Shrowd",
@@ -495,7 +509,8 @@
    "element": "Terra",
    "group": "heroic",
    "asset": "/Game/Monsters/sq/rock/sq_rock_alpha_bp.sq_rock_alpha_bp_C",
-   "icon": "rockfall-skarn"
+   "icon": "rockfall-skarn",
+   "reports": "rock_alpha"
   },
   "rock_frost": {
    "name": "Deepfrost Skarn",
@@ -523,7 +538,8 @@
    "element": "Frost",
    "group": "heroic",
    "asset": "/Game/Monsters/moonface/snowflake_alpha_bp.snowflake_alpha_bp_C",
-   "icon": "winterhorn-skraev"
+   "icon": "winterhorn-skraev",
+   "reports": "snowflake_alpha"
   },
   "snowflake_alpha_oneeye": {
    "name": "Kaltauga, Scourge of the Skaldish Highlands",
@@ -551,7 +567,8 @@
    "element": "Shock",
    "group": "heroic",
    "asset": "/Game/Monsters/lerawr/shockmane_alpha_bp.shockmane_alpha_bp_C",
-   "icon": "tempestborne-stormclaw"
+   "icon": "tempestborne-stormclaw",
+   "reports": "shockmane_alpha"
   },
   "randall_normal": {
    "name": "Thrax",
