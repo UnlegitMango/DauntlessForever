@@ -22,7 +22,9 @@ into this folder (your Windows user name is cut out).
 
 ## Good to know
 
-- The Trials screen in Ramsgate still shows this week's behemoth and modifiers.
+- The Trials screen in Ramsgate and the modifier list at the top during the fight show what was saved when you pressed
+  Play (not yet confirmed in a running game). The fight itself uses a change from the next Trial on; those lists only
+  after a game restart. People who join you see this week's.
 - It works for Trials your own PC hosts, for everyone in them. Infinite and other people's hosts are not affected.
 - A behemoth picked here wins over the launcher's "Trial boss" Game Rule.
 - Behemoths outside the "Trials" tab were never made for this arena. Escalation bosses are the most likely to misbehave.
@@ -35,7 +37,7 @@ into this folder (your Windows user name is cut out).
 `picker.cjs` copies `files/` to `data\trials1147` in the 1.14.7 server files and adds two lines to
 `backend\recorder-1147.js`. When a Trial starts, `trials1147.js` changes the behemoth (`MonsterClass`) in the hunt server's
 address and writes a small pak with that Trial's behemoth and modifiers to the game's `Archon\Content\Paks`. No file of the
-game is changed. The Heroic Escalation mod works the same way with files of its own; both can be installed.
+game is changed. A pak with the same choices is also there when the game starts, for its own screens. The Heroic Escalation mod works the same way with files of its own; both can be installed.
 
 `files/tables.bin` holds the two unmodified 1.14.7 tables the paks are made from (`arena_hard_matchmaker_hunts_new`,
 `arena_elite_matchmaker_hunts_new`). `files/catalog.json` holds names and texts read from the game; `icons/` holds the

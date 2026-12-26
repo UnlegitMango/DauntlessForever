@@ -22,7 +22,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px 
 </style></head><body><main>
 <h1>Trials</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next Trial you start.</p><div id="notes"></div>
 <h2>Last Trial</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
-<h2>Your Trials</h2><p>Start the Trial the game offers, on either difficulty; you fight the behemoth picked here. The Trials screen in Ramsgate still shows this week's behemoth and modifiers.</p><div class="trials" id="trials"></div>
+<h2>Your Trials</h2><p>Start the Trial the game offers, on either difficulty; you fight the behemoth picked here. Changes count from your next Trial. The Trials screen and the modifier list at the top during the fight only catch up the next time you start the game.</p><div class="trials" id="trials"></div>
 </main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
 <script>
 const $=i=>document.getElementById(i),key=location.search;let S,C,cat;
@@ -76,7 +76,7 @@ function draw(){
  $('on').checked=C.enabled;notes()}
 $('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};
 $('reset').onclick=()=>{C=structuredClone(S.defaults);dirty()};
-$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?(!S.status.needRestart?'Saved. It counts from your next Trial.':'Saved. Close the game and press Play again first.'):'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
+$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?(!S.status.needRestart?'Saved. It counts from your next Trial; the modifier list on screen catches up after a game restart.':'Saved. Close the game and press Play again first.'):'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
 $('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
 $('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
 $('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;try{S.status=(await api('/remove',{})).status;C=structuredClone(S.defaults);draw();say('Removed. Saving here installs it again.','ok')}catch(e){say(e.message,'bad')}};

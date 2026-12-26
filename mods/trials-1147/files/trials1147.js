@@ -144,14 +144,27 @@ function makePak(files) {
 const TRIAL = /^Arena_MatchmakerHunt_(Hard|Elite)_New_\d{3}$/;
 function build(cfg, id) {
   const m = TRIAL.exec(id), c = m && cfg[m[1]]; if (!c || !touched(c)) return [];
-  const f = tables(), n = tableOf(m[1]), t = new Table(f[n + '.uasset'], f[n + '.uexp']), row = t.rows.get(id); if (!row) throw new Error('no ' + id);
+  const f = tables(), n = tableOf(m[1]), t = new Table(f[n + '.uasset'], f[n + '.uexp']); if (!t.rows.has(id)) throw new Error('no ' + id);
+  patch(t, t.rows.get(id), c); const o = t.bytes(); return [[n + '.uasset', o.ua], [n + '.uexp', o.ue]];
+}
+// For the game itself: it looks the list at the top of the screen and the Trials screen up in its own copy of the tables,
+// which it loads once, at its start. Every Trial of a difficulty gets the choices, because any of them can be on offer.
+function buildAll(cfg) {
+  const f = tables(), files = [];
+  for (const tier of TIERS) {
+    if (!touched(cfg[tier])) continue;
+    const n = tableOf(tier), t = new Table(f[n + '.uasset'], f[n + '.uexp']); for (const row of t.rows.values()) patch(t, row, cfg[tier]);
+    const o = t.bytes(); files.push([n + '.uasset', o.ua], [n + '.uexp', o.ue]);
+  }
+  return files;
+}
+function patch(t, row, c) {
   if (c.behemoth) {
     const b = t.into(row, 'SpecificBehemoth'), name = t.get(b, 'BehemothName'), asset = t.get(b, 'BehemothAsset'), s = Buffer.from(c.behemoth + '\0', 'latin1');
     t.edit(name.at, name.end, Buffer.concat([int(s.length), s]), [...b.up, name.sizeAt]);
     t.edit(asset.at, asset.at + 8, t.id(catalog.behemoths[c.behemoth].asset));
   }
   if (c.own) { const g = t.get(row, 'Modifiers'), l = modifiersOf(c); t.edit(g.at, g.end, Buffer.concat([int(l.length), ...l.map((x) => t.id(x))]), [...row.up, g.sizeAt]); }
-  const o = t.bytes(); return [[n + '.uasset', o.ua], [n + '.uexp', o.ue]];
 }
 
 // ---------------------------------------------------------------- into the game's Paks folder
@@ -177,20 +190,20 @@ const originals = () => Object.entries(tables());
 let last = 100, now = null;
 // files: what the next hunt server should load on top of the game, [] = nothing. key: the same queue again within a
 // minute (a party, a retry) keeps the file, because a server may be starting with it right now.
-function place(root, files, key = '') {
+function place(root, files, key = '', hold = false) {
   const dir = paksDir(root), old = mine(dir), top = old[old.length - 1];
   if (key && now && now.key === key && Date.now() - now.at < 60000 && top && top.name === now.name) return now;
   if (!files.length && (!top || top.off)) return null;
   const all = new Map(old.length ? originals() : []); for (const [n, d] of files) all.set(n, d);
   const n = last = Math.max(last, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
   try { fs.writeFileSync(f + '.tmp', makePak([...all])); fs.renameSync(f + '.tmp', f); } catch (e) { fs.rmSync(f + '.tmp', { force: true }); throw new Error('the game\'s Paks folder cannot be written: ' + e.code); }
-  now = { key, at: Date.now(), name, n }; tidyLater(root, n); return now;
+  now = { key, at: Date.now(), name, n }; tidyLater(root, n, hold); return now;
 }
 // A small helper of its own takes the paks out again: two minutes after the last hunt, or once the game is closed. It
 // is started through a second process, so closing the game's processes does not take it along.
-function tidyLater(root, n) {
+function tidyLater(root, n, hold) {
   fs.writeFileSync(TIDY, String(n));
-  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid)], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
+  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid), hold ? 'hold' : ''], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
 }
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 function tidy(root, n, pid, every = 3000, quiet = 120000) {
@@ -205,8 +218,12 @@ function tidy(root, n, pid, every = 3000, quiet = 120000) {
   };
   look();
 }
-// The backend starts before the game and its servers: whatever a crash left behind goes now.
-function start(root) { try { if (!forever()) sweep(root); } catch { } }
+// The backend starts before the game and its servers: whatever a crash left behind goes now, and the game gets a pak of
+// its own to start with (see buildAll). That one stays until the next Trial's or until the game is closed.
+function start(root) {
+  if (forever()) return; try { sweep(root); } catch { }
+  try { const cfg = load(), files = cfg.enabled ? buildAll(cfg) : []; if (files.length) { place(root, files, '', true); console.log('Trials mod: the game starts with your choices on its Trials screens'); } } catch (e) { console.log('Trials mod: ' + e.message); }
+}
 
 // ---------------------------------------------------------------- what happened (last-hunts.json, shown on the page)
 const HISTORY = path.join(HERE, 'last-hunts.json');
@@ -267,8 +284,8 @@ function join(b, root, dest) {
   return c;
 }
 if (require.main === module) {
-  const [mode, root, n, pid] = process.argv.slice(2);
-  if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
-  else if (mode === '--tidy') tidy(root, Number(n), Number(pid));
+  const [mode, root, n, pid, hold] = process.argv.slice(2);
+  if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid, hold || ''], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
+  else if (mode === '--tidy') tidy(root, Number(n), Number(pid), 3000, hold ? Infinity : 120000);
 }
-module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, build, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, tableOf, Table, catalog, modifiersOf, TIERS, TIER_NAME, SLOTS, CONFIG };
+module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, clean, defaults, build, buildAll, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, tableOf, Table, catalog, modifiersOf, TIERS, TIER_NAME, SLOTS, CONFIG };

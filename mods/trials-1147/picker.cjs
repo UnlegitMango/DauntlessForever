@@ -102,6 +102,7 @@ function status(root) {
 function apply(root, raw) {
   const cfg = TRIALS.clean(raw);
   for (const tier of TRIALS.TIERS) for (let i = 1; i <= 22; i++) TRIALS.build(cfg, `Arena_MatchmakerHunt_${tier}_New_${String(i).padStart(3, '0')}`);   // everything must build before anything is written
+  TRIALS.buildAll(cfg);
   const probe = path.join(TRIALS.paksDir(root), 'trials1147-test.tmp');
   try { fs.writeFileSync(probe, ''); fs.rmSync(probe); } catch (e) { throw new Error(`The mod cannot write into the game's Paks folder (${e.code}). Nothing was changed.`); }
   const changed = install(root); if (changed && backendRunning(root)) needRestart = true;
