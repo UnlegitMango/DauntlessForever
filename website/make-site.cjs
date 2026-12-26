@@ -6,7 +6,8 @@ const fs = require('fs'), path = require('path'), at = (...p) => path.join(__dir
 const out = process.argv[2]; if (!out || fs.existsSync(out)) { console.error('Give a folder that does not exist yet.'); process.exit(1); }
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), HC = json(mods('heroic-escalation-1147', 'files', 'catalog.json')), TC = json(mods('trials-1147', 'files', 'catalog.json')), DATA = json(at('boards.json'));
 const T = TC.behemoths;
-const trials = Object.entries(T).map(([id, b]) => ({ id, name: b.name, icon: b.icon }));
+// Not on the leaderboards: the heroic versions and Kaltauga.
+const trials = Object.entries(T).filter(([id]) => !/_heroic$/.test(id) && id !== 'snowflake_alpha_oneeye').map(([id, b]) => ({ id, name: b.name, icon: b.icon }));
 const boards = {
   trials: trials.sort((a, b) => a.name.localeCompare(b.name)),
   heroic: HC.heroics.map((h) => ({ id: h.id, name: h.element, icon: (HC.behemoths[h.boss] || TC.behemoths[h.boss]).icon })),
