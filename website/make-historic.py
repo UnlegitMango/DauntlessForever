@@ -11,7 +11,7 @@ WEAPONS = ['', 'Hammer', 'Axe', 'Sword', 'Chain Blades', 'War Pike', 'Ostian Rep
 OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', 'Tempest']
 KEEP = 40  # the page shows 25; the others fill up when a new run takes a Slayer out
 SIX = 231  # from this week on Tempest had a cooldown of 6 seconds, before it 4
-CHOICE = (6, 2, 3, 1)  # Tempest, Revenant, Discipline, Bastion
+CHOICE = (6, 2, 3, 1, 4, 5)  # Tempest, Revenant, Discipline, Bastion, Artificer, Iceborne
 SOLO = ['all', 'hammer', 'axe', 'sword', 'chainblades', 'repeaters', 'pike', 'strikers']
 names, index = [], {}
 def name(n):

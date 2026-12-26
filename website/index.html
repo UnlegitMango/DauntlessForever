@@ -54,7 +54,7 @@ const sent=id=>R.filter(r=>r.mode===V.mode&&r.board===id&&r.players.length>1===V
 // The old official times, only in the Trials.
 function official(b){if(!OLD)return[];
  return(V.mode==='trials'&&(OLD.trials[b.name]||{})[V.group?'group':'solo']||[]).map(([t,cool,p])=>({time:t/1000,date:'',cool,players:p.flatMap((n,i)=>i%3?[]:[{name:OLD.names[n],weapon:OLD.weapons[p[i+1]],omnicell:OLD.omnicells[p[i+2]]}])}))}
-const CHOICE=['Tempest','Revenant','Discipline','Bastion'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),tempest=r=>uses(r,'Tempest'),cells=()=>V.mode==='trials',TOP=25;
+const CHOICE=['Tempest','Revenant','Discipline','Bastion','Artificer','Iceborne'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),tempest=r=>uses(r,'Tempest'),cells=()=>V.mode==='trials',TOP=25;
 // Best first. A Slayer shows once, alone or in a group, with the fastest run. The first 25 show.
 function ranked(b){const seen=new Set(),l=[...official(b),...sent(b.id)].filter(r=>!cells()||!V.without.some(c=>uses(r,c))).sort(order);
  return l.filter(r=>{const n=r.players.map(p=>p.name.toLowerCase());if(n.some(x=>seen.has(x)))return false;n.forEach(x=>seen.add(x));return true}).slice(0,TOP)}
