@@ -51,14 +51,14 @@ const title=b=>V.mode==='heroic'?b.name+' Escalation':b.name;
 const order=(a,b)=>(b.level||0)-(a.level||0)||a.time-b.time||(a.date<b.date?-1:a.date>b.date?1:0);
 // The times sent here.
 const sent=id=>R.filter(r=>r.mode===V.mode&&r.board===id&&r.players.length>1===V.group).map(r=>({...r,isNew:true}));
-// Enough old runs for every weapon are in a file of their own for each behemoth. It is loaded when the behemoth is opened.
-const MORE={},old=b=>MORE[b.name]||OLD.trials[b.name]||{};
+// The weapon buttons are for solo runs only. Enough old runs for every weapon are in a file of their own for each behemoth. It is loaded when the behemoth is opened.
+const MORE={},old=b=>!V.group&&MORE[b.name]||OLD.trials[b.name]||{};
 function more(b){const n=b.name;if(V.mode!=='trials'||!OLD?.trials[n]||n in MORE)return;MORE[n]=null;
  document.head.append(el('script',{src:'old/'+b.id+'.js',onload(){MORE[n]=OLD_RUNS[b.id];draw()},onerror(e){delete MORE[n];e.target.remove();say('The times of this behemoth could not be loaded completely. Reload the page.','bad')}}))}
 // The old official times, only in the Trials.
 function official(b){if(!OLD)return[];
  return(V.mode==='trials'&&old(b)[V.group?'group':'solo']||[]).map(([t,cool,p])=>({time:t/1000,date:'',cool,players:p.flatMap((n,i)=>i%3?[]:[{name:(old(b).names||OLD.names)[n],weapon:OLD.weapons[p[i+1]],omnicell:OLD.omnicells[p[i+2]]}])}))}
-const CHOICE=['Tempest','Revenant','Discipline','Bastion','Artificer','Iceborne'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),tempest=r=>uses(r,'Tempest'),cells=()=>V.mode==='trials',weapons=()=>cells()&&!!V.board,TOP=25;
+const CHOICE=['Tempest','Revenant','Discipline','Bastion','Artificer','Iceborne'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),tempest=r=>uses(r,'Tempest'),cells=()=>V.mode==='trials',weapons=()=>cells()&&!!V.board&&!V.group,TOP=25;
 // Best first. A Slayer shows once, alone or in a group, with the fastest run. The first 25 show.
 function ranked(b){const seen=new Set(),l=[...official(b),...sent(b.id)].filter(r=>!cells()||!V.without.some(c=>uses(r,c))).filter(r=>!weapons()||!V.weapon||r.players.some(p=>p.weapon===V.weapon)).sort(order);
  return l.filter(r=>{const n=r.players.map(p=>p.name.toLowerCase());if(n.some(x=>seen.has(x)))return false;n.forEach(x=>seen.add(x));return true}).slice(0,TOP)}
@@ -80,7 +80,7 @@ function row(r,i){
 function draw(){const l=boards(),b=l.find(x=>x.id===V.board);document.body.className=V.mode;if(!b)V.board='';
  choice('modes',Object.entries(MODES).map(([k,v])=>[k,el('img',{src:k+'.webp',alt:''}),v[0]]),V.mode,mode=>go({mode,board:'',weapon:''}));
  $('cells').hidden=!cells();$('cells').replaceChildren(...CHOICE.map((c,i)=>{const out=V.without.includes(c),x=el('button',{type:'button',title:(out?'Show ':'Hide ')+c,onclick(){go({without:out?V.without.filter(y=>y!==c):[...V.without,c]});$('cells').children[i].focus({preventScroll:true})}},icon(c));x.setAttribute('aria-label','Hide '+c);x.setAttribute('aria-pressed',out);return x}));
- choice('team',[[false,'Solo'],[true,'Groups']],V.group,group=>go({group}));
+ choice('team',[[false,'Solo'],[true,'Groups']],V.group,group=>go({group,weapon:''}));
  $('back').hidden=!b;const link=(href,textContent)=>el('a',{href,textContent,target:'_blank',rel:'noreferrer'});
  $('foot').replaceChildren(...(V.mode==='trials'?[el('p',{},'Old times: ',link('https://dauntless-leaderboards.com','Dauntless Leaderboards'),' by Polfyy (Apache 2.0, ',link('NOTICE.txt','credits'),'). The game took time off for bonuses, so some are below zero.')]:[]),el('p',{textContent:'Unofficial fan site. Not affiliated with or endorsed by the makers of Dauntless. All game art belongs to its owners.'}));
  if(b){const runs=ranked(b);return $('list').replaceChildren(...[el('div',{className:'head'},picture(b),el('h2',{textContent:title(b)}),...weapons()?[arms()]:[]),V.weapon&&MORE[b.name]===null?el('p',{className:'empty',textContent:'Loading...'}):runs.length?el('div',{id:'rows'},...runs.map(row)):el('p',{className:'empty',textContent:cells()&&(V.without.length||V.weapon)?'No time with this choice.':V.group?'No group has a time here yet.':'No solo time here yet.'})].filter(Boolean))}

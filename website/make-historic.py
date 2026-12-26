@@ -51,6 +51,7 @@ for (b, kind), l in runs.items():
     keep = choices(l, KEEP); title = next(x['name'] for x in d['behemoths'] if x['id'] == b)
     if not l: continue
     out['trials'].setdefault(title, {})[kind] = rows(keep, name)
+    if kind != 'solo': continue  # only solo has the weapon buttons
     for w in range(1, len(WEAPONS)): keep |= choices([e for e in l if any(q['weaponId'] == w for q in e['players'])], KEEP_WEAPON)
     o = more.setdefault(title, {'names': Names()}); o[kind] = rows(keep, o['names'])
 for file, o in (('historic.json', out), ('historic-weapons.json', more)):
