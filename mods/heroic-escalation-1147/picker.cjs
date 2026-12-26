@@ -126,13 +126,17 @@ function app(root, { dir = __dirname, before = () => { } } = {}) {
 }
 // A page on this PC only, and only with the key in its address.
 function listen(title, root, answer) {
-  const key = crypto.randomBytes(16).toString('hex');
+  const again = /^(\d+) (\w{32})$/.exec(process.env.DF_MODS_ADDRESS || ''), key = again ? again[2] : crypto.randomBytes(16).toString('hex');   // again: started by ../all.cjs after an update
+  let tries = 0;
   const srv = http.createServer((q, s) => {
     const u = new URL(q.url, 'http://127.0.0.1');
     if (q.headers.host !== `127.0.0.1:${srv.address().port}` || u.searchParams.get('key') !== key) return send(s, 403, { error: 'Open this page from the .bat file.' });
     answer(u, q, s);
   });
-  srv.listen(0, '127.0.0.1', () => {
+  srv.on('error', (e) => { if (again && e.code === 'EADDRINUSE' && tries++ < 40) return setTimeout(() => srv.listen(Number(again[1]), '127.0.0.1'), 250); console.error(e.message); process.exit(1); });
+  srv.listen(again ? Number(again[1]) : 0, '127.0.0.1');
+  srv.on('listening', () => {
+    if (again) return console.log('\nUpdated. Keep this window open while you use the page.');
     const url = `http://127.0.0.1:${srv.address().port}/?key=${key}`;
     console.log(title + ' for Dauntless 1.14.7\n\nServer files: ' + root + '\nThe settings page: ' + url + '\n\nKeep this window open while you use the page. Close it when you are done; the mod stays in place.');
     if (process.platform === 'win32') spawn('rundll32.exe', ['url.dll,FileProtocolHandler', url], { stdio: 'ignore', detached: true }).unref();

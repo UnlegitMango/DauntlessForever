@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leaderboards</title>
+<style>
+:root{--bg:#0e141b;--card:#1b222c;--line:#313d4a;--text:#eef2f6;--dim:#a3b1be;--c:#e2b85c}
+body.trials{--c:#e2b85c}body.heroic{--c:#a99bff}body.gauntlet{--c:#ef9550}
+*{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--bg)}body{margin:0;color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif;padding-bottom:40px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0e141b40,#0e141bb3),var(--art,none) center top/cover no-repeat}
+main{max-width:960px;margin:0 auto;padding:0 20px 28px}h1{font-size:42px;line-height:1.1;margin:0 0 8px}h2{font-size:24px;margin:0}p{margin:0}
+button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}button{cursor:pointer}button:hover,select:hover{border-color:var(--c)}:focus-visible{outline:2px solid var(--c);outline-offset:2px}a{color:var(--c)}
+.hero{display:flex;align-items:end;justify-content:space-between;gap:16px;height:280px;overflow:hidden;border-bottom:3px solid var(--c)}.hero>div{align-self:center;max-width:460px;text-shadow:0 2px 12px #000}.hero p{color:#d5dde4;font-size:17px}.hero img{height:272px;flex:none;filter:drop-shadow(0 0 22px #000c)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}.modes button{--c:#e2b85c;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:84px;padding:8px 14px 8px 18px;font-size:20px;font-weight:700;text-align:left;background:#141a22e6;border:2px solid var(--line);border-radius:12px}
+.modes button.heroic{--c:#a99bff}.modes button.gauntlet{--c:#ef9550}.modes img{width:64px;height:64px;object-fit:contain;opacity:.6}.modes button:hover{border-color:var(--c)}.modes [aria-pressed=true]{border-color:var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 34%,#141a22),#141a22)}.modes [aria-pressed=true] img{opacity:1}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.bar h2{flex:1;color:var(--c);text-shadow:0 2px 10px #000}.team{display:flex}.team button{border-radius:0;font-weight:600;min-width:92px}.team button:first-child{border-radius:8px 0 0 8px}.team button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}.team [aria-pressed=true]{background:var(--c);border-color:var(--c);color:#17130a}.primary{background:var(--c);border-color:var(--c);color:#17130a;font-weight:700}
+#list{display:grid;gap:10px}.row{position:relative;display:flex;align-items:center;gap:16px;min-height:88px;padding:10px 18px;background:#1b222cf0;border:1px solid var(--line);border-radius:10px}.row.go:hover{border-color:var(--c);background:#222b36}.row .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.name{display:block;padding:0;border:0;background:none;font-size:18px;font-weight:700;text-align:left}.go .name:after{content:"";position:absolute;inset:0;border-radius:10px}.go .name:focus-visible{outline:0}.go .name:focus-visible:after{outline:2px solid var(--c);outline-offset:2px}.who{font-weight:600}.sub{color:var(--dim);font-size:13.5px}.sub a{position:relative;z-index:1}.time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--c)}.none .name{color:#c2ccd5}.none .pic{opacity:.75}
+.pic{width:72px;height:72px;flex:none;object-fit:contain}.rank{width:44px;flex:none;font-size:26px;font-weight:800;text-align:center;color:var(--dim)}.r1{color:#ffd15c}.r2{color:#d5dde6}.r3{color:#e0a06c}.head{margin-bottom:14px;min-height:112px;border-color:var(--c)}.head .pic{width:92px;height:92px}.head .name{font-size:24px}.empty{padding:28px;text-align:center;color:var(--dim);background:#1b222ce0;border-radius:10px}
+#msg{min-height:1.4em;margin:12px 0}.bad{color:#ff9d8d}.ok{color:#8be0ae}.note{border:1px solid #6b5a2a;background:#2a2416;border-radius:8px;padding:12px 14px;margin:18px 0 0;color:#eddcae}
+dialog{width:min(620px,94vw);max-height:92vh;padding:0;color:var(--text);background:#121922;border:1px solid var(--line);border-radius:12px}dialog::backdrop{background:#000b}#form{padding:20px 22px}#form h2{margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.f{display:block;color:var(--dim);font-size:13px;margin-bottom:14px}.f input,.f select{display:block;width:100%;margin-top:4px;font-size:15px}.grid .f{margin:0}.pl{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}.pl .grid{margin:0}.pl header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.pl header button{padding:3px 9px}.dim{color:var(--dim);font-size:13px}.end{display:flex;gap:10px;align-items:center;margin-top:16px}.end span{flex:1;font-size:14px}
+@media(max-width:700px){main{padding:0 12px 24px}h1{font-size:28px}.hero{height:180px;gap:0}.hero p{font-size:14px}.hero img{height:164px;margin:0 -20px 0 -40px}.modes{gap:8px}.modes button{flex-direction:column-reverse;justify-content:center;gap:2px;padding:8px 4px;font-size:14px;line-height:1.2;text-align:center;min-height:0}.modes img{width:46px;height:46px}.bar h2{flex-basis:100%}.row{gap:10px;padding:10px 12px}.name{font-size:16px}.time{font-size:18px}.pic{width:56px;height:56px}.head .pic{width:68px;height:68px}.head .name{font-size:19px}.rank{width:28px;font-size:20px}}
+</style></head><body class="trials"><main>
+<header class="hero"><div><h1>Leaderboards</h1><p>The fastest Trials and Heroic Escalations and the highest Gauntlets in Dauntless 1.14.7.</p></div><img id="luck" alt=""></header>
+<div id="connect" class="note" hidden><p>The leaderboards are not connected yet. If you run them: paste the address of your script here (see LEADERBOARD-SETUP.md).</p><div style="display:flex;gap:8px;margin-top:8px"><input id="address" aria-label="Address of the script" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:0"><button type="button" id="link">Connect</button></div></div>
+<nav class="modes" id="modes" aria-label="Mode"></nav>
+<div class="bar"><button type="button" id="back" hidden>&#8592; Back</button><h2 id="title"></h2><div class="team" id="team" role="group" aria-label="Solo or groups"></div><button type="button" class="primary" id="add">Send a run</button></div>
+<p id="msg" role="status" hidden></p><div id="list"></div>
+</main>
+<dialog id="dlg" aria-labelledby="ft"><form id="form" novalidate></form></dialog>
+<script>
+const $=i=>document.getElementById(i),key=location.search;let S,R=[],loaded=false,F;const V={mode:'trials',group:false,board:''};
+document.documentElement.style.setProperty('--art','url("'+new URL('background.webp'+key,location.href)+'")');$('luck').src='luck.webp'+key;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c;$('msg').hidden=!t};
+// On the website (owner/make-site.cjs) SITE stands in for the program on the player's PC.
+const api=async(p,b,q='')=>{if(window.SITE)return SITE(p);let r;try{r=await fetch(location.pathname.replace(/\/$/,'')+p+key+q,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const MODES={trials:['Trials','Behemoth'],heroic:['Heroic Escalation','Escalation'],gauntlet:['Gauntlet','Season']};
+const clock=t=>{const c=Math.round(t*100),s=Math.floor(c%6000/100),h=c%100;return Math.floor(c/6000)+':'+String(s).padStart(2,'0')+(h?'.'+String(h).padStart(2,'0'):'')};
+const seconds=t=>{const m=/^\s*(\d{1,3}):([0-5]?\d)(?:[.,](\d{1,2}))?\s*$/.exec(t);return m?+m[1]*60+ +m[2]+(m[3]?+m[3].padEnd(2,'0')/100:0):0};
+const picture=src=>{const i=el('img',{className:'pic',src:src+key,alt:''});let n=0;i.onerror=()=>{if(n++<4)setTimeout(()=>{i.src=i.src.replace(/[&?]try=\d+$/,'')+(key?'&':'?')+'try='+n},300*n);else i.remove()};return i};
+const pic=b=>picture(b.icon?'icons/'+b.icon+'.webp':'gauntlet.webp'),title=(b,r)=>V.mode==='heroic'?b.name+' Escalation':b.name+(r&&r.level?', level '+r.level:'');
+const better=(a,b)=>b.level-a.level||a.time-b.time||(a.date<b.date?-1:a.date>b.date?1:0);
+// The runs of a board, best first. A Slayer or group shows once, with the best run.
+function ranked(board){const seen=new Set();return R.filter(r=>r.mode===V.mode&&r.board===board&&r.players.length>1===V.group).sort(better).filter(r=>{const k=r.players.map(p=>p.name.toLowerCase()).sort().join('|');return!seen.has(k)&&seen.add(k)})}
+const names=r=>el('div',{className:'who',textContent:r.players.map(p=>p.name).join(', ')});
+const gear=r=>el('div',{className:'sub'},r.players.map(p=>(r.players.length>1?p.name+': ':'')+p.weapon+' / '+p.omnicell).join(', '),' · '+r.date,...(r.video?[' · ',el('a',{href:'https://www.youtube.com/watch?v='+r.video,target:'_blank',rel:'noreferrer',textContent:'Watch the run'})]:[]));
+const open=(id,focus)=>{V.board=id;draw();scrollTo(0,Math.min(scrollY,$('modes').offsetTop));focus?.()?.focus({preventScroll:true})};
+function card(b){const r=ranked(b.id)[0],n=el('button',{type:'button',className:'name',textContent:title(b,r),onclick(){open(b.id,()=>$('back'))}});n.dataset.board=b.id;
+ return el('div',{className:'row go'+(r?'':' none')},el('div',{className:'txt'},n,...(r?[names(r),gear(r)]:[el('div',{className:'sub',textContent:'No run yet'+(b.sub?' · '+b.sub:'')})])),r?el('div',{className:'time',textContent:clock(r.time)}):null,pic(b))}
+function draw(){const l=S.boards[V.mode],b=l.find(x=>x.id===V.board);document.body.className=V.mode;
+ $('modes').replaceChildren(...Object.entries(MODES).map(([k,v])=>{const x=el('button',{type:'button',className:k,onclick(){V.mode=k;V.board='';draw();$('modes').querySelector('.'+k).focus()}},v[0],el('img',{src:k+'.webp'+key,alt:''}));x.setAttribute('aria-pressed',k===V.mode);return x}));
+ $('team').replaceChildren(...[[false,'Solo'],[true,'Groups']].map(([g,t],i)=>{const x=el('button',{type:'button',textContent:t,onclick(){V.group=g;draw();$('team').children[i].focus()}});x.setAttribute('aria-pressed',g===V.group);return x}));
+ $('title').textContent=MODES[V.mode][0];$('back').hidden=!b;$('connect').hidden=S.connected||!!window.SITE;$('add').hidden=!!window.SITE||!S.connected;
+ if(!b){const has=l.filter(x=>ranked(x.id).length);return $('list').replaceChildren(...has.map(card),...l.filter(x=>!has.includes(x)).map(card))}
+ const runs=ranked(b.id);$('list').replaceChildren(el('div',{className:'row head'},el('div',{className:'txt'},el('div',{className:'name',textContent:title(b)}),b.sub?el('div',{className:'sub',textContent:b.sub}):null),pic(b)),
+  ...(runs.length?runs.map((r,i)=>el('div',{className:'row'},el('div',{className:'rank r'+(i+1),textContent:i+1}),el('div',{className:'txt'},names(r),gear(r)),el('div',{className:'time',textContent:(r.level?'Level '+r.level+' · ':'')+clock(r.time)}))):[el('p',{className:'empty',textContent:V.group?'No group has a run here yet.':'No solo run here yet.'})]))}
+$('back').onclick=()=>{const id=V.board;open('',()=>document.querySelector('[data-board="'+id+'"]'))};
+async function load(fresh){if(!S.connected){if(window.SITE)say('The leaderboards open soon.');return}if(!loaded)say('Loading the runs...');try{const n=(await api('/runs',undefined,fresh?'&fresh=1':'')).runs;if(!loaded)say('');loaded=true;if(JSON.stringify(n)!==JSON.stringify(R)){R=n;draw()}}catch(e){if(!loaded||fresh)say(e.message,'bad')}}
+// New runs show by themselves.
+setInterval(()=>{if(S&&!document.hidden&&!$('dlg').open)load()},60000);
+// ---- sending a run
+const field=(t,i)=>el('label',{className:'f'},t,i),pick=(v,opts,set,t)=>{const s=el('select',{},...(t?[el('option',{value:'',textContent:t})]:[]),...opts.map(([a,b])=>el('option',{value:a,textContent:b})));s.value=v;s.onchange=()=>set(s.value);return s};
+const typed=(v,set,p={})=>el('input',{value:v,oninput(e){set(e.target.value)},...p}),one=()=>({name:'',weapon:'',omnicell:''});
+function form(){const same=v=>v.map(x=>[x,x]);
+ $('form').replaceChildren(el('h2',{id:'ft',textContent:'Send a run'}),
+  el('div',{className:'grid'},field('Mode',pick(F.mode,Object.entries(MODES).map(([k,v])=>[k,v[0]]),v=>{F.mode=v;F.board='';form()})),field(MODES[F.mode][1],pick(F.board,S.boards[F.mode].map(b=>[b.id,b.name+(F.mode==='heroic'?' ('+b.sub+')':'')]),v=>F.board=v,'Choose')),...(F.mode==='gauntlet'?[field('Level',typed(F.level,v=>F.level=v,{type:'number',min:1,max:800}))]:[]),field('Time',typed(F.time,v=>F.time=v,{placeholder:'3:27.45',autocomplete:'off'}))),
+  ...F.players.map((p,i)=>el('div',{className:'pl'},el('header',{},el('b',{textContent:F.players.length>1?'Slayer '+(i+1):'Slayer'}),i?el('button',{type:'button',textContent:'\u2715',ariaLabel:'Remove Slayer '+(i+1),onclick(){F.players.splice(i,1);form()}}):null),
+   el('div',{className:'grid'},field('Name',typed(p.name,v=>p.name=v,{maxLength:32,autocomplete:'off'})),field('Weapon',pick(p.weapon,same(S.weapons),v=>p.weapon=v,'Choose')),field('Omnicell',pick(p.omnicell,same(S.omnicells),v=>p.omnicell=v,'Choose'))))),
+  ...(F.players.length<4?[el('button',{type:'button',textContent:'+ Add a Slayer',style:'margin-bottom:14px',onclick(){F.players.push(one());form()}})]:[]),
+  field('YouTube link (if there is one)',typed(F.video,v=>F.video=v,{type:'url',placeholder:'https://youtu.be/...',autocomplete:'off'})),
+  el('p',{className:'dim',textContent:'Only runs with the game\'s own settings count: no changed health, damage, modifiers or amps, and no Trial Shield. Your run is checked before it shows. Names and the video link are then visible to everybody. Your PC code is sent along, only for the person who checks the runs.'}),
+  el('div',{className:'end'},el('span',{id:'fmsg',role:'alert'}),el('button',{type:'button',textContent:'Cancel',onclick(){$('dlg').close()}}),el('button',{id:'send',className:'primary',textContent:'Send'})))}
+$('add').onclick=()=>{F={id:F?.id||[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),mode:V.mode,board:V.board,level:'',time:'',video:'',players:[{...one(),...S.me}]};form();$('dlg').showModal()};
+$('form').onsubmit=async e=>{e.preventDefault();const m=$('fmsg');m.className='';m.textContent='Sending...';$('send').disabled=true;
+ try{await api('/send',{...F,time:seconds(F.time),level:+F.level});S.me={...F.players[0]};F=null;$('dlg').close();say('Sent. Your run shows here once it has been checked.','ok')}catch(x){m.className='bad';m.textContent=x.message;$('send').disabled=false}};
+$('link').onclick=async()=>{say('Connecting...');try{S=await api('/connect',{address:$('address').value});draw();await load(true);if(loaded)say('Connected.','ok')}catch(e){say(e.message,'bad')}};
+let first=true;async function refresh(){if(S&&first){first=false;await load()}}
+api('/state').then(r=>{S=r;draw();if(window.SITE||top===self||parent.location.hash==='#leaderboard')refresh()}).catch(e=>say(e.message,'bad'));
+</script></body></html>
