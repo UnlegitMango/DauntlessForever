@@ -668,7 +668,7 @@
   },
   "HM_VITALITY": {
    "name": "Vitality",
-   "desc": "Behemoths heal continuously, but die when all parts are broken.",
+   "desc": "Behemoths heal continuously, but die when all parts are broken. Heals 10,000 health a second, so normal damage will not kill it: break every part, the tail too.",
    "group": "trial"
   },
   "HM_COMPLEX_ICY_GRASP": {

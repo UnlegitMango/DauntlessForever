@@ -212,7 +212,7 @@ function start(root) { try { if (!forever()) sweep(root); } catch { } }
 const HISTORY = path.join(HERE, 'last-hunts.json');
 function history() { try { const l = JSON.parse(fs.readFileSync(HISTORY, 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } }
 function note(e) {
-  try { const l = history().filter((x) => x.at !== e.at); l.push(e); fs.writeFileSync(HISTORY + '.tmp', JSON.stringify(l.slice(-5), null, 1)); fs.renameSync(HISTORY + '.tmp', HISTORY); } catch { }
+  try { const l = history().filter((x) => x.at !== e.at); l.push(e); fs.writeFileSync(HISTORY + '.tmp', JSON.stringify(l.slice(-15), null, 1)); fs.renameSync(HISTORY + '.tmp', HISTORY); } catch { }
 }
 const engineLogs = (root) => { const d = path.join(root, 'logs'); try { return fs.readdirSync(d).filter((n) => /^place\d+_engine\.log$/.test(n)).map((n) => path.join(d, n)); } catch { return []; } };
 const sizeOf = (f) => { try { return fs.statSync(f).size; } catch { return 0; } };
