@@ -32,7 +32,7 @@ for t in d['trials']:
     if FIRST <= i['week'] <= LAST:
         for kind, lists in (('solo', SOLO), ('group', ['group'])):
             runs.setdefault((i['behemothId'], kind), []).extend({**e, 'week': i['week']} for l in lists for e in t[l])
-out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': names, 'trials': {}, 'gauntlet': {}}
+out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': names, 'trials': {}}
 for (b, kind), l in runs.items():
     l.sort(key=lambda e: (e['completionTime'], e['week']))
     # The page can leave out the runs with some omnicells: the best of each choice.
@@ -41,10 +41,6 @@ for (b, kind), l in runs.items():
         for without in combinations(CHOICE, n): keep |= {id(e) for e in best(e for e in l if not cells[id(e)] & set(without))}
     rows = [[e['completionTime'], 4 if e['week'] < SIX else 6, [v for q in e['players'] for v in (name(called[q['playerId']]), q['weaponId'], q['roleId'] or 0)]] for e in l if id(e) in keep]
     if rows: out['trials'].setdefault(next(x['name'] for x in d['behemoths'] if x['id'] == b), {})[kind] = rows
-end = next(t['info']['endAt'] for t in d['trials'] if t['info']['week'] == LAST)[:10]
-guild = {g['id']: g['name'] for g in d['guilds']}
-for n, g in enumerate(d['gauntlets'], 1):
-    if g['endAt'][:10] <= end: out['gauntlet'][n] = [[e['level'], e['remainingSec'], name(guild[e['guildId']])] for e in sorted(g['leaderboard'], key=lambda e: e['rank'])[:KEEP]]
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'historic.json')
 json.dump(out, open(f, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-print(os.path.getsize(f), 'bytes,', len(names), 'names,', len(out['trials']), 'behemoths,', len(out['gauntlet']), 'seasons')
+print(os.path.getsize(f), 'bytes,', len(names), 'names,', len(out['trials']), 'behemoths')
