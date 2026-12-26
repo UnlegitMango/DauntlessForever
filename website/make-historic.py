@@ -33,12 +33,10 @@ for t in d['trials']:
 out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': names, 'trials': {}, 'gauntlet': {}}
 for (b, kind), l in runs.items():
     l.sort(key=lambda e: (e['completionTime'], e['day']))
-    # The page can show only the runs with an omnicell, and leave out runs with others: the best 100 of each choice.
+    # The page can leave out the runs with some omnicells: the best 100 of each choice.
     cells = {id(e): {q['roleId'] for q in e['players']} for e in l}; keep = set()
-    for only in (None, *CHOICE):
-        for n in range(len(CHOICE) + 1):
-            for without in combinations([c for c in CHOICE if c != only], n):
-                keep |= {id(e) for e in best(e for e in l if (only is None or only in cells[id(e)]) and not cells[id(e)] & set(without))}
+    for n in range(len(CHOICE) + 1):
+        for without in combinations(CHOICE, n): keep |= {id(e) for e in best(e for e in l if not cells[id(e)] & set(without))}
     rows = [[e['completionTime'], e['day'], [v for q in e['players'] for v in (name(called[q['playerId']]), q['weaponId'], q['roleId'] or 0)]] for e in l if id(e) in keep]
     if rows: out['trials'].setdefault(next(x['name'] for x in d['behemoths'] if x['id'] == b), {})[kind] = rows
 end = next(t['info']['endAt'] for t in d['trials'] if t['info']['week'] == LAST)[:10]
