@@ -31,7 +31,8 @@ for t in d['trials']:
     i = t['info']
     if FIRST <= i['week'] <= LAST:
         for kind, lists in (('solo', SOLO), ('group', ['group'])):
-            runs.setdefault((i['behemothId'], kind), []).extend({**e, 'week': i['week']} for l in lists for e in t[l])
+            runs.setdefault((i['behemothId'], kind), []).extend({**e, 'week': i['week']} for l in lists for e in t[l]
+                                                              if all(q['roleId'] for q in e['players']))  # not the few without a known omnicell
 out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': names, 'trials': {}}
 for (b, kind), l in runs.items():
     l.sort(key=lambda e: (e['completionTime'], e['week']))
