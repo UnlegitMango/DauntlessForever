@@ -39,6 +39,8 @@
     'Volkolak': ['volkolak', '毀滅之狼'],
     'Ten.-.': ['ten', 'ten.-.', 'tenraincloud51'],
     'SmollJuuzou': ['smolljuuzou', 'rosenrot', 'ros\u0435nrot'],   // with a Cyrillic e in the old times
+    'Tee': ['tee', 'teempest', 't\u0435\u0435mp\u0435st'],   // with a Cyrillic e in the old times
+    'CaspOwO': ['caspowo', 'ji ga boo'],
     'lothogo6': ['lothogo'],
     '\u5de50uxx': ['i0uxx', 'l0uxx'],   // the old name starts with a sign that looks like an I
   }).flatMap(([name, others]) => others.map((n) => [n, name])));
