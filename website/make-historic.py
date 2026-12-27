@@ -9,6 +9,8 @@ d = json.load(open(sys.argv[1], encoding='utf8'))
 FIRST, LAST = 108, 281  # the trial weeks that are kept: from 2021-08-05 until the Awakening update
 WEAPONS = ['', 'Hammer', 'Axe', 'Sword', 'Chain Blades', 'War Pike', 'Ostian Repeaters', 'Aether Strikers']
 OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', 'Tempest']
+# Runs that are left out: behemoth, milliseconds, Slayer.
+REMOVED = {('Bloodfire Embermane', 23016, 'Janitor Jesus'), ('Moonreaver Shrike', 44637, 'B3_ ツ'), ('Flameborn Quillshot', 35098, 'B3_ ツ')}
 KEEP = 40  # the page shows 25; the others fill up when a new run takes a Slayer out
 KEEP_WEAPON = 30
 SIX = 231  # from this week on Tempest had a cooldown of 6 seconds, before it 4
@@ -29,14 +31,17 @@ def best(l, most=KEEP):
         if not who & seen: seen |= who; out.append(e)
         if len(out) == most: break
     return out
-runs = {}
+runs, found = {}, set()
+def removed(b, e):
+    r = {(b, e['completionTime'], called[q['playerId']]) for q in e['players']} & REMOVED; found.update(r); return r
 for t in d['trials']:
-    i = t['info']
+    i = t['info']; title = next(x['name'] for x in d['behemoths'] if x['id'] == i['behemothId'])
     if FIRST <= i['week'] <= LAST:
         for kind, lists in (('solo', SOLO), ('group', ['group'])):
             runs.setdefault((i['behemothId'], kind), []).extend({**e, 'week': i['week']} for l in lists for e in t[l]
-                                                              if all(q['roleId'] for q in e['players']))  # not the few without a known omnicell
+                                                              if all(q['roleId'] for q in e['players']) and not removed(title, e))  # not the few without a known omnicell
 out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': name, 'trials': {}}
+assert found == REMOVED, REMOVED - found
 more = {}
 for (b, kind), l in runs.items():
     l.sort(key=lambda e: (e['completionTime'], e['week']))
