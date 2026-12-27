@@ -30,7 +30,8 @@ name = Names()
 called = {p['id']: ' '.join(p['names'][0]['name'].split())[:32] or 'Slayer %d' % p['id'] for p in d['players']}
 # Shown under another name than in the data, as wished. run.js does the same for new runs.
 RENAMED = {'EF_pqrgiuse01': 'Piccolo_Giuseppi', 'TenRainCloud51': 'Ten.-.', 'imagine tempest': 'Loovos', 'JustMiauツ': 'Loovos',
-           'オそオそッ': 'Dr. Vexatio', '毀滅之狼': 'Volkolak', 'Ros\u0435nRot': 'SmollJuuzou'}
+           'オそオそッ': 'Dr. Vexatio', '毀滅之狼': 'Volkolak', 'Ros\u0435nRot': 'SmollJuuzou',
+           'T\u0435\u0435mp\u0435st': 'Tee', 'JI GA BOO': 'CaspOwO'}
 JOINED = {'Loovos'}  # these are in the data under both names
 assert set(RENAMED) <= set(called.values()) and set(RENAMED.values()) & set(called.values()) == JOINED
 called = {i: RENAMED.get(n, n) for i, n in called.items()}

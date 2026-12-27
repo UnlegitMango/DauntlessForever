@@ -36,6 +36,8 @@
     'Laxie of Astora': ['laxie'],
     'Loovos': ['loovos', 'imagine tempest', 'justmiau', 'justmiau\u30c4'],
     'Dr. Vexatio': ['dr. vexatio', 'dr.vexatio', 'dr vexatio', 'オそオそッ'],
+    'Tee': ['tee', 'teempest', 't\u0435\u0435mp\u0435st'],   // with Cyrillic letters in the old times
+    'CaspOwO': ['caspowo', 'ji ga boo'],
     'Volkolak': ['volkolak', '毀滅之狼'],
     'Ten.-.': ['ten', 'ten.-.', 'tenraincloud51'],
     'SmollJuuzou': ['smolljuuzou', 'rosenrot', 'ros\u0435nrot'],   // with a Cyrillic e in the old times
