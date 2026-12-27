@@ -13,6 +13,8 @@ OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', '
 REMOVED = {('Bloodfire Embermane', 23016, 'Janitor Jesus'), ('Moonreaver Shrike', 44637, 'B3_ ツ'), ('Flameborn Quillshot', 35098, 'B3_ ツ'),
            ('Bloodshot Shrowd', 78637, '๓ēคຖiē'),
            ('Thunderdeep Drask', 53952, 'WhiteMaribo'), ('Thunderdeep Drask', 99527, 'WhiteMaribo'), ('Thunderdeep Drask', 55143, 'B3_ ツ')}
+# Runs that are not in the data: behemoth, milliseconds, Slayer, weapon, omnicell.
+ADDED = [('Razorwing Kharabak', 19454, 'San Fr\u0430ncisco', 'Hammer', 'Tempest')]
 KEEP = 40  # the page shows 25; the others fill up when a new run takes a Slayer out
 KEEP_WEAPON = 30
 SIX = 231  # from this week on Tempest had a cooldown of 6 seconds, before it 4
@@ -27,7 +29,8 @@ class Names(list):
 name = Names()
 called = {p['id']: ' '.join(p['names'][0]['name'].split())[:32] or 'Slayer %d' % p['id'] for p in d['players']}
 # Shown under another name than in the data, as wished. run.js does the same for new runs.
-RENAMED = {'EF_pqrgiuse01': 'Piccolo_Giuseppi', 'TenRainCloud51': 'Ten.-.', 'imagine tempest': 'Loovos'}
+RENAMED = {'EF_pqrgiuse01': 'Piccolo_Giuseppi', 'TenRainCloud51': 'Ten.-.', 'imagine tempest': 'Loovos', 'JustMiauツ': 'Loovos',
+           'オそオそッ': 'Dr. Vexatio', '毀滅之狼': 'Volkolak'}
 JOINED = {'Loovos'}  # these are in the data under both names
 assert set(RENAMED) <= set(called.values()) and set(RENAMED.values()) & set(called.values()) == JOINED
 called = {i: RENAMED.get(n, n) for i, n in called.items()}
@@ -51,6 +54,9 @@ for t in d['trials']:
                     runs.setdefault((i['behemothId'], KINDS[len(e['players'])]), []).append({**e, 'week': i['week']})
 out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': name, 'trials': {}}
 assert found == REMOVED, REMOVED - found
+for title, ms, who, weapon, cell in ADDED:
+    [b] = [x['id'] for x in d['behemoths'] if x['name'] == title]; [i] = [i for i, n in called.items() if n == who]
+    runs[b, 'solo'].append({'completionTime': ms, 'week': LAST, 'players': [{'playerId': i, 'weaponId': WEAPONS.index(weapon), 'roleId': OMNICELLS.index(cell)}]})
 more = {}
 for (b, kind), l in runs.items():
     l.sort(key=lambda e: (e['completionTime'], e['week']))

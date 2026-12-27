@@ -32,14 +32,18 @@
     'Piccolo_Giuseppi': ['piccolo_giuseppi', 'piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'piccologiuseppe', 'efpqrgiuse01', 'ef_pqrgiuse01'],
     'San Fr\u0430ncisco': ['san', 'san francisco', 'san fr\u0430ncisco'],   // with a Cyrillic a in the old times
     'Laxie of Astora': ['laxie'],
-    'Loovos': ['loovos', 'imagine tempest'],
+    'Loovos': ['loovos', 'imagine tempest', 'justmiau', 'justmiau\u30c4'],
+    'Dr. Vexatio': ['dr. vexatio', 'dr.vexatio', 'dr vexatio', 'オそオそッ'],
+    'Volkolak': ['volkolak', '毀滅之狼'],
     'Ten.-.': ['ten', 'ten.-.', 'tenraincloud51'],
     'Ros\u0435nRot': ['smolljuuzou', 'rosenrot', 'ros\u0435nrot'],   // with a Cyrillic e in the old times
     'lothogo6': ['lothogo'],
     '\u5de50uxx': ['i0uxx', 'l0uxx'],   // the old name starts with a sign that looks like an I
   }).flatMap(([name, others]) => others.map((n) => [n, name])));
   const known = (r) => { for (const p of r.players) p.name = SAME.get(p.name.normalize('NFC').toLowerCase()) || p.name; return r; };
+  // Runs in the sheet that are among the old times now (ADDED in make-historic.py), by their video.
+  const MOVED = ['7E649XySHH0'];
   // What the sheet gives out; a row that was edited into something else is left out.
-  const list = (S, j) => { const l = []; for (const r of Array.isArray(j.runs) ? j.runs : []) if (r && !r.custom) try { l.push({ ...known(clean(S, r)), date: /^\d{4}-\d\d-\d\d/.test(r.date) ? r.date.slice(0, 10) : '' }); } catch { } return l; };
+  const list = (S, j) => { const l = []; for (const r of Array.isArray(j.runs) ? j.runs : []) if (r && !r.custom && !MOVED.includes(video(r.video))) try { l.push({ ...known(clean(S, r)), date: /^\d{4}-\d\d-\d\d/.test(r.date) ? r.date.slice(0, 10) : '' }); } catch { } return l; };
   Object.assign(out, { str, video, clean, list });
 })(typeof module === 'object' ? module.exports : (window.RUN = {}));
