@@ -69,9 +69,9 @@ function more(b){const n=b.name;if(V.mode!=='trials'||!OLD?.trials[n]||n in MORE
 function official(b){if(!OLD)return[];
  return(V.mode==='trials'&&old(b)[KINDS[V.size]]||[]).map(([t,cool,p])=>({time:t/1000,date:'',cool,players:p.flatMap((n,i)=>i%3?[]:[{name:(old(b).names||OLD.names)[n],weapon:OLD.weapons[p[i+1]],omnicell:OLD.omnicells[p[i+2]]}])}))}
 const CHOICE=['Tempest','Revenant','Discipline','Bastion','Artificer','Iceborne'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),hidden=r=>V.without.some(c=>uses(r,c)),tempest=r=>uses(r,'Tempest'),cells=()=>V.mode==='trials',weapons=()=>cells()&&!!V.board&&V.size===1,TOP=25;
-// Best first. A Slayer shows once, alone or in a group, with the fastest run. The first 25 show.
+// Best first. A Slayer shows once in the solo runs. In a team the same squad shows once, and a Slayer can be in several squads. The first 25 show.
 function ranked(b){const seen=new Set(),l=[...official(b),...sent(b.id)].filter(r=>!cells()||!hidden(r)).filter(r=>!weapons()||!V.weapon||r.players.some(p=>p.weapon===V.weapon)).sort(order);
- return l.filter(r=>{const n=r.players.map(p=>p.name.toLowerCase());if(n.some(x=>seen.has(x)))return false;n.forEach(x=>seen.add(x));return true}).slice(0,TOP)}
+ return l.filter(r=>{const squad=r.players.map(p=>p.name.toLowerCase()).sort().join('\n');return!seen.has(squad)&&!!seen.add(squad)}).slice(0,TOP)}
 // Tempest had a cooldown of 4 seconds until trial week 231 began, and 6 since then.
 const RELOAD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8.6A5.3 5.3 0 1 1 11.6 4.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M13.9 1.6v4.6H9.3z" fill="currentColor"/></svg>';
 const cooldown=r=>{if(!tempest(r))return null;const s=r.cool||6,n=el('span',{className:'cd cd'+s,title:'Tempest with a cooldown of '+s+' seconds',innerHTML:RELOAD});n.append(s+'s');return n};

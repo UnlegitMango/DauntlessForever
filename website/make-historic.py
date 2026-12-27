@@ -2,7 +2,7 @@
 # Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
 #   python3 make-historic.py <database/allData.json of Dauntless-Leaderboards>
 # The data is from https://dauntless-leaderboards.com (Copyright 2024 Polfyy, Apache License 2.0). This keeps
-# the best times of each behemoth, for each choice of omnicells, every Slayer once, and leaves out the account ids.
+# the best times of each behemoth, for each choice of omnicells, every Slayer or squad once, and leaves out the account ids.
 import json, sys, os
 from itertools import combinations
 d = json.load(open(sys.argv[1], encoding='utf8'))
@@ -35,11 +35,11 @@ JOINED = {'Loovos'}  # these are in the data under both names
 assert set(RENAMED) <= set(called.values()) and set(RENAMED.values()) & set(called.values()) == JOINED
 called = {i: RENAMED.get(n, n) for i, n in called.items()}
 def best(l, most=KEEP):
-    """The fastest ones, each Slayer only once: the page picks in the same way."""
+    """The fastest ones, each Slayer and each squad only once: the page picks in the same way."""
     seen, out = set(), []
     for e in l:
-        who = {called[q['playerId']].lower() for q in e['players']}
-        if not who & seen: seen |= who; out.append(e)
+        who = tuple(sorted(called[q['playerId']].lower() for q in e['players']))
+        if who not in seen: seen.add(who); out.append(e)
         if len(out) == most: break
     return out
 runs, found = {}, set()
