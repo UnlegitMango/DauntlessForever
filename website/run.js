@@ -29,10 +29,14 @@
   }
   // Slayers who are known under more than one name: small letters -> the name that shows, the same as in historic.json.
   const SAME = new Map(Object.entries({
-    'Piccolo_Giuseppi': ['piccolo_giuseppi', 'piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'efpqrgiuse01', 'ef_pqrgiuse01'],
+    'Piccolo_Giuseppi': ['piccolo_giuseppi', 'piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'piccologiuseppe', 'efpqrgiuse01', 'ef_pqrgiuse01'],
     'San Fr\u0430ncisco': ['san', 'san francisco', 'san fr\u0430ncisco'],   // with a Cyrillic a in the old times
+    'Laxie of Astora': ['laxie'],
+    'TenRainCloud51': ['ten'],
+    'lothogo6': ['lothogo'],
+    '\u5de50uxx': ['i0uxx', 'l0uxx'],   // the old name starts with a sign that looks like an I
   }).flatMap(([name, others]) => others.map((n) => [n, name])));
-  const known = (r) => { for (const p of r.players) p.name = SAME.get(p.name.toLowerCase()) || p.name; return r; };
+  const known = (r) => { for (const p of r.players) p.name = SAME.get(p.name.normalize('NFC').toLowerCase()) || p.name; return r; };
   // What the sheet gives out; a row that was edited into something else is left out.
   const list = (S, j) => { const l = []; for (const r of Array.isArray(j.runs) ? j.runs : []) if (r && !r.custom) try { l.push({ ...known(clean(S, r)), date: /^\d{4}-\d\d-\d\d/.test(r.date) ? r.date.slice(0, 10) : '' }); } catch { } return l; };
   Object.assign(out, { str, video, clean, list });
