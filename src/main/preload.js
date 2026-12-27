@@ -72,6 +72,9 @@ contextBridge.exposeInMainWorld('launcher', {
   setGameLanguage: invoke('lang:set'),     // (code) -> {ok, versions, running}
   setMenuBackground: invoke('menu:set'),
   pickMenuPicture: invoke('menu:pickCustom'),
+  loadScreens: invoke('loadscreens:list'),        // {id, slots: [{key, custom, preview}]} or null (1.14.7 is not there)
+  pickLoadScreen: invoke('loadscreens:pick'),     // (slot) -> {ok, name, canceled}
+  resetLoadScreen: invoke('loadscreens:reset'),   // (slot) -> {ok}
   rules: invoke('rules:list'),
   setRules: invoke('rules:set'),
   items: invoke('items:list'),
