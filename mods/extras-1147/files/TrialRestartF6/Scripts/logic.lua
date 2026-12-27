@@ -218,7 +218,8 @@ local function clearTimedBuffs(pawn)
 end
 
 -- A shield lasts up to a minute, longer than a quick restart takes (F4): what is left of the last attempt goes, with the
--- game's own function for it. Trial Shield gives its shield on the platform and again as the fight starts, so after this.
+-- game's own function for it. Only on the way to the airship: Trial Shield gives its
+-- own the moment you land, and that one must stay.
 local function removeShields(pawn)
     local removed = 0
     for _, component in ipairs(get(function() return FindAllOf("shieldable_bpc_C") end, {})) do
@@ -702,7 +703,6 @@ local function arrival(state, gm, gs, pc)
         -- you had just spent
         if valid(pawn) then
             step(state.log, "tonic buffs gone", function() return clearTimedBuffs(pawn) end)
-            step(state.log, "shields gone", function() return removeShields(pawn) end)
             step(state.log, "equipment bonuses applied again", function() return equipmentBonuses(state, pawn) end)
             step(state.log, "legendary ability", function() return legendaryBack(pawn, state.legendaryAtStart) end)
             noteAmmo(state, pawn)          -- a weapon changed on the airship: its gauge is noted as it arrives

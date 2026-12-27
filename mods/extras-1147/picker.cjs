@@ -182,6 +182,7 @@ async function report(root, dir) {
     for (const m of MODS) { const d = path.join(s.folder, m.id); add(m.id + ': ' + (here(d) ? [...walk(d)].slice(0, 60).map((r) => r + ' ' + fs.statSync(path.join(d, r)).size).join(', ') : 'not there')); }
     const l = read(path.join(s.folder, '..', 'UE4SS.log')).split(/\r?\n/).filter((x) => /SmartFight|TrialShield|SelfHealthDepletion|InstaWipe|TrialRestart|error/i.test(x)); add('\n== UE4SS.log, ' + l.length + ' matching lines'); l.slice(-150).forEach((x) => add(x.slice(0, 400)));
     for (const n of ['dfparts.log', 'meter-debug.txt', 'bossparts.txt']) { const x = read(path.join(s.folder, OVERLAY, 'data', n)); if (x) add('\n== Overlay, ' + n + '\n' + x.slice(-15000)); }
+    const t = path.join(s.folder, 'TrialShield'); if (here(t)) for (const n of fs.readdirSync(t).filter((x) => /^trialshield-.*\.txt$/.test(x))) add('\n== Trial Shield, ' + n + '\n' + read(path.join(t, n)).slice(-4000));
     const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Trial Restart, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
     add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Trial Restart' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version'));
   }

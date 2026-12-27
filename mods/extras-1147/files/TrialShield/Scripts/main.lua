@@ -21,7 +21,6 @@
 local VERSION = "TrialShield 1.0"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
-local END_STATES = { [4] = true, [5] = true }
 
 local IsServer = os.getenv("D1147_SERVER") == "1"
 local Role = IsServer and ("server-" .. (os.getenv("D1147_PORT") or "?")) or "game"
@@ -142,21 +141,19 @@ LoopAsync(2000, function()
                 local arena = Get(function() return self:get():GetFullName() end) or "?"
                 if arena ~= LastArena then LastArena, Changes = arena, 0 end
                 Changes = Changes + 1
-                local grant, ended = false, false
-                for _, v in ipairs(nums) do
-                    if END_STATES[v] then ended = true end
-                    if GRANT_STATES[v] then grant = true end
-                end
+                -- changed for the Mods tab: only the new state (the last number) counts. A restart is 3 -> 1, or 4 -> 1
+                -- after the end, and gives nothing: the shield comes when you land again.
+                local grant = GRANT_STATES[nums[#nums]] == true
                 local txt = {}
                 for i, v in ipairs(nums) do txt[i] = tostring(v) end
                 if #nums == 0 then grant = Changes <= 3 end   -- states not readable: the first changes are platform and fight start
                 local onPlatform = (nums[#nums] == 2)
                 if not onPlatform then Platform = nil end
-                if grant and not ended then
+                if grant then
                     local okG, errG = pcall(GrantAll, #txt > 0 and ("trial state " .. table.concat(txt, " -> ")) or ("trial state change " .. Changes))
                     if not okG then Log("grant FAILED: %s", ErrText(errG)) end
                 end
-                if onPlatform and not ended then StartRechecks() end
+                if onPlatform then StartRechecks() end
             end)
         end)
     end)
