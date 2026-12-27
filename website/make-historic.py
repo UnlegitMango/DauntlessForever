@@ -11,7 +11,7 @@ WEAPONS = ['', 'Hammer', 'Axe', 'Sword', 'Chain Blades', 'War Pike', 'Ostian Rep
 OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', 'Tempest']
 # Runs that are left out: behemoth, milliseconds, Slayer.
 REMOVED = {('Bloodfire Embermane', 23016, 'Janitor Jesus'), ('Moonreaver Shrike', 44637, 'B3_ ツ'), ('Flameborn Quillshot', 35098, 'B3_ ツ'),
-           ('Bloodshot Shrowd', 78637, '๓ēคຖiē'),
+           ('Bloodshot Shrowd', 78637, '๓ēคຖiē'), ('Shadowtouched Drask', 33273, '丨丨丨丨-丨丨丨丨'),
            ('Thunderdeep Drask', 53952, 'WhiteMaribo'), ('Thunderdeep Drask', 99527, 'WhiteMaribo'), ('Thunderdeep Drask', 55143, 'B3_ ツ')}
 # Runs that are not in the data: behemoth, milliseconds, Slayer, weapon, omnicell.
 ADDED = [('Razorwing Kharabak', 19454, 'San Fr\u0430ncisco', 'Hammer', 'Tempest')]

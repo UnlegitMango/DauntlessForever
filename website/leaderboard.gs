@@ -23,9 +23,9 @@ function sheet_() {
 function rows_(s) { var n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, HEAD.length).getDisplayValues(); }
 function answer_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function text_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n); }
-// 207.45 <-> 3:27.45
-function clock_(t) { var c = Math.round(t * 1000), m = Math.floor(c / 60000), s = Math.floor(c % 60000 / 1000), h = c % 1000; return m + ':' + (s < 10 ? '0' : '') + s + (h ? '.' + ('00' + h).slice(-3) : ''); }
-function seconds_(t) { var m = /^(\d{1,3}):(\d{1,2})(?:[.,](\d{1,3}))?$/.exec(String(t).trim()); return m ? Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number((m[3] + '00').slice(0, 3)) / 1000 : 0) : 0; }
+// 207.45 <-> 3:27.45, and -12.3 <-> -0:12.3: times in the Trials can be below zero
+function clock_(t) { if (t < 0) return '-' + clock_(-t); var c = Math.round(t * 1000), m = Math.floor(c / 60000), s = Math.floor(c % 60000 / 1000), h = c % 1000; return m + ':' + (s < 10 ? '0' : '') + s + (h ? '.' + ('00' + h).slice(-3) : ''); }
+function seconds_(t) { t = String(t).trim().replace(/^'/, ''); if (/^[-\u2212]/.test(t)) return -seconds_(t.slice(1)); var m = /^(\d{1,3}):(\d{1,2})(?:[.,](\d{1,3}))?$/.exec(t); return m ? Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number((m[3] + '00').slice(0, 3)) / 1000 : 0) : 0; }
 
 function doGet() {
   var out = [], rows = rows_(sheet_());
@@ -42,15 +42,15 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     var b = JSON.parse(e.postData.contents), time = Number(b.time), id = text_(b.id, 64), players = Array.isArray(b.players) ? b.players.slice(0, 4) : [];
-    if (!MODES.hasOwnProperty(b.mode) || !/^[\w-]{8,64}$/.test(id) || !/^\w{1,60}$/.test(b.board) || !(time > 0 && time <= 7200) || !players.length || !text_(players[0].name, 32)) return answer_({ error: 'The run is not complete.' });
+    if (!MODES.hasOwnProperty(b.mode) || !/^[\w-]{8,64}$/.test(id) || !/^\w{1,60}$/.test(b.board) || !(time > (b.mode === 'trials' ? -7200 : 0) && time <= 7200 && time !== 0) || !players.length || !text_(players[0].name, 32)) return answer_({ error: 'The run is not complete.' });
     for (var k = 0; k < players.length; k++) if (!players[k] || !text_(players[k].name, 32) || !text_(players[k].weapon, 30) || !text_(players[k].omnicell, 30)) return answer_({ error: 'Every Slayer needs a name, a weapon and an omnicell.' });
     if (!/^[\w-]{11}$/.test(b.video)) return answer_({ error: 'Add the YouTube link of the run.' });
     var video = 'https://www.youtube.com/watch?v=' + b.video;
     var row = ['new', new Date().toISOString().slice(0, 16).replace('T', ' '), MODES[b.mode], text_(b.boardName, 60), b.board, b.mode === 'gauntlet' ? String(Math.floor(Number(b.level) || 0)) : '', clock_(time)];
     for (var i = 0; i < 4; i++) { var p = players[i] || {}; row.push(text_(p.name, 32), text_(p.weapon, 30), text_(p.omnicell, 30)); }
     row.push(video, text_(b.pc, 30), id);
-    // Text from a player is never a formula.
-    row = row.map(function (v) { return /^[=+\-@']/.test(v) ? "'" + v : v; });
+    // Text from a player is never a formula. The time (column 7) is made here, and its minus stays as it is.
+    row = row.map(function (v, c) { return c !== 6 && /^[=+\-@']/.test(v) ? "'" + v : v; });
     lock.waitLock(20000);
     var s = sheet_(), rows = rows_(s), waiting = 0;
     for (var j = 0; j < rows.length; j++) { if (rows[j][21] === id) return answer_({ ok: true }); if (rows[j][0].trim().toLowerCase() === 'new') waiting++; }
