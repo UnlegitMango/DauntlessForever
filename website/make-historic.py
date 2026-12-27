@@ -15,6 +15,7 @@ KEEP = 40  # the page shows 25; the others fill up when a new run takes a Slayer
 KEEP_WEAPON = 30
 SIX = 231  # from this week on Tempest had a cooldown of 6 seconds, before it 4
 CHOICE = (6, 2, 3, 1, 4, 5)  # Tempest, Revenant, Discipline, Bastion, Artificer, Iceborne
+KINDS = ['', 'solo', 'duo', 'trio', 'group']  # by the number of Slayers
 SOLO = ['all', 'hammer', 'axe', 'sword', 'chainblades', 'repeaters', 'pike', 'strikers']
 class Names(list):
     def __init__(self): self.index = {}
@@ -37,9 +38,10 @@ def removed(b, e):
 for t in d['trials']:
     i = t['info']; title = next(x['name'] for x in d['behemoths'] if x['id'] == i['behemothId'])
     if FIRST <= i['week'] <= LAST:
-        for kind, lists in (('solo', SOLO), ('group', ['group'])):
-            runs.setdefault((i['behemothId'], kind), []).extend({**e, 'week': i['week']} for l in lists for e in t[l]
-                                                              if all(q['roleId'] for q in e['players']) and not removed(title, e))  # not the few without a known omnicell
+        for l in SOLO + ['group']:
+            for e in t[l]:
+                if all(q['roleId'] for q in e['players']) and not removed(title, e):  # not the few without a known omnicell
+                    runs.setdefault((i['behemothId'], KINDS[len(e['players'])]), []).append({**e, 'week': i['week']})
 out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': name, 'trials': {}}
 assert found == REMOVED, REMOVED - found
 more = {}

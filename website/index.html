@@ -29,14 +29,14 @@ dialog{width:min(620px,94vw);max-height:92vh;padding:0;color:var(--text);backgro
 <header class="hero"><div><h1>Leaderboards</h1><p>Trials, Heroic Escalation and Gauntlet in Dauntless.</p><p class="era">Omnicell era · Pre-Awakening</p><button type="button" class="primary" id="add">Submit a run</button></div><img id="luck" src="luck.webp" alt=""></header>
 <nav class="modes" id="modes" aria-label="Mode"></nav>
 <section id="recent" aria-labelledby="rt" hidden></section>
-<div class="bar"><button type="button" id="back" hidden>&#8592; Back</button><div class="cells" id="cells" role="group" aria-label="Omnicell"></div><div class="seg" id="team" role="group" aria-label="Solo or groups"></div></div>
+<div class="bar"><button type="button" id="back" hidden>&#8592; Back</button><div class="cells" id="cells" role="group" aria-label="Omnicell"></div><div class="seg" id="team" role="group" aria-label="Team size"></div></div>
 <p id="msg" role="status" hidden></p><div id="list"></div><footer class="foot" id="foot"></footer>
 </main>
 <dialog id="dlg" aria-labelledby="ft"><form id="form" novalidate></form></dialog>
 <script src="lists.js"></script><script src="run.js"></script>
 <script>if(typeof LISTS==="undefined"||typeof RUN==="undefined")document.getElementById("msg").textContent="Some files of the website are missing. Unzip the whole folder first (right-click the zip, Extract All), then open index.html in it."</script>
 <script>
-const $=i=>document.getElementById(i),S=LISTS;let sheet='',R=[],OLD=null,loaded=false,F;const V={mode:'trials',group:false,without:['Tempest'],weapon:'',board:''};
+const $=i=>document.getElementById(i),S=LISTS;let sheet='',R=[],OLD=null,loaded=false,F;const V={mode:'trials',size:1,without:['Tempest'],weapon:'',board:''};
 document.documentElement.style.setProperty('--art','url("'+new URL('background.webp',location.href)+'")');
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c;$('msg').hidden=!t};
@@ -44,6 +44,8 @@ const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c;$('msg').hidden
 const findSheet=async()=>{try{const r=await fetch('SHEET-LINK.txt',{cache:'no-store'});return r.ok?(/https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,200}\/exec(?![\w/])/.exec(await r.text())||[''])[0]:''}catch{return''}};
 async function ask(run){let j;try{j=await(await fetch(sheet,{signal:AbortSignal.timeout(30000),...(run?{method:'POST',body:JSON.stringify(run)}:{})})).json()}catch{throw Error('The leaderboard could not be reached. Try again in a moment.')}if(j.error)throw Error(RUN.str(j.error,200));return j}
 const me=()=>{try{const o=JSON.parse(localStorage.me);return{name:RUN.str(o.name,32),weapon:S.weapons.includes(o.weapon)?o.weapon:'',omnicell:S.omnicells.includes(o.omnicell)?o.omnicell:''}}catch{return{}}};
+// Solo, duos, trios and full groups have rankings of their own.
+const TEAMS=['','Solo','Duos','Trios','Groups'],KINDS=['','solo','duo','trio','group'];
 const MODES={trials:['Trials','Behemoth'],heroic:['Heroic Escalation','Escalation'],gauntlet:['Gauntlet','Season']};
 // With all three decimals in a ranking, with two on the small tiles.
 const clock=(t,full)=>{if(t<0)return'-'+clock(-t,full);const c=Math.round(t*1000);return full?Math.floor(c/6e4)+':'+String(Math.floor(c%6e4/1000)).padStart(2,'0')+'.'+String(c%1000).padStart(3,'0'):short(Math.round(t*100))};
@@ -54,15 +56,15 @@ const picture=b=>{const i=el('img',{className:'pic',src:b.icon?'icons/'+b.icon+'
 const title=b=>V.mode==='heroic'?b.name+' Escalation':b.name;
 const order=(a,b)=>(b.level||0)-(a.level||0)||a.time-b.time||(a.date<b.date?-1:a.date>b.date?1:0);
 // The times sent here.
-const sent=id=>R.filter(r=>r.mode===V.mode&&r.board===id&&r.players.length>1===V.group).map(r=>({...r,isNew:true}));
+const sent=id=>R.filter(r=>r.mode===V.mode&&r.board===id&&r.players.length===V.size).map(r=>({...r,isNew:true}));
 // The weapon buttons are for solo runs only. Enough old runs for every weapon are in a file of their own for each behemoth. It is loaded when the behemoth is opened.
-const MORE={},old=b=>!V.group&&MORE[b.name]||OLD.trials[b.name]||{};
+const MORE={},old=b=>V.size===1&&MORE[b.name]||OLD.trials[b.name]||{};
 function more(b){const n=b.name;if(V.mode!=='trials'||!OLD?.trials[n]||n in MORE)return;MORE[n]=null;
  document.head.append(el('script',{src:'old/'+b.id+'.js',onload(){MORE[n]=OLD_RUNS[b.id];draw()},onerror(e){delete MORE[n];e.target.remove();say('The times of this behemoth could not be loaded completely. Reload the page.','bad')}}))}
 // The old official times, only in the Trials.
 function official(b){if(!OLD)return[];
- return(V.mode==='trials'&&old(b)[V.group?'group':'solo']||[]).map(([t,cool,p])=>({time:t/1000,date:'',cool,players:p.flatMap((n,i)=>i%3?[]:[{name:(old(b).names||OLD.names)[n],weapon:OLD.weapons[p[i+1]],omnicell:OLD.omnicells[p[i+2]]}])}))}
-const CHOICE=['Tempest','Revenant','Discipline','Bastion','Artificer','Iceborne'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),hidden=r=>V.without.some(c=>uses(r,c)),tempest=r=>uses(r,'Tempest'),cells=()=>V.mode==='trials',weapons=()=>cells()&&!!V.board&&!V.group,TOP=25;
+ return(V.mode==='trials'&&old(b)[KINDS[V.size]]||[]).map(([t,cool,p])=>({time:t/1000,date:'',cool,players:p.flatMap((n,i)=>i%3?[]:[{name:(old(b).names||OLD.names)[n],weapon:OLD.weapons[p[i+1]],omnicell:OLD.omnicells[p[i+2]]}])}))}
+const CHOICE=['Tempest','Revenant','Discipline','Bastion','Artificer','Iceborne'],uses=(r,c)=>r.players.some(p=>p.omnicell===c),hidden=r=>V.without.some(c=>uses(r,c)),tempest=r=>uses(r,'Tempest'),cells=()=>V.mode==='trials',weapons=()=>cells()&&!!V.board&&V.size===1,TOP=25;
 // Best first. A Slayer shows once, alone or in a group, with the fastest run. The first 25 show.
 function ranked(b){const seen=new Set(),l=[...official(b),...sent(b.id)].filter(r=>!cells()||!hidden(r)).filter(r=>!weapons()||!V.weapon||r.players.some(p=>p.weapon===V.weapon)).sort(order);
  return l.filter(r=>{const n=r.players.map(p=>p.name.toLowerCase());if(n.some(x=>seen.has(x)))return false;n.forEach(x=>seen.add(x));return true}).slice(0,TOP)}
@@ -81,18 +83,18 @@ function tile(b){const r=ranked(b)[0],n=el('button',{type:'button',className:'ti
 const arms=()=>{const g=el('div',{className:'cells arms',id:'arms'},...S.weapons.map((w,i)=>{const x=el('button',{type:'button',title:V.weapon===w?'Show all weapons':'Only '+w,onclick(){go({weapon:V.weapon===w?'':w});$('arms').children[i].focus({preventScroll:true})}},...gear({weapon:w}));x.firstChild.title=x.firstChild.alt='';x.setAttribute('aria-label','Only '+w);x.setAttribute('aria-pressed',V.weapon===w);return x}));g.setAttribute('role','group');g.setAttribute('aria-label','Weapon');return g};
 function row(r,i){
  return el('div',{className:'row'+(r.isNew?' new':'')},el('div',{className:'rank r'+(i+1),textContent:i+1}),el('div',{className:'txt'},el('div',{className:'who'},...r.players.map(p=>el('span',{className:'p'},el('span',{className:'n',textContent:p.name}),...gear(p))),cooldown(r),badge(r),r.video?el('a',{className:'watch',href:'https://www.youtube.com/watch?v='+r.video,target:'_blank',rel:'noreferrer',textContent:'Watch the run'}):null)),el('div',{className:'time',textContent:result(r)}))}
-// The last Trials runs that were sent and approved, only on the page of the Trials. Solo or groups and without the hidden omnicells, as in the rankings. A click opens the ranking.
-function recent(){const l=R.map((r,i)=>[r,i]).filter(([r])=>r.mode==='trials'&&r.players.length>1===V.group&&!hidden(r)).sort(([a,i],[b,j])=>(a.date<b.date?1:a.date>b.date?-1:0)||j-i).slice(0,4);$('recent').hidden=V.mode!=='trials'||!!V.board||!l.length;
+// The last Trials runs that were sent and approved, only on the page of the Trials. Only the chosen team size and without the hidden omnicells, as in the rankings. A click opens the ranking.
+function recent(){const l=R.map((r,i)=>[r,i]).filter(([r])=>r.mode==='trials'&&r.players.length===V.size&&!hidden(r)).sort(([a,i],[b,j])=>(a.date<b.date?1:a.date>b.date?-1:0)||j-i).slice(0,4);$('recent').hidden=V.mode!=='trials'||!!V.board||!l.length;
  $('recent').replaceChildren(el('h2',{id:'rt',textContent:'Recent submissions'}),el('div',{className:'recs'},...l.map(([r])=>{const b=S.boards[r.mode].find(x=>x.id===r.board);
   return el('div',{className:'rec'},el('button',{type:'button',onclick(){go({board:b.id,weapon:''},()=>$('back'));more(b);scrollTo(0,0)}},picture(b),el('span',{},el('span',{className:'n',textContent:r.players.map(p=>p.name).join(', ')}),el('small',{textContent:title(b)}),el('b',{},clock(r.time,true),...(r.players.length>1?[]:gear(r.players[0]))))),
    r.video?el('a',{href:'https://www.youtube.com/watch?v='+r.video,target:'_blank',rel:'noreferrer',textContent:'\u25B6',title:'Watch the run',ariaLabel:'Watch the run'}):null)})))}
 function draw(){const l=boards(),b=l.find(x=>x.id===V.board);document.body.className=V.mode;if(!b)V.board='';recent();
  choice('modes',Object.entries(MODES).map(([k,v])=>[k,el('img',{src:k+'.webp',alt:''}),v[0]]),V.mode,mode=>go({mode,board:'',weapon:''}));
  $('cells').hidden=!cells();$('cells').replaceChildren(...CHOICE.map((c,i)=>{const out=V.without.includes(c),x=el('button',{type:'button',title:(out?'Show ':'Hide ')+c,onclick(){go({without:out?V.without.filter(y=>y!==c):[...V.without,c]});$('cells').children[i].focus({preventScroll:true})}},icon(c));x.setAttribute('aria-label','Hide '+c);x.setAttribute('aria-pressed',out);return x}));
- choice('team',[[false,'Solo'],[true,'Groups']],V.group,group=>go({group,weapon:''}));
+ choice('team',[1,2,3,4].map(n=>[n,TEAMS[n]]),V.size,size=>go({size,weapon:''}));
  $('back').hidden=!b;const link=(href,textContent)=>el('a',{href,textContent,target:'_blank',rel:'noreferrer'});
  $('foot').replaceChildren(...(V.mode==='trials'?[el('p',{},'Old times: ',link('https://dauntless-leaderboards.com','Dauntless Leaderboards'),' by Polfyy (Apache 2.0, ',link('NOTICE.txt','credits'),'). The game took time off for bonuses, so some are below zero.')]:[]),el('p',{textContent:'Unofficial fan site. Not affiliated with or endorsed by the makers of Dauntless. All game art belongs to its owners.'}));
- if(b){const runs=ranked(b);return $('list').replaceChildren(...[el('div',{className:'head'},picture(b),el('h2',{textContent:title(b)}),...weapons()?[arms()]:[]),V.weapon&&MORE[b.name]===null?el('p',{className:'empty',textContent:'Loading...'}):runs.length?el('div',{id:'rows'},...runs.map(row)):el('p',{className:'empty',textContent:cells()&&(V.without.length||V.weapon)?'No time with this choice.':V.group?'No group has a time here yet.':'No solo time here yet.'})].filter(Boolean))}
+ if(b){const runs=ranked(b);return $('list').replaceChildren(...[el('div',{className:'head'},picture(b),el('h2',{textContent:title(b)}),...weapons()?[arms()]:[]),V.weapon&&MORE[b.name]===null?el('p',{className:'empty',textContent:'Loading...'}):runs.length?el('div',{id:'rows'},...runs.map(row)):el('p',{className:'empty',textContent:cells()&&(V.without.length||V.weapon)?'No time with this choice.':'No '+KINDS[V.size]+' time here yet.'})].filter(Boolean))}
  $('list').replaceChildren(el('div',{id:'tiles'},...l.map(tile)))}
 let trouble='';$('back').onclick=()=>{const id=V.board;go({board:'',weapon:''},()=>document.querySelector('[data-board="'+id+'"]'))};
 async function load(){if(!sheet)return;try{const n=RUN.list(S,await ask());if(trouble)say('');loaded=true;trouble='';if(JSON.stringify(n)!==JSON.stringify(R)){R=n;draw()}}catch(e){if(!loaded){trouble=e.message;say(trouble,'bad')}}}
@@ -121,7 +123,7 @@ function form(){const same=v=>v.map(x=>[x,x]);
   el('p',{className:'dim',textContent:'No changed health, damage or amps, and no Trial Shield. The behemoths of the normal Trials keep their own modifiers. Your run is checked before it shows. Names and the video link are then visible to everybody.'}),
   el('div',{className:'end'},el('span',{id:'fmsg',role:'alert'}),el('button',{type:'button',textContent:'Cancel',onclick(){$('dlg').close()}}),el('button',{id:'send',className:'primary',textContent:'Submit'})))}
 // An answer that got lost is asked for again with the same id, so a run cannot be saved twice.
-$('add').onclick=()=>{if(!F?.tried)F={id:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),mode:V.mode,board:S.boards[V.mode].some(b=>b.id===V.board)?V.board:'',level:'',time:'',t:['','',''],video:'',players:[{...one(),...me()}]};form();$('dlg').showModal()};
+$('add').onclick=()=>{if(!F?.tried)F={id:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),mode:V.mode,board:S.boards[V.mode].some(b=>b.id===V.board)?V.board:'',level:'',time:'',t:['','',''],video:'',players:[{...one(),...me()},...Array.from({length:V.size-1},one)]};form();$('dlg').showModal()};
 $('form').oninput=()=>{const m=$('fmsg');if(m.className)m.className=m.textContent=''};
 $('form').onsubmit=async e=>{e.preventDefault();const m=$('fmsg'),b=$('send');m.className='';if(b.disabled)return;b.disabled=true;
  try{const r=RUN.clean(S,{...F,time:seconds(F.time),level:+F.level},F.time);if(!sheet)throw Error(location.protocol==='file:'?'Runs can only be submitted once the website is online.':'Submitting is not open yet: the website has no link to the sheet.');m.textContent='Sending...';F.tried=true;const j=await ask({...r,id:F.id,boardName:S.boards[r.mode].find(x=>x.id===r.board).name,pc:'Website'});if(!j.ok)throw Error('The leaderboard did not take the run. Try again.');
