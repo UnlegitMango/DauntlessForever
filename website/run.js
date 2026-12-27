@@ -27,9 +27,9 @@
     if (typed !== undefined && !o.video) throw new Error('Add the YouTube link of the run.');
     return o;
   }
-  // Slayers who are known under more than one name: small letters -> the name that shows, the one of the old times.
+  // Slayers who are known under more than one name: small letters -> the name that shows, the same as in historic.json.
   const SAME = new Map(Object.entries({
-    'EF_pqrgiuse01': ['piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'efpqrgiuse01', 'ef_pqrgiuse01'],
+    'Piccolo_Giuseppi': ['piccolo_giuseppi', 'piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'efpqrgiuse01', 'ef_pqrgiuse01'],
     'San Fr\u0430ncisco': ['san', 'san francisco', 'san fr\u0430ncisco'],   // with a Cyrillic a in the old times
   }).flatMap(([name, others]) => others.map((n) => [n, name])));
   const known = (r) => { for (const p of r.players) p.name = SAME.get(p.name.toLowerCase()) || p.name; return r; };
