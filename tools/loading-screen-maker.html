@@ -44,7 +44,7 @@ const NAME = 'zzzzzzzzzzzzzzzzzzz_CustomLoadingScreens_P.pak', PAK_MAGIC = 0x5A6
 const SLOTS = [['main', 'Main (also on the login screen)'], ['city', 'Going to Ramsgate']];
 const picked = {}, $ = (id) => document.getElementById(id);
 let busy = false;
-// ---- BC7 and mips: the same code as the launcher (src/main/menuart.js)
+// ---- BC7 and mips (from src/main/menuart.js)
 const W4 = [0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64];
 function encodeBlock(px, out, o) { // px: 16 RGBA (64 bytes)
   // principal axis of the block's colours

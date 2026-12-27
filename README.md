@@ -94,7 +94,6 @@ usually one hunt at a time, and the launcher tells players to party up rather th
 - **Events**: Ramsgate event decorations.
 - **Inventory**: change currencies and tokens, add or remove gear.
 - **Slayer copy**: move a character between 1.6.2 and 1.14.7, either direction. The copy it reads from is left alone.
-- **Loading screens**: put your own pictures on the 1.14.7 loading screens (Settings). The originals come back with one click.
 - **Mods**: 1.14.7 supports UE4SS Lua mods from the Mods tab. Turn mods on, drop them in, done.
 - **Bring your Dauntless Revived (1.4.4) character**: More > "Bring my Dauntless Revived (1.4.4) character" moves
   your gear, Rams, cells, materials and quest progress into 1.6.2. Your Revived save is only read, never changed.

@@ -185,8 +185,8 @@ function halve(rgba, w, h) {
   return { rgba: out, w: nw, h: nh };
 }
 
-// ------------------------------------------------------------------ writing the mod pak (version 9 or 8, uncompressed)
-function makePak(files, mount, version = 9) {
+// ------------------------------------------------------------------ writing the mod pak (version 9, uncompressed)
+function makePak(files, mount) {
   const fstring = s => { const b = Buffer.from(s + '\0', 'latin1'); const n = Buffer.alloc(4); n.writeInt32LE(b.length); return Buffer.concat([n, b]); };
   const record = (offset, data) => {
     const b = Buffer.alloc(53);
@@ -198,10 +198,9 @@ function makePak(files, mount, version = 9) {
   for (const [name, data] of files) { const r = record(off, data); parts.push(r, data); rows.push([name, r]); off += r.length + data.length; }
   const cnt = Buffer.alloc(4); cnt.writeUInt32LE(rows.length);
   const index = Buffer.concat([fstring(mount), cnt, ...rows.flatMap(([n, r]) => [fstring(n), r])]);
-  const frozen = version === 9 ? 1 : 0;   // only version 9 has the 'frozen index' byte before the compression names
-  const foot = Buffer.alloc(17 + 4 + 4 + 8 + 8 + 20 + frozen + 160);
-  let p = 17; foot.writeUInt32LE(PAK_MAGIC, p); foot.writeUInt32LE(version, p + 4); foot.writeBigUInt64LE(BigInt(off), p + 8); foot.writeBigUInt64LE(BigInt(index.length), p + 16);
-  crypto.createHash('sha1').update(index).digest().copy(foot, p + 24); foot.write('Zlib', p + 44 + frozen, 'latin1');
+  const foot = Buffer.alloc(17 + 4 + 4 + 8 + 8 + 20 + 1 + 160);
+  let p = 17; foot.writeUInt32LE(PAK_MAGIC, p); foot.writeUInt32LE(9, p + 4); foot.writeBigUInt64LE(BigInt(off), p + 8); foot.writeBigUInt64LE(BigInt(index.length), p + 16);
+  crypto.createHash('sha1').update(index).digest().copy(foot, p + 24); foot[p + 44] = 0; foot.write('Zlib', p + 45, 'latin1');
   return Buffer.concat([...parts, index, foot]);
 }
 
@@ -222,22 +221,21 @@ function buildPak(template, rgba) {
 }
 function modPakPath(gameDir) { return path.join(gameDir, 'Archon', 'Content', 'Paks', MOD_PAK); }
 
-// Picture file -> RGBA pixels at width x height, cropped from the centre to the shape the game shows it in (2:1 for the
-// menu) so nothing is stretched.
-function loadPicture(nativeImage, file, { width: outW, height: outH, aspect } = { width: WIDTH, height: HEIGHT, aspect: WIDTH / HEIGHT }) {
+// Picture file -> RGBA pixels at WIDTH x HEIGHT, cropped from the centre to 2:1 so nothing is stretched.
+function loadPicture(nativeImage, file) {
   const img = nativeImage.createFromPath(file);
   if (img.isEmpty()) throw new Error('That file could not be read as a picture (use PNG, JPG or BMP).');
   const { width, height } = img.getSize();
   if (width < 64 || height < 32) throw new Error('That picture is too small.');
-  let cw = width, ch = Math.round(width / aspect);
-  if (ch > height) { ch = height; cw = Math.round(height * aspect); }
+  let cw = width, ch = Math.round(width / 2);
+  if (ch > height) { ch = height; cw = height * 2; }
   const crop = img.crop({ x: Math.floor((width - cw) / 2), y: Math.floor((height - ch) / 2), width: cw, height: ch });
-  const sized = crop.resize({ width: outW, height: outH, quality: 'best' });
+  const sized = crop.resize({ width: WIDTH, height: HEIGHT, quality: 'best' });
   const bgra = sized.toBitmap(); // BGRA on Windows
-  if (bgra.length !== outW * outH * 4) throw new Error('The picture could not be resized.');
+  if (bgra.length !== WIDTH * HEIGHT * 4) throw new Error('The picture could not be resized.');
   const rgba = new Uint8Array(bgra.length);
   for (let i = 0; i < bgra.length; i += 4) { rgba[i] = bgra[i + 2]; rgba[i + 1] = bgra[i + 1]; rgba[i + 2] = bgra[i]; rgba[i + 3] = 255; }
-  return { rgba, preview: sized.resize({ width: 512, height: Math.round(512 / aspect), quality: 'good' }).toJPEG(85) };
+  return { rgba, preview: sized.resize({ width: 512, height: 256, quality: 'good' }).toJPEG(85) };
 }
 
-module.exports = { loadPicture, WIDTH, HEIGHT, MOD_PAK, findTemplate, parseMips, encodeBC7, halve, makePak, buildPak, modPakPath, readPakIndex, readPakEntry };
+module.exports = { loadPicture, WIDTH, HEIGHT, MOD_PAK, findTemplate, parseMips, encodeBC7, buildPak, modPakPath, readPakIndex, readPakEntry };

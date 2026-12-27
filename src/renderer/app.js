@@ -106,7 +106,6 @@ async function fillSettings() {
   $('set-pkgs').textContent = versions.filter(v => v.hasPackage).map(v => `${v.id}: ${v.package.packageVersion}`).join(', ') + (updateLog.length ? ' ' + t('(last check: {msg})', { msg: updateLog[updateLog.length - 1] }) : '');
   fillUiLanguage();
   fillMenuBackground();
-  fillLoadScreens();
   fillGameLanguage();
   fillKeepFiles();
   fillRunning();
@@ -242,34 +241,6 @@ async function menuPickPicture() {
   if (r && r.ok) $('set-menu-sub').textContent = t('Saved: {name}. You will see it the next time you start the game.', { name: r.name });
   else if (r && r.canceled) $('set-menu-sub').textContent = m && m.hasPicture ? t('Kept your current picture.') : t('No picture chosen.');
   else $('set-menu-sub').textContent = tm(r && r.error) || t('Could not use that picture.');
-}
-// Loading screens (1.14.7): one card per picture. Hidden until the game is there.
-const LOAD_NAMES = { main: 'Main (also on the login screen)', city: 'Going to Ramsgate' };
-const LOAD_SUB = 'Use your own pictures. They are cropped to 16:9 from the middle and change at the next game start.';
-async function fillLoadScreens(message) {
-  let s = null; try { s = await L.loadScreens(); } catch {}
-  $('set-load-row').hidden = !s; if (!s) return;
-  $('set-load-ver').textContent = s.id;
-  $('set-load-sub').textContent = message || t(LOAD_SUB);
-  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  $('set-load-slots').replaceChildren(...s.slots.map(x => {
-    const name = t(LOAD_NAMES[x.key] || x.key), card = mk('div', 'load-slot'), pic = mk('div', 'load-pic'), btns = mk('div', 'load-btns');
-    if (x.preview) { const i = mk('img'); i.src = x.preview; i.alt = name; pic.append(i); }
-    else pic.textContent = x.custom ? t('Your own picture') : t('Original picture');
-    const pick = mk('button', 'ghost', x.custom ? t('Change picture') : t('Choose picture'));
-    pick.addEventListener('click', () => changeLoadScreen(() => L.pickLoadScreen(x.key), true));
-    btns.append(pick);
-    if (x.custom) { const back = mk('button', 'ghost', t('Use original')); back.addEventListener('click', () => changeLoadScreen(() => L.resetLoadScreen(x.key))); btns.append(back); }
-    card.append(mk('div', '', name), pic, btns);
-    return card;
-  }));
-}
-async function changeLoadScreen(run, picking) {
-  for (const b of $('set-load-slots').querySelectorAll('button')) b.disabled = true;
-  if (picking) $('set-load-sub').textContent = t('Choose a picture. Putting it into the game takes a few seconds.');
-  let r; try { r = await run(); } catch (e) { r = { ok: false, error: e.message }; }
-  fillLoadScreens(r && r.ok ? (r.name ? t('Saved: {name}. You will see it the next time you start the game.', { name: r.name }) : t('The original picture is back.'))
-    : (r && r.canceled ? '' : tm(r && r.error) || t('Could not use that picture.')));
 }
 async function refreshAll() { for (const v of versions) statuses[v.id] = await L.status(v.id); }
 async function refresh(id) { statuses[id] = await L.status(id); renderShelf(); if (selected === id) renderDetail(); }

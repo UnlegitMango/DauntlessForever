@@ -827,53 +827,6 @@ ipcMain.handle('menu:pickCustom', async (_e, id) => {
   } catch (e) { return { ok: false, error: e.message || String(e) }; }
 });
 
-// ---------------------------------------------------------------- Loading screens (1.14.7, loadscreens.js)
-// Up to two pictures of the player's own, each a small mod pak next to the game's paks. The pak being there is the
-// setting; the preview is kept in data\. Infinite and Host Mode use the same game folder, so they count as running too.
-const LoadScreens = require('./loadscreens');
-const loadPreviewFile = (v, slot) => path.join(v.dataDir, 'data', `loading_${slot}.jpg`);
-const loadBusy = (v) => menuBusy(v) || ['create', 'join', 'ownjoin', 'host', 'remotehunts', 'standby'].some(k => R.isRunning('forever:' + k));
-const LOAD_BUSY = 'Close the game (and Host Mode or Infinite) first, then change the loading screens.';
-let loadBuilding = false;
-function readLoadScreens() {
-  const v = byId(LoadScreens.VERSION); if (!v || !v.package) return null;
-  const gameDir = menuGameDir(v);
-  if (!gameDir || !fs.existsSync(path.join(gameDir, 'Archon', 'Content', 'Paks'))) return null;
-  return { id: v.id, slots: LoadScreens.SLOTS.map(key => {
-    const custom = LoadScreens.hasPak(gameDir, key); let preview = '';
-    if (custom) { try { preview = 'data:image/jpeg;base64,' + fs.readFileSync(loadPreviewFile(v, key)).toString('base64'); } catch {} }
-    return { key, custom, preview };
-  }) };
-}
-ipcMain.handle('loadscreens:list', () => readLoadScreens());
-ipcMain.handle('loadscreens:pick', async (_e, slot) => {
-  if (!LoadScreens.known(slot) || !readLoadScreens()) return { ok: false, error: 'The game folder was not found. Download or set up the game first.' };
-  const v = byId(LoadScreens.VERSION);
-  if (loadBuilding) return { ok: false, error: 'Another picture is still being put in. Wait a moment.' };
-  if (loadBusy(v)) return { ok: false, error: LOAD_BUSY };
-  loadBuilding = true;
-  try {
-    const r = await dialog.showOpenDialog(win, { title: I18N.t('Choose a picture for the loading screen (it is cropped to 16:9)'), properties: ['openFile'],
-      filters: [{ name: I18N.t('Pictures'), extensions: ['png', 'jpg', 'jpeg', 'bmp'] }] });
-    if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
-    const pic = LoadScreens.loadPicture(require('electron').nativeImage, r.filePaths[0], slot);
-    const pak = await LoadScreens.buildPak(slot, pic.rgba);
-    if (loadBusy(v)) return { ok: false, error: LOAD_BUSY };   // started while the picture was being made
-    LoadScreens.install(menuGameDir(v), slot, pak);
-    fs.mkdirSync(path.join(v.dataDir, 'data'), { recursive: true });
-    fs.writeFileSync(loadPreviewFile(v, slot), pic.preview);
-    return { ok: true, name: path.basename(r.filePaths[0]) };
-  } catch (e) { return { ok: false, error: LoadScreens.inUse(e) ? LOAD_BUSY : (e.message || String(e)) }; }
-  finally { loadBuilding = false; }
-});
-ipcMain.handle('loadscreens:reset', (_e, slot) => {
-  const v = byId(LoadScreens.VERSION); if (!v || !LoadScreens.known(slot)) return { ok: false, error: 'Unknown version.' };
-  if (loadBusy(v)) return { ok: false, error: LOAD_BUSY };
-  try { LoadScreens.remove(menuGameDir(v), slot); } catch (e) { return { ok: false, error: LoadScreens.inUse(e) ? LOAD_BUSY : (e.message || String(e)) }; }
-  try { fs.unlinkSync(loadPreviewFile(v, slot)); } catch {}
-  return { ok: true };
-});
-
 // ---------------------------------------------------------------- Game Rules (package file rules.json)
 // The picks are written to data/rules.txt as key=value lines; start.ps1 reads them (defaults come from rules.json).
 function readRuleDefs(v) {
@@ -1195,9 +1148,6 @@ ipcMain.handle('game:setup', async (_e, id, uninstall, auto) => {
   }
   send('setup:state', { id, state: 'running', uninstall: !!uninstall });
   const code = await R.runVisible(key, 'setup', script, uninstall ? v.package.uninstallArgs : [], `${v.name} offline - ${uninstall ? 'uninstall' : 'set-up'}`);
-  if (uninstall && code === 0 && id === LoadScreens.VERSION && g) {   // uninstall restores the game folder: the loading screens too
-    for (const slot of LoadScreens.SLOTS) { try { LoadScreens.remove(g, slot); } catch (e) { log('loading screen', slot, e.message); } }
-  }
   send('setup:state', { id, state: 'done', code, uninstall: !!uninstall });
   return { ok: true, code };
 });

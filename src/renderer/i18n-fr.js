@@ -989,17 +989,5 @@
     "The move did not finish. Nothing was changed. Try again.": "Le d\u00e9placement n'a pas abouti. Rien n'a \u00e9t\u00e9 modifi\u00e9. R\u00e9essayez.",
     "The account files could not be written. Nothing was changed.": "Les fichiers du compte n'ont pas pu \u00eatre \u00e9crits. Rien n'a \u00e9t\u00e9 modifi\u00e9.",
     "Your Infinite character could not be stored with this account. Send your logs and it will be fixed by hand.": "Votre personnage Infinite n'a pas pu \u00eatre enregistr\u00e9 avec ce compte. Envoyez vos journaux et ce sera corrig\u00e9 \u00e0 la main.",
-    "Loading screens in the game (": "\u00c9crans de chargement du jeu (",
-    "Use your own pictures. They are cropped to 16:9 from the middle and change at the next game start.": "Utilisez vos propres images. Elles sont recadr\u00e9es au centre en 16:9 et changent au prochain lancement du jeu.",
-    "Main (also on the login screen)": "Principal (aussi sur l'\u00e9cran de connexion)",
-    "Going to Ramsgate": "En route vers Ramsgate",
-    "Your own picture": "Votre propre image",
-    "Original picture": "Image d'origine",
-    "Use original": "Remettre l'original",
-    "Choose a picture. Putting it into the game takes a few seconds.": "Choisissez une image. L'int\u00e9grer au jeu prend quelques secondes.",
-    "The original picture is back.": "L'image d'origine est de retour.",
-    "Choose a picture for the loading screen (it is cropped to 16:9)": "Choisissez une image pour l'\u00e9cran de chargement (elle est recadr\u00e9e en 16:9)",
-    "Another picture is still being put in. Wait a moment.": "Une autre image est encore en cours d'int\u00e9gration. Patientez un instant.",
-    "Close the game (and Host Mode or Infinite) first, then change the loading screens.": "Fermez d'abord le jeu (et Host Mode ou Infinite), puis changez les \u00e9crans de chargement.",
   };
 })(typeof module === 'object' && module.exports ? module.exports : (window.DF_I18N = window.DF_I18N || {}));

@@ -992,17 +992,5 @@
     "The move did not finish. Nothing was changed. Try again.": "El traslado no termin\u00f3. No se cambi\u00f3 nada. Vuelve a intentarlo.",
     "The account files could not be written. Nothing was changed.": "No se pudieron escribir los archivos de la cuenta. No se cambi\u00f3 nada.",
     "Your Infinite character could not be stored with this account. Send your logs and it will be fixed by hand.": "Tu personaje de Infinite no se pudo guardar con esta cuenta. Env\u00eda tus registros y se arreglar\u00e1 a mano.",
-    "Loading screens in the game (": "Pantallas de carga del juego (",
-    "Use your own pictures. They are cropped to 16:9 from the middle and change at the next game start.": "Usa tus propias im\u00e1genes. Se recortan a 16:9 desde el centro y cambian la pr\u00f3xima vez que inicies el juego.",
-    "Main (also on the login screen)": "Principal (tambi\u00e9n en la pantalla de inicio de sesi\u00f3n)",
-    "Going to Ramsgate": "De camino a Ramsgate",
-    "Your own picture": "Tu propia imagen",
-    "Original picture": "Imagen original",
-    "Use original": "Usar la original",
-    "Choose a picture. Putting it into the game takes a few seconds.": "Elige una imagen. Ponerla en el juego tarda unos segundos.",
-    "The original picture is back.": "La imagen original ha vuelto.",
-    "Choose a picture for the loading screen (it is cropped to 16:9)": "Elige una imagen para la pantalla de carga (se recorta a 16:9)",
-    "Another picture is still being put in. Wait a moment.": "Todav\u00eda se est\u00e1 poniendo otra imagen. Espera un momento.",
-    "Close the game (and Host Mode or Infinite) first, then change the loading screens.": "Cierra primero el juego (y Host Mode o Infinite) y luego cambia las pantallas de carga.",
   };
 })(typeof module === 'object' && module.exports ? module.exports : (window.DF_I18N = window.DF_I18N || {}));
