@@ -996,6 +996,5 @@
     "Choose a picture for the loading screen (it is cropped to 16:9)": "W\u00e4hle ein Bild f\u00fcr den Ladebildschirm (es wird auf 16:9 zugeschnitten)",
     "Another picture is still being put in. Wait a moment.": "Ein anderes Bild wird noch eingebaut. Warte einen Moment.",
     "Close the game (and Host Mode or Infinite) first, then change the loading screens.": "Schlie\u00dfe zuerst das Spiel (und Host Mode oder Infinite), dann \u00e4ndere die Ladebildschirme.",
-    "Tutorial": "Tutorial",
   };
 })(typeof module === 'object' && module.exports ? module.exports : (window.DF_I18N = window.DF_I18N || {}));

@@ -3,11 +3,12 @@
 // Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
 'use strict';
 // Custom loading screens for Dauntless 1.14.7.
-// The game's loading screen (UI/LoadingScreen/loading_screen) shows one of three textures. Each one the player replaces
+// The game's loading screen (UI/LoadingScreen/loading_screen) shows one of three textures: main, going to Ramsgate, and
+// the tutorial's, which is left as it is. Each one the player replaces
 // becomes its own small mod pak next to the game's paks; removing that pak brings the original back. The game's texture
 // data is Oodle-compressed in this build, so nothing is read from it: loadscreens-data.json has the few hundred bytes
 // around the pictures (no artwork), and the player's picture goes in between at the original size and format (BC7).
-// All three are drawn at 16:9 (3000x1688, 2560x1440), also the 2048x1024 ones: pictures are cropped to 16:9 and then
+// Both are drawn at 16:9 (3000x1688, 2560x1440), also the 2048x1024 one: pictures are cropped to 16:9 and then
 // squeezed to the texture's own size.
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +16,7 @@ const MenuArt = require('./menuart');
 const DATA = require('./loadscreens-data.json');
 
 const VERSION = '1.14.7';
-const SLOTS = ['main', 'city', 'tutorial'];
+const SLOTS = ['main', 'city'];
 const ASPECT = 16 / 9;
 // The game mounts the paks with the highest name first, and the first one wins: more z's than every pak in the server
 // files (16), ForeverArt1147 included, so the player's own picture shows.

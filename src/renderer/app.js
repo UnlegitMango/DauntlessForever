@@ -244,7 +244,7 @@ async function menuPickPicture() {
   else $('set-menu-sub').textContent = tm(r && r.error) || t('Could not use that picture.');
 }
 // Loading screens (1.14.7): one card per picture. Hidden until the game is there.
-const LOAD_NAMES = { main: 'Main (also on the login screen)', city: 'Going to Ramsgate', tutorial: 'Tutorial' };
+const LOAD_NAMES = { main: 'Main (also on the login screen)', city: 'Going to Ramsgate' };
 const LOAD_SUB = 'Use your own pictures. They are cropped to 16:9 from the middle and change at the next game start.';
 async function fillLoadScreens(message) {
   let s = null; try { s = await L.loadScreens(); } catch {}

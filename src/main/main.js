@@ -828,7 +828,7 @@ ipcMain.handle('menu:pickCustom', async (_e, id) => {
 });
 
 // ---------------------------------------------------------------- Loading screens (1.14.7, loadscreens.js)
-// Up to three pictures of the player's own, each a small mod pak next to the game's paks. The pak being there is the
+// Up to two pictures of the player's own, each a small mod pak next to the game's paks. The pak being there is the
 // setting; the preview is kept in data\. Infinite and Host Mode use the same game folder, so they count as running too.
 const LoadScreens = require('./loadscreens');
 const loadPreviewFile = (v, slot) => path.join(v.dataDir, 'data', `loading_${slot}.jpg`);
