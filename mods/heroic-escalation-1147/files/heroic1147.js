@@ -16,6 +16,7 @@ const CONFIG = path.join(HERE, 'config.json');
 const MOUNT = '../../../Archon/Content/';
 const SPECS = 'Gameplay/escalation_mode_specs', BUFFS = 'gamemodes/escalation/base_blueprints/escalation_buffs';
 const ROUND_BEHEMOTHS = [1, 2, 1, 2, 1], ROUND_MODIFIERS = [1, 0, 2, 1, 0];   // what the game itself rolls per round
+const BACKUP = (h) => `gamemodes/escalation/data/${h.spec.toLowerCase()}_backup_encounters`, LEVELS = 120;   // threat goes from 51 to 90
 const RULES = 'gamemodes/escalation/relic_conditions/', RULE = 'has_little_buddies_rc';
 const STATIONS = 4, SLOTS_PER_STATION = 3;                       // an amp station after rounds 1-4, three amps each
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8'));
@@ -160,37 +161,57 @@ function patchSpecs(t, h, rolled) {
   const row = t.rows.get(h.spec); if (!row) throw new Error('no ' + h.spec);
   const rounds = t.each(row, 'RoundStructures');
   const boss = t.each(t.into(t.into(t.each(rounds[4], 'PossibleEncounters')[0], 'Encounter'), 'Fixed_Encounter'), 'EncounterContent')[0];
-  // one entry of an encounter: the boss round's own entry with other values
-  const entry = (name, type, level, complexity) => {
-    const b = Buffer.from(t.b.subarray(boss.at, boss.end));
-    const put = (f, v) => v.copy(b, t.get(boss, f).at - boss.at);
-    put('ContentName', t.id(name)); put('ContentType', t.id('EEncounterDifficultyOptionType::' + type));
-    put('BaseGeneratorLevel', int(level)); put('ScaledChallengeLevel', int(level)); put('ComplexityScore', flt(complexity));
-    return b;
-  };
-  // The game writes a round's behemoths down for its round screens only when the round's first entry is not a fixed
-  // encounter (it takes every fixed one for the boss). So rounds 1-4 get a first entry of the rolled kind that no
-  // threat level can reach: the game skips it, fights the fixed one behind it, and still shows the icons.
-  const bossEntry = t.each(rounds[4], 'PossibleEncounters')[0];
-  const unreachable = () => {
-    const b = Buffer.from(t.b.subarray(bossEntry.at, bossEntry.end)), put = (g, v) => v.copy(b, g.at - bossEntry.at);
-    put(t.get(t.each(bossEntry, 'ConditionsRequired')[0], 'MinChallengeLevelRequired'), int(100000));
-    put(t.get(t.into(bossEntry, 'Encounter'), 'EncounterType'), t.id('EEncounterType::ProcedurallyGeneratedEncounter'));
-    return b;
-  };
-  rolled.forEach((r, i) => {
-    if (!r) return;
-    const level = Math.floor((56 + 6 * i) / r.behemoths.length);     // the game sets the real level from the threat level
-    const els = [...r.behemoths.map((k) => entry(k, 'Behemoth', level, catalog.behemoths[k].complexity)),
-      ...r.modifiers.map((k) => entry(k, 'Modifier', catalog.modifiers[k].level, catalog.modifiers[k].complexity))];
-    const list = t.each(rounds[i], 'PossibleEncounters');
-    if (i < 4) { t.edit(list.tag.at, list.tag.at + 4, int(list.length + 1)); t.edit(list.head.at, list.head.at, unreachable(), list[0].up); }
-    for (const pe of list) {
+  const r = rolled[4]; if (r) {
+    const els = content(t, boss, r, 4);
+    for (const pe of t.each(rounds[4], 'PossibleEncounters')) {
       const enc = t.into(pe, 'Encounter'), ty = t.get(enc, 'EncounterType');
       t.edit(ty.at, ty.end, t.id('EEncounterType::FixedEncounter'));
       t.fill(t.into(enc, 'Fixed_Encounter'), 'EncounterContent', els);
     }
-  });
+  }
+  // Rounds 1-4 have to stay rolled ones: of a fixed encounter the results screen gets no behemoths (the game takes every
+  // fixed one for the boss), and a round with an encounter that is out of reach gets no column there at all. So nothing
+  // fits the roll any more (every content costs more than -1), and the game then takes the round from the heroic's table
+  // of backup encounters, which patchBackup fills.
+  for (let i = 0; i < 4; i++) if (rolled[i]) for (const pe of t.each(rounds[i], 'PossibleEncounters')) { const c = t.get(t.into(pe, 'Encounter'), 'Procedural_MaxComplexity'); t.edit(c.at, c.end, flt(-1)); }
+}
+// The behemoths and modifiers of a round as the game's own entries: like, an entry of the same table, with other values.
+function content(t, like, r, i) {
+  const entry = (name, type, level, complexity) => {
+    const b = Buffer.from(t.b.subarray(like.at, like.end));
+    const put = (f, v) => v.copy(b, t.get(like, f).at - like.at);
+    put('ContentName', t.id(name)); put('ContentType', t.id('EEncounterDifficultyOptionType::' + type));
+    put('BaseGeneratorLevel', int(level)); put('ScaledChallengeLevel', int(level)); put('ComplexityScore', flt(complexity));
+    return b;
+  };
+  const level = Math.floor((56 + 6 * i) / r.behemoths.length);         // the game sets the real level from the threat level
+  return [...r.behemoths.map((k) => entry(k, 'Behemoth', level, catalog.behemoths[k].complexity)),
+    ...r.modifiers.map((k) => entry(k, 'Modifier', catalog.modifiers[k].level, catalog.modifiers[k].complexity))];
+}
+// The backup table has a row for each round and threat level (both have to match). A planned round gets the same
+// encounter at every level; the rows of the other rounds stay.
+function patchBackup(t, rolled) {
+  const all = [...t.rows], num = (p, k) => t.b.readInt32LE(t.get(p, k).at), rows = [];
+  const like = t.each(t.into(all[0][1], 'Encounter'), 'EncounterContent')[0];
+  for (const [, r] of all) if (!rolled[num(r, 'RoundIndex')]) rows.push(t.b.subarray(r.at - 8, r.end));
+  const tpl = all[0][1], enc = t.into(tpl, 'Encounter'), list = t.each(enc, 'EncounterContent'), key = t.id('HeroicMod'); let n = 0;
+  for (let i = 0; i < 4; i++) {
+    if (!rolled[i]) continue;
+    const els = content(t, like, rolled[i], i), body = Buffer.concat(els), from = tpl.at, grow = body.length - (list.tag.end - list.head.at);
+    const head = Buffer.from(t.b.subarray(from, list.head.at)), tail = Buffer.from(t.b.subarray(list.tag.end, tpl.end));
+    const set = (g, v) => v.copy(g.at < list.head.at ? head : tail, g.at < list.head.at ? g.at - from : g.at - list.tag.end);
+    for (const s of [t.get(tpl, 'Encounter').sizeAt, list.tag.sizeAt, list.head.sizeAt]) head.writeUInt32LE(head.readUInt32LE(s - from) + grow, s - from);
+    head.writeUInt32LE(els.length, list.tag.at - from); set(t.get(tpl, 'RoundIndex'), int(i));
+    const sum = (f) => rolled[i].behemoths.reduce((a, k) => a + f(catalog.behemoths[k]), 0) + rolled[i].modifiers.reduce((a, k) => a + f(catalog.modifiers[k]), 0);
+    set(t.get(enc, 'EncounterGeneratorLevel'), int(sum((x) => x.level || 0))); set(t.get(enc, 'EncounterComplexity'), flt(sum((x) => x.complexity)));
+    for (let l = 1; l <= LEVELS; l++) {
+      const name = Buffer.from(key); name.writeUInt32LE(++n, 4);
+      set(t.get(tpl, 'EncounterChallengeLevel'), int(l)); set(t.get(enc, 'EncounterChallengeLevel'), int(l));
+      rows.push(name, Buffer.from(head), body, Buffer.from(tail));
+    }
+  }
+  const first = tpl.at - 8, left = all.filter(([, r]) => !rolled[num(r, 'RoundIndex')]).length;
+  t.edit(first - 4, first, int(left + n)); t.edit(first, t.b.length - 4, Buffer.concat(rows));
 }
 
 // ---------------------------------------------------------------- drop rules
@@ -286,6 +307,7 @@ function makePak(files) {
 function build(cfg, h) {
   const f = tables(), files = [], rolled = cfg.rounds.map((r, i) => rollRound(h, r, i));
   if (rolled.some(Boolean)) { const t = new Table(f[SPECS + '.uasset'], f[SPECS + '.uexp']); patchSpecs(t, h, rolled); const o = t.bytes(); files.push([SPECS + '.uasset', o.ua], [SPECS + '.uexp', o.ue]); }
+  if (rolled.slice(0, 4).some(Boolean)) { const n = BACKUP(h), t = new Table(f[n + '.uasset'], f[n + '.uexp']); patchBackup(t, rolled); const o = t.bytes(); files.push([n + '.uasset', o.ua], [n + '.uexp', o.ue]); }
   const a = cfg.amps;
   if (planOf(a).size || a.bestRank) { const t = new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']); const p = patchBuffs(t, h, a); const o = t.bytes(); files.push([BUFFS + '.uasset', o.ua], [BUFFS + '.uexp', o.ue], ...p); }
   return { files, rolled };

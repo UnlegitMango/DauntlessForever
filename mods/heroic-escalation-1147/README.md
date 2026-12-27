@@ -4,8 +4,9 @@
 - **Pick the behemoths:** one in rounds 1 and 3, two in rounds 2 and 4 (as in the game), the modifiers they share, and the boss of the last round.
 - **Pick the amps:** set what the station after each round offers. Fill all three slots, or one and leave the rest random. Any season's amps; always the best rank.
 
-Confirmed in a running game: the heroic, the behemoths and the amps. Not yet: the behemoth icons of rounds 1-4 on the
-results screen (empty before; fixed from how the game's code fills them).
+Confirmed in a running game: the heroic, the behemoths and the amps. Not yet: all five columns with their behemoths on the
+results screen. The rounds you set were missing there; they now come from the heroic's own table of backup encounters, which
+the game counts as normal rounds.
 
 ## Use
 
