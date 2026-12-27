@@ -27,8 +27,9 @@ class Names(list):
 name = Names()
 called = {p['id']: ' '.join(p['names'][0]['name'].split())[:32] or 'Slayer %d' % p['id'] for p in d['players']}
 # Shown under another name than in the data, as wished. run.js does the same for new runs.
-RENAMED = {'EF_pqrgiuse01': 'Piccolo_Giuseppi', 'TenRainCloud51': 'Ten.-.'}
-assert set(RENAMED) <= set(called.values()) and not set(RENAMED.values()) & set(called.values())
+RENAMED = {'EF_pqrgiuse01': 'Piccolo_Giuseppi', 'TenRainCloud51': 'Ten.-.', 'imagine tempest': 'Loovos'}
+JOINED = {'Loovos'}  # these are in the data under both names
+assert set(RENAMED) <= set(called.values()) and set(RENAMED.values()) & set(called.values()) == JOINED
 called = {i: RENAMED.get(n, n) for i, n in called.items()}
 def best(l, most=KEEP):
     """The fastest ones, each Slayer only once: the page picks in the same way."""
