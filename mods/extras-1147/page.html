@@ -22,14 +22,14 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px 
 .top{display:flex;gap:18px;align-items:center;margin-bottom:18px}.top img{flex:none;filter:drop-shadow(0 2px 8px #000a)}.top h1{font-size:30px}.top p{margin:0}@media(max-width:560px){.top{gap:12px}.top img{width:60px;height:60px}}
 main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1130px){main{margin:0 auto;border-radius:0}}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;background:#121a22}.card p{margin:6px 0 0}.card .name{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;cursor:pointer}.card .opt{display:flex;align-items:center;gap:10px;margin-top:12px}
-.switch{appearance:none;flex:none;width:46px;height:26px;margin:0;padding:0;border-radius:13px;background:#2a3846;border:0;position:relative;cursor:pointer}.switch:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#e6edf3;transition:left .12s}.switch:checked{background:#3d9ccb}.switch:checked:before{left:23px}
+.card ul{list-style:none;margin:12px 0 0;padding:0}.card li{display:flex;gap:16px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}.card li>div{flex:1}.state{flex:none;font-size:13px;color:var(--dim)}.state.off{color:var(--ok)}.name .edit{margin-left:auto;font-size:14px;font-weight:400}.switch:disabled{opacity:.45;cursor:default}.switch{appearance:none;flex:none;width:46px;height:26px;margin:0;padding:0;border-radius:13px;background:#2a3846;border:0;position:relative;cursor:pointer}.switch:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#e6edf3;transition:left .12s}.switch:checked{background:#3d9ccb}.switch:checked:before{left:23px}
 </style></head><body><main>
 <div class="top"><img id="symbol" alt="" width="84" height="84"><div><h1>Mods</h1><p>Extra mods for Dauntless 1.14.7. Turn them on or off here; it counts from the next time you start the game.</p></div></div><div id="notes"></div>
-<div id="mods" style="margin-top:22px"></div>
+<div id="mods" style="margin-top:22px"></div><h2>Memory</h2><div id="ram" style="margin-top:12px"></div>
 <p class="dim" id="others"></p><button type="button" id="report">Make a report</button>
 </main><footer><div><span id="msg" role="status"></span><button id="gone">Remove all</button><button id="save" hidden></button></div></footer>
 <script>
-const $=i=>document.getElementById(i),key=location.search;let S,C;$('symbol').src='symbol.webp'+key;
+const $=i=>document.getElementById(i),key=location.search;let S,C,R;$('symbol').src='symbol.webp'+key;
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
 const api=async(p,b)=>{let r;try{r=await fetch(location.pathname.replace(/\/$/,'')+p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
@@ -37,21 +37,28 @@ const api=async(p,b)=>{let r;try{r=await fetch(location.pathname.replace(/\/$/,'
 let gen=0,timer=0,saving=null,flash='';
 const offer=t=>{$('save').hidden=!t;$('save').textContent=t||''};
 const later=(t='')=>{gen++;flash=t||flash;say('Saving...');clearTimeout(timer);timer=setTimeout(save,400)};
-function save(){clearTimeout(timer);return saving??=(async()=>{try{let g;const had=S.status.ue4ss;do{g=gen;say(any()&&!S.status.ue4ss?'Saving: getting UE4SS, this can take a minute...':'Saving...');S.status=(await api('/apply',C)).status}while(g!==gen);if(S.status.ue4ss!==had)draw();else others();offer('');say(flash+done(),'ok');flash=''}catch(e){say('Not saved: '+e.message,'bad');offer('Try again')}finally{saving=null}})()}
+function save(){clearTimeout(timer);return saving??=(async()=>{try{let g;const had=S.status.ue4ss;let r;do{g=gen;say(any()&&!S.status.ue4ss?'Saving: getting UE4SS, this can take a minute...':'Saving...');r=await api('/apply',{...C,ram:R});S.status=r.status}while(g!==gen);if(S.status.ue4ss!==had||JSON.stringify([r.choices,r.ram])!==JSON.stringify([C,S.ram])){const at=document.activeElement?.dataset.at;take(r);if(at)document.querySelector('[data-at="'+at+'"]')?.focus()}else others();offer('');say(flash+done(),'ok');flash=''}catch(e){say('Not saved: '+e.message,'bad');offer('Try again')}finally{saving=null}})()}
 const dirty=()=>{later();draw()},any=()=>Object.values(C).some(c=>c.on),done=()=>S.status.running?'Saved. Close the game and press Play again.':'Saved. It counts the next time you press Play.';
 function draw(){const s=S.status,n=[],box=t=>n.push(el('div',{className:'note',textContent:t}));
  if(!s.ue4ss)box('These mods need UE4SS, which is not installed yet. When you turn a mod on, the launcher\'s own tool downloads it from GitHub. That can take a minute.');
  if(s.own.length)box('You already had your own copy of: '+s.own.join(', ')+'. It is used as it is, and never deleted from here.');
  $('notes').replaceChildren(...n);
- $('mods').replaceChildren(...S.mods.map(m=>{const c=C[m.id],i=el('input',{type:'checkbox',className:'switch',checked:c.on,onchange(){c.on=i.checked;dirty();document.querySelector('[data-at="'+m.id+'"]').focus()}});i.dataset.at=m.id;
-  const d=el('div',{className:'card'},el('label',{className:'name'},i,m.name),el('p',{textContent:m.about}));
+ $('mods').replaceChildren(...S.mods.map(m=>{const c=C[m.id],locked=m.edit&&R,i=el('input',{type:'checkbox',className:'switch',checked:c.on&&!locked,disabled:locked,onchange(){c.on=i.checked;dirty();document.querySelector('[data-at="'+m.id+'"]').focus()}});i.dataset.at=m.id;
+  const d=el('div',{className:'card'},el('div',{className:'name'},el('label',{className:'name'},i,m.name),...(m.edit&&!locked?[el('button',{type:'button',className:'edit',textContent:'Edit overlay',disabled:!c.on,title:c.on?'':'Turn the overlay on first',onclick:editing})]:[])),el('p',{textContent:m.about}));
   if(m.keys)d.append(el('p',{className:'dim',textContent:m.keys}));
-  if(m.note&&c.on)d.append(el('p',{className:'need',textContent:m.note}));
+  if(locked)d.append(el('p',{className:'need',textContent:'Turned off by RAM saving mode, further down on this page.'}));
+  if(m.note&&c.on&&!locked)d.append(el('p',{className:'need',textContent:m.note}));
   if(m.option&&c.on){const o=el('select',{},...m.option.values.map(v=>el('option',{value:v,textContent:v})));o.value=c.value;o.onchange=()=>{c.value=o.value;dirty()};d.append(el('label',{className:'opt'},m.option.label,o))}
   return d}));
- others()}
+ memory();others()}
+function memory(){const i=el('input',{type:'checkbox',className:'switch',checked:R,onchange(){R=i.checked;dirty();document.querySelector('[data-at="ram"]').focus()}}),on=R&&S.ram.on;i.dataset.at='ram';
+ $('ram').replaceChildren(el('div',{className:'card'},el('label',{className:'name'},i,'RAM saving mode'),el('p',{textContent:'Turns off what takes extra memory while you play. Turn it off again and everything comes back the way you had it.'}),
+  el('ul',{},...S.ram.items.map(x=>{const stays=x.need?.length&&!x.off,t=on?x.off?'Off':stays?'Stays on':'On again (launcher)':x.off?'Already off':stays?'Would stay on':'On now';
+   return el('li',{},el('div',{},el('b',{textContent:x.name}),el('div',{className:'dim',textContent:x.saves+' '+(stays?'Needed for '+x.need.join(', ')+', so it is not turned off.':x.lose)})),el('span',{className:'state'+(on&&x.off?' off':''),textContent:t}))})),
+  el('p',{className:'dim',textContent:'Everything else stays: Heroic Escalation, Trials, Gauntlet, Trial Shield, Insta Wipe and Loading Screens take next to nothing. The two hidden Dauntless servers (Ramsgate and your hunt, about 1 GB each) stay too, because the game cannot run without them.'})))}
+async function editing(e){const b=e.currentTarget;b.disabled=true;say('Asking the overlay...');try{await saving;await api('/edit',{});say('Edit mode is open on the monitor the game is on. Press Done there when you are finished.','ok')}catch(x){say(x.message,'bad')}finally{b.disabled=false}}
 function others(){const s=S.status;$('others').textContent=s.others.length?'Other UE4SS mods that are turned on in the launcher: '+s.others.join(', ')+'. Turning a mod on also turns on the launcher\'s Modded mode, so these run too.':'Turning a mod on also turns on Modded mode in the launcher, for your game and your own servers.'}
-const take=r=>{S=r;C=structuredClone(r.choices);draw()};
+const take=r=>{S=r;C=structuredClone(r.choices);R=r.ram.on;draw()};
 $('save').onclick=()=>{gen++;save()};
 $('gone').onclick=async()=>{if(!confirm('Turn these mods off and remove their files and settings?'))return;clearTimeout(timer);await saving;clearTimeout(timer);try{take(await api('/remove',{}));say('Removed.','ok')}catch(e){say(e.message,'bad')}};
 $('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};

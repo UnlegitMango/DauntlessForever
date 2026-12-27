@@ -2,7 +2,8 @@
 
 UE4SS mods with a switch each. They are other people's work. TrialShield and InstaWipe are here as they came; only the
 option shown on the page is changed in them. SmartFightOverlay was changed: whole seconds until a gauntlet, escalation or
-Trial is over, then the exact time; the OBS page is always on and updated once a second.
+Trial is over, then the exact time; the OBS page is always on and updated once a second; its windows and edit mode stay on
+the monitor the game is on.
 
 | Mod | What it does | Licence |
 |---|---|---|
@@ -14,5 +15,11 @@ Turning a mod on: UE4SS is fetched if it is missing (by the launcher's own `tool
 its checksum checked), the mod's folder is copied to `Archon\Binaries\Win64\ue4ss\Mods`, it is ticked in `mods.txt`, and
 Modded mode is turned on for the game and your own servers. Turning a mod off unticks it and leaves Modded mode on, because
 other mods may need it. **Remove all** deletes the folders again, but never one you had put there yourself.
+
+**Edit overlay** opens the overlay's edit mode in the running game: the page leaves `data\edit-request.txt` in the overlay's
+folder, and the overlay takes it away again.
+
+**RAM saving mode** turns off the overlay, the launcher's Trials Quick Retry and, when no other mod needs it, Modded mode
+(UE4SS and the launcher's Boss Health Bar). What was on is kept in `data\ram-saving.json` and comes back with the mode off.
 
 It counts from the next start of the game. Not yet tried in a running game from here.

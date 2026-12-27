@@ -1,4 +1,4 @@
-# Mods for Dauntless 1.14.7: Heroic Escalation, Trials, Gauntlet and more
+# Mods for Dauntless 1.14.7: Heroic Escalation, Trials, Gauntlet, Loading Screens and more
 
 All on one page, with a tab for each.
 
@@ -15,7 +15,9 @@ After an update, open the page once: that brings the files of the mods you use u
 
 - **Coming from the separate mods?** Nothing to uninstall. Your settings are kept, and the old folders can be deleted.
 - **Turn one off:** untick **Mod on** on its tab, or press **Remove mod** there.
-- **Mods tab:** Smart Fight Overlay, Trial Shield and Insta Wipe, each with a switch (see `extras-1147/README.md`).
+- **Loading Screens:** your own pictures on the loading screens (see `loading-1147/README.md`).
+- **Mods tab:** Smart Fight Overlay, Trial Shield and Insta Wipe, each with a switch, and a RAM saving mode that lists what
+  it turns off (see `extras-1147/README.md`).
 - **Take everything out:** close the game, then `UNINSTALL ALL.bat`. Do that before running the launcher's set-up or repair
   for 1.14.7.
 - **Something wrong?** Press **Make a report** on that mod's tab. The report lands in this folder.

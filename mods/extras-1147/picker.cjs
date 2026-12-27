@@ -11,7 +11,7 @@ const KEYS = ['F1', 'F2', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'];   /
 // option: one line in one of the mod's files, changed in place
 const MODS = [
   { id: 'SmartFightOverlay', name: 'Smart Fight Overlay', about: 'Damage meter, fight timer, part health list and behemoth health bar on your screen.',
-    keys: 'Ctrl+Shift+E moves and sizes the windows, Ctrl+Shift+O opens its settings, F3 resets the meter. Play in borderless or windowed mode. For a stream, add obs-meter.html from its folder in OBS as a Browser Source (Local file).',
+    edit: true, keys: 'Edit overlay (or Ctrl+Shift+E in the game) moves and sizes the windows. It always stays on the monitor the game is on. Ctrl+Shift+O opens its settings, F3 resets the meter. Play in borderless or windowed mode. For a stream, add obs-meter.html from its folder in OBS as a Browser Source (Local file).',
     note: 'The launcher has a Boss Health Bar of its own, which shows as well. Turn that one off on the launcher\'s Mods page if you do not want two.' },
   { id: 'TrialShield', name: 'Trial Shield', about: 'You start a Trial with your shield already full, for the shield gear you wear: Skarn lantern, Frostwülf weapon, Conservation cell and Bastion.',
     option: { label: 'Shield at the start', file: 'settings.txt', line: /^(start_shield[ \t]*=[ \t]*)(\d+)/m, values: ['1350', '1475', '1600', '1700'], standard: '1700' } },
@@ -41,9 +41,46 @@ async function state(root) {
     const d = path.join(s.folder, m.id), o = m.option, v = o && o.line.exec(read(path.join(d, o.file)));
     choices[m.id] = { on: !!(use && s.mods.some((x) => x.name === m.id && x.on)), value: o ? (v && o.values.includes(v[2]) ? v[2] : o.standard) : '' };
   }
-  return { choices, folder: s.folder, status: { ue4ss: s.installed, running: running(root),
+  return { choices, ram: ramState(root, s, choices), folder: s.folder, status: { ue4ss: s.installed, running: running(root),
     own: MODS.filter((m) => here(path.join(s.folder, m.id)) && !here(path.join(s.folder, m.id, MARKER))).map((m) => m.name),
     others: s.mods.filter((x) => !x.builtin && x.on && !x.df && !MODS.some((m) => m.id === x.name)).map((x) => x.name) } };
+}
+// ---------------------------------------------------------------- RAM saving mode
+// Turns off what takes memory of its own: the overlay (a program of its own), the launcher's Trials Quick Retry (a spare
+// game server) and, when no other mod needs it, Modded mode (UE4SS in the game and in every server copy). What was on
+// before is written down in data\ram-saving.json, which is also what says that the mode is on.
+const OVERLAY = 'SmartFightOverlay', RETRY = 'Trials Quick Retry';
+const ramFile = (root) => path.join(root, 'data', 'ram-saving.json'), modeFile = (root) => path.join(root, 'data', 'mods.txt'), warmFile = (root) => path.join(root, 'data', 'warm.txt');
+const ramOf = (root) => { try { const r = JSON.parse(read(ramFile(root))); return r && typeof r === 'object' ? r : null; } catch { return null; } };
+const modeOf = (root, k) => new RegExp('^[ \\t]*' + k + '=on[ \\t]*\\r?$', 'im').test(read(modeFile(root)));
+function setMode(root, k, on) {   // one line of the launcher's data\mods.txt
+  const t = read(modeFile(root)), re = new RegExp('^[ \\t]*' + k + '=\\w+', 'im'), l = k + '=' + (on ? 'on' : 'off');
+  const n = re.test(t) ? t.replace(re, l) : t + (t && !t.endsWith('\n') ? '\r\n' : '') + l + '\r\n'; if (n !== t) fs.writeFileSync(modeFile(root), n);
+}
+const warmOn = (root) => /^\s*(all|trials)\s*$/i.test(read(warmFile(root)));
+const retryOn = (root) => (warmOn(root) || modeOf(root, 'trialsretry')) && !/^\s*off\s*$/i.test(read(warmFile(root)));
+function ramOn(root, overlay) {
+  const was = { overlay, retry: modeOf(root, 'trialsretry'), warm: warmOn(root) ? read(warmFile(root)) : '', mods: modeOf(root, 'mods'), servers: modeOf(root, 'servers') };
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true }); fs.writeFileSync(ramFile(root), JSON.stringify(was));
+  if (was.retry) setMode(root, 'trialsretry', false); if (was.warm) fs.writeFileSync(warmFile(root), 'off');
+}
+function ramOff(root) {
+  const was = ramOf(root); if (!was) return;
+  if (was.retry) setMode(root, 'trialsretry', true); if (was.warm) fs.writeFileSync(warmFile(root), String(was.warm));
+  if (was.mods) setMode(root, 'mods', true); if (was.servers) setMode(root, 'servers', true);
+  fs.rmSync(ramFile(root), { force: true });
+}
+// Mods made of paks (LogicMods) are run by UE4SS as well.
+function logicMods(root) { try { return fs.readdirSync(path.join(JSON.parse(read(path.join(root, 'config.json')).replace(/^\uFEFF/, '')).GameDir, 'Archon', 'Content', 'Paks', 'LogicMods')).some((n) => /\.pak$/i.test(n)); } catch { return false; } }
+// What the page lists. off = it takes no memory right now; back = it comes back with the mode off.
+function ramState(root, s, choices) {
+  const was = ramOf(root), has = (n) => s.mods.some((x) => x.name === n);
+  const need = [...MODS.filter((m) => m.id !== OVERLAY && choices[m.id].on).map((m) => m.name), ...s.mods.filter((x) => !x.builtin && x.on && !x.df && !MODS.some((m) => m.id === x.name)).map((x) => x.name), ...(logicMods(root) ? ['your LogicMods'] : [])];
+  return { on: !!was, items: [
+    { name: 'Smart Fight Overlay', lose: 'No damage meter, fight timer, part list or health bar from it, and nothing from it in OBS.', saves: 'It is a program of its own beside the game.', off: !choices[OVERLAY].on, back: !!(was && was.overlay) },
+    ...(has(RETRY) ? [{ name: RETRY, lose: 'Retrying a Trial loads normally again.', saves: 'It keeps a spare Trial server ready, about 1 GB.', off: !retryOn(root), back: !!(was && (was.retry || was.warm)) }] : []),
+    { name: 'Modded mode (UE4SS)', lose: 'The launcher\'s Boss Health Bar goes with it.', saves: 'It is loaded into the game and into both hidden servers.', off: !(s.installed && s.on), back: !!(was && was.mods), need },
+  ] };
 }
 function* walk(dir, rel = '') { for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) { const r = rel ? rel + '/' + e.name : e.name; if (e.isDirectory()) yield* walk(dir, r); else yield r; } }
 function writeIf(f, data) {
@@ -60,13 +97,16 @@ function put(folder, m, value) {
   for (const r of walk(path.join(FILES, m.id))) { const b = fs.readFileSync(path.join(FILES, m.id, r)); writeIf(path.join(to, r), o && r === o.file ? set(b) : b); }
 }
 async function apply(root, raw) {
-  KEY.need(root); const before = await state(root), want = MODS.map((m) => { const c = (raw && raw[m.id]) || {}, o = m.option; return { m, on: c.on === true, value: o && o.values.includes(c.value) ? c.value : o ? o.standard : '' }; });
+  KEY.need(root); const before = await state(root), was = ramOf(root), ram = raw && typeof raw.ram === 'boolean' ? raw.ram : !!was;
+  if (ram && !was) ramOn(root, before.choices[OVERLAY].on); if (!ram && was) ramOff(root);
+  const want = MODS.map((m) => { const c = (raw && raw[m.id]) || {}, o = m.option; return { m, on: m.id === OVERLAY && ram ? false : m.id === OVERLAY && was && !ram ? !!was.overlay : c.on === true, value: o && o.values.includes(c.value) ? c.value : o ? o.standard : '' }; });
   if (want.some((w) => w.on)) {
     if (!before.status.ue4ss) await ue4ss(root, 'install');
     for (const w of want) if (w.on) put(before.folder, w.m, w.value);
   }
   for (const w of want) if (here(path.join(before.folder, w.m.id))) await ue4ss(root, 'mod', w.m.id, w.on ? 'on' : 'off');
-  if (want.some((w) => w.on)) { await ue4ss(root, 'set', 'on'); await ue4ss(root, 'set', 'servers-on'); }   // Modded mode is never switched off here: other mods may need it
+  if (want.some((w) => w.on)) { await ue4ss(root, 'set', 'on'); await ue4ss(root, 'set', 'servers-on'); }   // Modded mode is only switched off in RAM saving mode, when nothing needs it
+  else if (ram && !(await state(root)).ram.items.at(-1).need.length) await ue4ss(root, 'set', 'off');
   return state(root);
 }
 // After an update of these mods: newer files for the ones this page put in.
@@ -75,6 +115,7 @@ async function update(root) {
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
 function remove(root) {
+  ramOff(root);
   let g = ''; try { g = JSON.parse(read(path.join(root, 'config.json')).replace(/^\uFEFF/, '')).GameDir; } catch { }
   const folder = g && path.join(g, 'Archon', 'Binaries', 'Win64', 'ue4ss', 'Mods'); if (!folder || !here(folder)) return;
   const list = path.join(folder, 'mods.txt'); let t = read(list); const was = t;
@@ -88,9 +129,17 @@ function remove(root) {
   }
   if (t !== was) fs.writeFileSync(list, t);
 }
+// The page's Edit overlay button: a small file asks the running overlay for its edit mode; the overlay takes it away.
+async function edit(root) {
+  const s = await state(root), dir = path.join(s.folder, OVERLAY, 'data'), f = path.join(dir, 'edit-request.txt');
+  if (!s.choices[OVERLAY].on) throw new Error('Turn on Smart Fight Overlay first.');
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, String(Date.now()));
+  for (let i = 0; i < 30; i++) { await new Promise((r) => setTimeout(r, 100)); if (!here(f)) return state(root); }
+  fs.rmSync(f, { force: true }); throw new Error('The overlay is not running. Start the game, then press Edit overlay again. If the game was already open when you updated the mods, restart it once.');
+}
 async function report(root, dir) {
   const out = ['Mods tab report ' + new Date().toISOString()], add = (t) => out.push(t);
-  let s; try { s = await state(root); add(JSON.stringify({ choices: s.choices, status: s.status })); } catch (e) { add('state: ' + e.message); }
+  let s; try { s = await state(root); add(JSON.stringify({ choices: s.choices, status: s.status, ram: s.ram })); } catch (e) { add('state: ' + e.message); }
   add('data\\mods.txt:\n' + read(path.join(root, 'data', 'mods.txt')));
   if (s) {
     add('Mods\\mods.txt:\n' + read(path.join(s.folder, 'mods.txt')));
@@ -101,7 +150,7 @@ async function report(root, dir) {
   const f = path.join(dir, 'MODS REPORT.txt'); fs.writeFileSync(f, t); return f;
 }
 const send = (s, code, o) => { s.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
-const shown = MODS.map((m) => ({ id: m.id, name: m.name, about: m.about, keys: m.keys, note: m.note, option: m.option && { label: m.option.label, values: m.option.values } }));
+const shown = MODS.map((m) => ({ id: m.id, name: m.name, about: m.about, keys: m.keys, note: m.note, edit: m.edit, option: m.option && { label: m.option.label, values: m.option.values } }));
 function app(root, { dir = __dirname } = {}) {
   let busy = Promise.resolve();   // one change at a time
   return (u, q, s) => {
@@ -110,6 +159,7 @@ function app(root, { dir = __dirname } = {}) {
     const post = q.method === 'POST', run = async (body) => {
       if (u.pathname === '/state') return state(root);
       if (post && u.pathname === '/apply') return apply(root, JSON.parse(body));
+      if (post && u.pathname === '/edit') return edit(root);
       if (post && u.pathname === '/remove') { remove(root); return state(root); }
       if (post && u.pathname === '/report') return { file: await report(root, dir) };
       throw new Error('not found');
@@ -118,4 +168,4 @@ function app(root, { dir = __dirname } = {}) {
     q.on('end', () => { busy = busy.then(() => run(body)).then((o) => send(s, 200, { mods: shown, ...o, folder: undefined }), (e) => send(s, 400, { error: e.message })); });
   };
 }
-module.exports = { app, state, apply, update, remove, report, MODS, MARKER };
+module.exports = { app, state, apply, update, remove, report, edit, MODS, MARKER };

@@ -52,6 +52,7 @@ Everything goes in `SmartFightOverlay\data\`. The folder is created on first sta
 | `bossparts.txt` | Part health, from `dfparts.dll`. |
 | `breaks.txt`, `gauntlet-time.txt`, `gauntlet-info.txt`, `me.txt` | Passed between the game copies. |
 | `overlay-settings.txt` | Your settings: window positions and sizes, columns, hidden parts, bar colour. |
+| `edit-request.txt` | Only for a moment: the settings page asks for edit mode. |
 | `meter-debug.txt`, `dfparts.log` | Short logs, for bug reports. |
 
 Optional files you can add to the mod folder:
@@ -76,7 +77,7 @@ The windows never take a click: clicks always go through to the game, even where
 
 | Input | Does |
 |---|---|
-| Ctrl+Shift+E | Edit mode on / off: the screen dims, the game lets go of the mouse and all three windows show. Esc or Done also ends it. |
+| Ctrl+Shift+E, or **Edit overlay** on the mods' settings page | Edit mode on / off: the game's monitor dims, the game lets go of the mouse and all three windows show. Esc or Done also ends it. |
 | Drag a window (edit mode) | Move it |
 | Mouse wheel over a window (edit mode) | Make it bigger or smaller |
 | Right-click the damage meter (edit mode) | Settings: which windows and columns show in each game mode |
@@ -89,6 +90,8 @@ The windows never take a click: clicks always go through to the game, even where
 | F3 (in game) | Reset the meter |
 
 Positions and sizes are saved separately for hunts, escalations, gauntlets and trials (gauntlets with Vitality use the gauntlet layout): move a window while you are in that mode. Until you do, each mode starts with a preset layout (bottom right), scaled to your screen size.
+
+With more than one monitor, the windows, edit mode and the settings are always on the monitor Dauntless is on. Move the game to another monitor and they follow within a second or so.
 
 Any screen size works. A window saved at a spot that is off your screen (for example settings copied from a bigger monitor) is moved onto it.
 

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loading Screens</title>
+<style>
+:root{--bg:#0e141b;--card:#17202a;--line:#2a3846;--text:#e6edf3;--dim:#93a4b4;--accent:#6cc7f0;--bad:#f08a7a;--ok:#7fd8a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif;padding-bottom:110px}
+main{max-width:1060px;margin:0 auto;padding:28px 20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 4px}p{margin:0 0 12px;color:var(--dim)}
+button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}button{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px solid var(--line)}footer>div{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center}
+#msg{flex:1;font-size:14px}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}#save{background:var(--accent);border-color:var(--accent);color:#06202e;font-weight:600}
+.note{border:1px solid #6b5a2a;background:#2a2416;border-radius:8px;padding:10px 14px;margin:14px 0;color:#eddcae}
+@media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
+.top{display:flex;gap:18px;align-items:center;margin-bottom:18px}.top img{flex:none;filter:drop-shadow(0 2px 8px #000a)}.top h1{font-size:30px}.top p{margin:0}@media(max-width:560px){.top{gap:12px}.top img{width:60px;height:60px}}
+main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1130px){main{margin:0 auto;border-radius:0}}
+.dim{color:var(--dim);font-size:13px}button:disabled{opacity:.5;cursor:default}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px}@media(max-width:700px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#121a22}.slot h2{margin:0}.slot p{margin:2px 0 12px}.slot .row{display:flex;gap:10px;align-items:center;margin-top:12px;min-height:38px}
+.drop{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border:1px dashed #4b5a66;border-radius:8px;overflow:hidden;cursor:pointer;color:var(--dim);text-align:center;background:var(--card)}
+.drop:hover,.drop.over{border-color:var(--accent)}.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}.drop canvas{position:absolute;inset:0;width:100%;height:100%}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop .change{position:absolute;right:10px;bottom:10px;padding:5px 11px;border-radius:6px;background:#0b1016d9;color:var(--text);font-size:14px;opacity:0;transition:opacity .12s}.drop:hover .change,.drop:focus-within .change{opacity:1}
+.busy .drop{cursor:progress}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+</style></head><body><main>
+<div class="top"><img id="symbol" alt="" width="84" height="84"><div><h1>Loading Screens</h1><p>Put your own pictures on the game's loading screens. A screen you leave empty keeps its original picture.</p></div></div><div id="notes"></div>
+<div class="slots" id="slots"></div>
+<div class="actions"><button type="button" id="share">Save as a file to share</button><button type="button" id="open">Open a shared file</button><input type="file" id="pak" accept=".pak" hidden></div>
+<p class="dim">Pictures are cropped to 16:9; 1920 x 1080 or larger works best. They stay on this PC. The shared file holds your pictures, and also works without these mods: it goes into Archon\Content\Paks in the game folder.</p>
+</main><footer><div><span id="msg" role="status"></span><button id="gone">Remove all</button><button id="save" hidden>Try again</button></div></footer>
+<script>
+// Picture to texture: Copyright (C) 2026 Addison2k and contributors (loading screen maker). Licence: AGPL-3.0-only.
+const $=i=>document.getElementById(i),key=location.search,base=location.pathname.replace(/\/$/,'');let S,shots={},busy=false,retry=null;$('symbol').src='symbol.webp'+key;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+const ask=async(p,b)=>{try{return await fetch(base+p+key,b===undefined?{}:{method:'POST',body:b})}catch{throw Error('The black window was closed. Start the .bat file again.')}};
+const api=async(p,b)=>{const r=await ask(p,b),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const done=()=>S.waiting?'Kept. The game is running, so it goes in when you close the game (leave this page open, or open it again).':'Saved. It shows the next time you start the game.';
+// ---- the heavy part runs beside the page, on a few cores
+const code=ask('/bc7.js').then(r=>r.text()).then(t=>URL.createObjectURL(new Blob([t+`
+onmessage=e=>{const{rgba,w,h}=e.data,o=encodeBC7(rgba,w,h);postMessage(o,[o.buffer])}`],{type:'text/javascript'})));
+function halve(rgba,w,h){const nw=Math.max(1,w>>1),nh=Math.max(1,h>>1),out=new Uint8Array(nw*nh*4);
+ for(let y=0;y<nh;y++)for(let x=0;x<nw;x++)for(let c=0;c<4;c++){const x0=Math.min(w-1,x*2),x1=Math.min(w-1,x*2+1),y0=Math.min(h-1,y*2),y1=Math.min(h-1,y*2+1);
+  out[(y*nw+x)*4+c]=(rgba[(y0*w+x0)*4+c]+rgba[(y0*w+x1)*4+c]+rgba[(y1*w+x0)*4+c]+rgba[(y1*w+x1)*4+c]+2)>>2}
+ return{rgba:out,w:nw,h:nh}}
+async function encode(canvas,mips,tick){
+ const jobs=[];let img={rgba:canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data,w:canvas.width,h:canvas.height};
+ mips.forEach((_,i)=>{if(i)img=halve(img.rgba,img.w,img.h);for(let y=0;y<img.h;y+=64){const h=Math.min(64,img.h-y);jobs.push({rgba:img.rgba.slice(y*img.w*4,(y+h)*img.w*4),w:img.w,h})}});
+ const all=jobs.reduce((n,j)=>n+j.rgba.length,0),out=[],url=await code,team=[];let next=0,did=0;
+ try{await Promise.all(Array.from({length:Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1))},()=>new Promise((ok,bad)=>{const w=new Worker(url);team.push(w);let i;
+  const go=()=>{if(next>=jobs.length)return ok();i=next++;w.postMessage(jobs[i])};
+  w.onerror=e=>bad(Error(e.message));w.onmessage=e=>{out[i]=e.data;did+=jobs[i].rgba.length;tick(did/all);go()};go()})))}finally{team.forEach(w=>w.terminate())}
+ return new Blob(out)}
+// The kept picture, read back from the texture (BC7 mode 6, the only one the maker writes).
+const W4=[0,4,9,13,17,21,26,30,34,38,43,47,51,55,60,64];
+function decode(b,w,h){const bw=Math.ceil(w/4),c=el('canvas',{width:w,height:h}),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,v=new DataView(b);
+ for(let o=0,n=0;o<b.byteLength;o+=16,n++){const lo=v.getBigUint64(o,true),hi=v.getBigUint64(o+8,true),l=Number(lo&0xffffffffn),m=Number(lo>>32n),i0=Number(hi&0xffffffffn),i1=Number(hi>>32n);
+  const p0=m>>>31,p1=i0&1,at=(s)=>s+7<=32?(l>>>s)&127:s>=32?(m>>>(s-32))&127:((l>>>s)|(m<<(32-s)))&127;
+  const a=[at(7),at(21),at(35)].map(x=>x<<1|p0),z=[at(14),at(28),at(42)].map(x=>x<<1|p1),bx=n%bw*4,by=(n/bw|0)*4;
+  for(let i=0;i<16;i++){const x=bx+(i&3),y=by+(i>>2);if(x>=w||y>=h)continue;const k=i?1+i*4:1+0,j=i?(k-1<32?(i0>>>(i*4))&15:(i1>>>(i*4-32))&15):(i0>>>1)&7,t=W4[j],q=(y*w+x)*4;
+   for(let ch=0;ch<3;ch++)d[q+ch]=((64-t)*a[ch]+t*z[ch]+32)>>6;d[q+3]=255}}
+ g.putImageData(im,0,0);return c}
+async function pictures(){for(const s of S.slots)if(!s.set)delete shots[s.id];else if(shots[s.id]?.set!==s.set){const r=await ask('/picture/'+s.id);if(!r.ok)continue;shots[s.id]={set:s.set,canvas:decode(await r.arrayBuffer(),...s.mips[0])}}}
+async function show(r,text){S=r;await pictures();draw();if(text)say(done(),'ok')}
+// One change at a time; what failed can be tried again.
+async function work(text,f){if(busy)return;busy=true;retry=null;$('save').hidden=true;say(text);draw();try{const r=await f();busy=false;await show(r,1)}catch(e){busy=false;say('Not saved: '+e.message,'bad');retry=()=>work(text,f);$('save').hidden=false;try{await show(await api('/state'))}catch{}}}
+async function take(s,file){if(busy||!file)return;let b;try{b=await createImageBitmap(file)}catch{say('That file could not be read as a picture. Use PNG, JPG, WebP or BMP.','bad');return}
+ const[w,h]=s.mips[0],c=el('canvas',{width:w,height:h});let cw=b.width,ch=b.width*9/16;if(ch>b.height){ch=b.height;cw=ch*16/9}
+ const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(b,(b.width-cw)/2,(b.height-ch)/2,cw,ch,0,0,w,h);
+ const small=b.width<1280;b.close();shots[s.id]={canvas:c};
+ await work('Saving...',async()=>api('/set/'+s.id,await encode(c,s.mips,p=>say('Saving... '+Math.round(p*100)+'%'))));
+ if(small&&$('msg').className==='ok')say($('msg').textContent+' That picture is small and may look blurry.','ok')}
+function draw(){const n=[];
+ if(S.foreign)n.push(el('div',{className:'note',textContent:'The game folder already has a '+S.file+' that was not made with this maker. It stays as it is until you add a picture here, which replaces it.'}));
+ $('notes').replaceChildren(...n);document.body.classList.toggle('busy',busy);
+ $('slots').replaceChildren(...S.slots.map(s=>{const shot=shots[s.id],input=el('input',{type:'file',accept:'image/*',disabled:busy}),drop=el('label',{className:'drop'},input);input.setAttribute('aria-label','Picture: '+s.name);
+  if(shot)drop.append(shot.canvas,el('span',{className:'change',textContent:'Change picture'}));else drop.append(el('span',{textContent:'Choose a picture or drop one here'}));
+  input.onchange=()=>take(s,input.files[0]);drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');take(s,e.dataTransfer.files[0])};
+  const row=el('div',{className:'row'});if(s.set)row.append(el('button',{textContent:'Use the original',disabled:busy,onclick:()=>work('Saving...',()=>api('/clear/'+s.id,''))}));else row.append(el('span',{className:'dim',textContent:shot?'':'The game\'s original picture'}));
+  return el('div',{className:'slot'},el('h2',{textContent:s.name}),el('p',{textContent:s.about}),drop,row)}));
+ const any=S.slots.some(s=>s.set);$('share').disabled=busy||!any;$('open').disabled=busy;$('gone').disabled=busy||!any&&!S.waiting}
+$('save').onclick=()=>retry?.();
+$('share').onclick=()=>{const a=el('a',{href:base+'/file'+key,download:S.file});a.click();say('The file is in your downloads.','ok')};
+$('open').onclick=()=>$('pak').click();$('pak').onchange=()=>{const f=$('pak').files[0];$('pak').value='';if(f&&(!S.slots.some(s=>s.set)||confirm('Replace your pictures with the ones in this file?')))work('Saving...',()=>api('/open',f))};
+$('gone').onclick=async()=>{if(!confirm('Remove your pictures and go back to the original loading screens?'))return;try{await show(await api('/remove',''));say('Removed.','ok')}catch(e){say(e.message,'bad')}};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+async function refresh(){if(!S||busy||retry)return;try{const w=S.waiting,r=await api('/state');if(busy)return;await show(r);if(w&&!r.waiting)say(done(),'ok')}catch{}}
+setInterval(()=>{if(S?.waiting)refresh()},4000);
+api('/state').then(r=>show(r)).then(()=>{if(S.waiting)say(done(),'ok')}).catch(e=>{say(e.message,'bad')});
+</script></body></html>

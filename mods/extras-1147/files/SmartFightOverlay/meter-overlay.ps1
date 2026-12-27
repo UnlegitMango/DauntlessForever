@@ -80,6 +80,28 @@ Add-Type -Namespace MeterWin -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hWnd);
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
+[DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr hWnd, int cmd);
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+[DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+[DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
+[StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+[StructLayout(LayoutKind.Sequential)] public struct MONITORINFO { public int Size; public RECT Mon; public RECT Work; public uint Flags; }
+[DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr mon, ref MONITORINFO mi);
+public delegate bool MonProc(IntPtr mon, IntPtr dc, IntPtr rect, IntPtr data);
+[DllImport("user32.dll")] public static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonProc cb, IntPtr data);
+static int[] Rect(IntPtr mon) {
+    MONITORINFO mi = new MONITORINFO(); mi.Size = Marshal.SizeOf(typeof(MONITORINFO));
+    if (mon == IntPtr.Zero || !GetMonitorInfo(mon, ref mi)) return null;
+    return new int[] { mi.Mon.L, mi.Mon.T, mi.Mon.R - mi.Mon.L, mi.Mon.B - mi.Mon.T };
+}
+public static int[] ScreenOf(IntPtr hWnd) { return Rect(MonitorFromWindow(hWnd, 2)); }
+public static int[] AllScreens() {
+    System.Collections.Generic.List<int> l = new System.Collections.Generic.List<int>();
+    EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, delegate(IntPtr m, IntPtr d, IntPtr r, IntPtr x) { int[] a = Rect(m); if (a != null) l.AddRange(a); return true; }, IntPtr.Zero);
+    return l.ToArray();
+}
 '@
 
 [xml]$xaml = @'
@@ -610,7 +632,7 @@ $pwin2.Add_SourceInitialized({
     [void][MeterWin.Native]::SetWindowLong($script:phwnd2, $GWL_EXSTYLE, ($ex -bor $WS_EX_NOACTIVATE -bor $WS_EX_TOOLWINDOW))
 })
 
-$script:gameCheck = 0
+$script:gameCheck = 0; $script:editCheck = 0; $script:scrErr = $false
 $script:pKeyWas = $false
 $script:oKeyWas = $false
 $script:eKeyWas = $false
@@ -625,6 +647,8 @@ $keyTimer.Add_Tick({
     if ($ek -and -not $script:eKeyWas) { try { Set-Edit (-not $script:editing) } catch { Write-Debug-Line ("edit mode error: " + $_.Exception.Message) } }
     $script:eKeyWas = [bool]$ek
     if ($q) { $win.Close(); return }
+    if ((++$script:editCheck % 3) -eq 0) { try { Edit-FromPage } catch { Write-Debug-Line ("edit mode error: " + $_.Exception.Message) } }
+    if (($script:editCheck % 12) -eq 0) { try { Follow-Game } catch { if (-not $script:scrErr) { $script:scrErr = $true; Write-Debug-Line ("monitor error: " + $_.Exception.Message) } } }
     # close with the game
     if (-not $script:game -and (++$script:gameCheck % 25) -eq 0) {
         # only a game with a window counts (the local server copies have none and can outlive the game)
@@ -1028,7 +1052,9 @@ function Open-Settings {
     $sw = New-Object System.Windows.Window
     $sw.Title = 'Smart Fight Overlay - settings'
     $sw.SizeToContent = 'WidthAndHeight'; $sw.ResizeMode = 'NoResize'; $sw.Topmost = $true
-    $sw.WindowStartupLocation = 'CenterScreen'
+    $sw.WindowStartupLocation = 'Manual'
+    # in the middle of the game's monitor, also when its size changes
+    $sw.Add_SizeChanged({ param($s2, $e2) $s = $script:scr; $s2.Left = $s.l + [math]::Max(0, ($s.w - $s2.ActualWidth) / 2); $s2.Top = $s.t + [math]::Max(0, ($s.h - $s2.ActualHeight) / 2) })
     $sw.Background = $conv.ConvertFromString('#1E2228')
     $sw.Add_Closed({ $script:setWin = $null })
     try { $script:setWin = $sw; Show-SetPicker }
@@ -1457,6 +1483,44 @@ $timer.Add_Tick({
 # each window keeps its own position per game mode (hunting grounds, escalations, gauntlets, trials):
 # <window>-pos-<mode>.txt. A mode you have not dragged in yet starts at the old shared position (or the default).
 $script:posMode = ''
+# the monitor the game is on, in WPF units: @{ l; t; w; h }. The windows, edit mode and the picture for OBS all go by it;
+# until the game has a window it is the main monitor.
+function Dip-Rect($px, [int]$i) {
+    $k = 1.0
+    try { $k = [MeterWin.Native]::GetSystemMetrics(0) / [System.Windows.SystemParameters]::PrimaryScreenWidth } catch {}
+    if (-not ($k -gt 0)) { $k = 1.0 }
+    return @{ l = $px[$i] / $k; t = $px[$i + 1] / $k; w = $px[$i + 2] / $k; h = $px[$i + 3] / $k }
+}
+function Main-Screen { return @{ l = 0.0; t = 0.0; w = [double][System.Windows.SystemParameters]::PrimaryScreenWidth; h = [double][System.Windows.SystemParameters]::PrimaryScreenHeight } }
+$script:gameWin = [IntPtr]::Zero
+function Game-Window {
+    if ($script:gameWin -ne [IntPtr]::Zero -and [MeterWin.Native]::IsWindow($script:gameWin)) { return $script:gameWin }
+    $script:gameWin = [IntPtr]::Zero
+    try {
+        $gp = $null
+        if ($GamePid -gt 0) { $gp = Get-Process -Id $GamePid -ErrorAction SilentlyContinue }
+        else { $gp = Get-Process -Name 'Dauntless-Win64-Shipping' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1 }
+        if ($gp) { $script:gameWin = $gp.MainWindowHandle }
+    } catch {}
+    return $script:gameWin
+}
+$script:scr = Main-Screen
+# true when the game is on another monitor than before (or the monitor changed its size)
+function Update-Screen {
+    $h = Game-Window
+    if ($h -eq [IntPtr]::Zero -or [MeterWin.Native]::IsIconic($h)) { return $false }      # none yet, or minimised: as it was
+    $px = [MeterWin.Native]::ScreenOf($h); if (-not $px) { return $false }
+    $n = Dip-Rect $px 0; $o = $script:scr
+    if ([math]::Abs($n.l - $o.l) + [math]::Abs($n.t - $o.t) + [math]::Abs($n.w - $o.w) + [math]::Abs($n.h - $o.h) -lt 1) { return $false }
+    $script:scr = $n
+    Write-Debug-Line ("game's monitor: {0:0},{1:0} {2:0}x{3:0}" -f $n.l, $n.t, $n.w, $n.h)
+    return $true
+}
+function Follow-Game {
+    if (-not (Update-Screen)) { return }
+    Load-Positions $script:posMode
+    if ($script:editing) { Cover-Screen }
+}
 $PosWindows = @(
     @{ w = $win;  name = 'meter'; old = $MainPosFile;  l = 20;  t = 200 },
     @{ w = $pwin; name = 'parts'; old = $PartsPosFile; l = 20;  t = 520 },
@@ -1466,24 +1530,40 @@ function Pos-File($pw, [string]$mode) {
     if (-not $mode) { return $pw.old }
     return ($pw.name + '-pos-' + $mode + '.txt')
 }
+# a saved spot is "x y w h": x y from the corner of the game's monitor, w h = that monitor's size. Two numbers only are
+# from older versions: counted over all monitors, so they are taken from the monitor they are on.
 function Read-Pos([string]$path) {
     try {
-        $v = (Get-Setting $path).Trim() -split '\s+'
         $inv = [System.Globalization.CultureInfo]::InvariantCulture
-        return @([double]::Parse($v[0], $inv), [double]::Parse($v[1], $inv))
+        $v = @((Get-Setting $path).Trim() -split '\s+' | ForEach-Object { [double]::Parse($_, $inv) })
+        if ($v.Count -lt 2) { return $null }
+        if ($v.Count -ge 4) { $x = $v[0]; $y = $v[1]; $w = $v[2]; $h = $v[3] }
+        else {
+            $on = Main-Screen
+            $all = @([MeterWin.Native]::AllScreens())
+            for ($i = 0; $i + 3 -lt $all.Count; $i += 4) {
+                $m = Dip-Rect $all $i
+                if ($v[0] -ge $m.l - 1 -and $v[0] -lt $m.l + $m.w -and $v[1] -ge $m.t - 1 -and $v[1] -lt $m.t + $m.h) { $on = $m; break }
+            }
+            $x = $v[0] - $on.l; $y = $v[1] - $on.t; $w = $on.w; $h = $on.h
+        }
+        $s = $script:scr
+        if ($w -gt 0 -and $h -gt 0) { $x = $x * $s.w / $w; $y = $y * $s.h / $h }      # another size: the same place on it
+        return @(($s.l + $x), ($s.t + $y))
     } catch { return $null }
 }
-# positions are saved in screen units: one saved on a bigger screen (or another monitor) can be off this one.
-# A window that would be (partly) off the screen is moved just far enough to be fully on it. Only what you see
-# changes: the saved spot stays, so it comes back on the bigger screen.
+function Pos-Text([double]$x, [double]$y) {
+    $s = $script:scr; $inv = [System.Globalization.CultureInfo]::InvariantCulture
+    return ((@(($x - $s.l), ($y - $s.t), $s.w, $s.h) | ForEach-Object { ([math]::Round($_, 2)).ToString($inv) }) -join ' ')
+}
+# A window that would be (partly) off the game's monitor is moved just far enough to be fully on it.
 function Fit-OnScreen($w) {
     try {
-        $vl = [System.Windows.SystemParameters]::VirtualScreenLeft; $vt = [System.Windows.SystemParameters]::VirtualScreenTop
-        $vw = [System.Windows.SystemParameters]::VirtualScreenWidth; $vh = [System.Windows.SystemParameters]::VirtualScreenHeight
-        if ($vw -le 0 -or $vh -le 0) { return }
+        $s = $script:scr
+        if ($s.w -le 0 -or $s.h -le 0) { return }
         $ww = [math]::Max(60, $w.ActualWidth); $wh = [math]::Max(30, $w.ActualHeight)
-        $l = [math]::Max($vl, [math]::Min($w.Left, $vl + $vw - $ww))
-        $t = [math]::Max($vt, [math]::Min($w.Top, $vt + $vh - $wh))
+        $l = [math]::Max($s.l, [math]::Min($w.Left, $s.l + $s.w - $ww))
+        $t = [math]::Max($s.t, [math]::Min($w.Top, $s.t + $s.h - $wh))
         if ([double]::IsNaN($w.Left) -or [math]::Abs($l - $w.Left) -gt 0.5) { $w.Left = $l }
         if ([double]::IsNaN($w.Top) -or [math]::Abs($t - $w.Top) -gt 0.5) { $w.Top = $t }
     } catch {}
@@ -1502,9 +1582,9 @@ $DefaultSpots = @{
 function Default-Spot($pw, [string]$mode) {
     $set = $DefaultSpots[$mode]; if (-not $set) { $set = $DefaultSpots[''] }
     $xy = $set[$pw.name]
-    $sw = [System.Windows.SystemParameters]::PrimaryScreenWidth; $sh = [System.Windows.SystemParameters]::PrimaryScreenHeight
-    if ($sw -le 0 -or $sh -le 0) { return @($xy[0], $xy[1]) }
-    return @([math]::Round($xy[0] / 1920.0 * $sw), [math]::Round($xy[1] / 1080.0 * $sh))
+    $s = $script:scr
+    if ($s.w -le 0 -or $s.h -le 0) { return @($xy[0], $xy[1]) }
+    return @(($s.l + [math]::Round($xy[0] / 1920.0 * $s.w)), ($s.t + [math]::Round($xy[1] / 1080.0 * $s.h)))
 }
 function Load-Positions([string]$mode) {
     foreach ($pw in $PosWindows) {
@@ -1516,14 +1596,13 @@ function Load-Positions([string]$mode) {
         $pw.w.Left = $xy[0]; $pw.w.Top = $xy[1]
         Fit-OnScreen $pw.w
         if ($mode -and -not (Has-Setting (Pos-File $pw $mode))) {      # first time in this mode: it gets its own
-            $inv = [System.Globalization.CultureInfo]::InvariantCulture
-            Set-Setting (Pos-File $pw $mode) ($xy[0].ToString($inv) + ' ' + $xy[1].ToString($inv))
+            Set-Setting (Pos-File $pw $mode) (Pos-Text $xy[0] $xy[1])
         }
     }
 }
 function Save-Position($pw) {
-    $inv = [System.Globalization.CultureInfo]::InvariantCulture
-    $text = $pw.w.Left.ToString($inv) + ' ' + $pw.w.Top.ToString($inv)
+    Fit-OnScreen $pw.w                 # dragged off the game's monitor: back to its edge
+    $text = Pos-Text $pw.w.Left $pw.w.Top
     $script:settings[(Pos-File $pw $script:posMode)] = $text
     Set-Setting $pw.old $text          # also the start point for new modes
 }
@@ -1535,11 +1614,12 @@ function Use-ModePositions([string]$mode) {
     Load-Scales $mode
     Write-Debug-Line "positions for $mode"
 }
+[void](Update-Screen)
 Load-Positions ''
 $win.Add_MouseLeftButtonDown({ try { $win.DragMove() } catch {}; try { Save-Position $PosWindows[0] } catch {} })
 $pwin.Add_MouseLeftButtonDown({ try { $pwin.DragMove() } catch {}; try { Save-Position $PosWindows[1] } catch {} })
 $bwin.Add_MouseLeftButtonDown({ try { $bwin.DragMove() } catch {}; try { Save-Position $PosWindows[2] } catch {} })
-# --- edit mode (Ctrl+Shift+E): a dimmed layer over the whole screen takes the focus from the game, so the game
+# --- edit mode (Ctrl+Shift+E): a dimmed layer over the game's monitor takes the focus from the game, so the game
 #     ignores the mouse and shows the cursor. Drag the windows, mouse wheel to size them, right-click for their menus.
 #     In Ramsgate, click a mode at the top to place that mode's layout. Ctrl+Shift+E, Esc or Done gives the game back.
 $PosModes = @(@{ m = 'hunting'; h = 'Hunts' }, @{ m = 'escalation'; h = 'Escalations' }, @{ m = 'gauntlet'; h = 'Gauntlets' }, @{ m = 'trial'; h = 'Trials' })
@@ -1600,13 +1680,31 @@ function Update-EditPanel {
     }
 }
 $script:gameHwnd = [IntPtr]::Zero
+function Cover-Screen { $s = $script:scr; $lwin.Left = $s.l; $lwin.Top = $s.t; $lwin.Width = $s.w; $lwin.Height = $s.h }
+# asked for by the Edit overlay button of the mods' settings page (data\edit-request.txt): the browser is in front then,
+# so the game's window is brought up first, on whatever monitor it is
+$EditRequest = Join-Path $MeterDir 'edit-request.txt'
+try { [System.IO.File]::Delete($EditRequest) } catch {}
+function Edit-FromPage {
+    if (-not [System.IO.File]::Exists($EditRequest)) { return }
+    [System.IO.File]::Delete($EditRequest)
+    $h = Game-Window
+    if ($h -ne [IntPtr]::Zero) {
+        if ([MeterWin.Native]::IsIconic($h)) { [void][MeterWin.Native]::ShowWindowAsync($h, 9) }
+        # to the top without taking the focus: no size, no move, no activate, do not wait for the game
+        foreach ($after in -1, -2) { [void][MeterWin.Native]::SetWindowPos($h, [IntPtr]$after, 0, 0, 0, 0, 0x4013) }
+    }
+    if (-not $script:editing) { Set-Edit $true } else { [void]$lwin.Activate() }
+    Write-Debug-Line "edit mode asked for by the settings page"
+}
 function Set-Edit([bool]$on) {
     if ($on -eq $script:editing) { return }
     if ($on) {
-        $script:gameHwnd = [MeterWin.Native]::GetForegroundWindow()       # the game, to give it back afterwards
+        $script:gameHwnd = Game-Window                                     # to give it back afterwards
+        if ($script:gameHwnd -eq [IntPtr]::Zero) { $script:gameHwnd = [MeterWin.Native]::GetForegroundWindow() }
+        Follow-Game
         $script:editing = $true; Apply-Through
-        $lwin.Left = [System.Windows.SystemParameters]::VirtualScreenLeft; $lwin.Top = [System.Windows.SystemParameters]::VirtualScreenTop
-        $lwin.Width = [System.Windows.SystemParameters]::VirtualScreenWidth; $lwin.Height = [System.Windows.SystemParameters]::VirtualScreenHeight
+        Cover-Screen
         $script:lLook = ''
         $lwin.Show(); [void]$lwin.Activate()
         try { Refresh } catch {}
@@ -1691,13 +1789,13 @@ function Obs-Frame {
             if (-not $last -or $last.k -ne $img) { $script:obsSeq++; $script:obsLast[$e.id] = @{ k = $img; v = $script:obsSeq } }
             $ver = $script:obsLast[$e.id].v
         }
-        # from the top left of the main screen (the game's), whatever other monitors there are
-        $x = [math]::Round($w.Left * $dpi).ToString($inv)
-        $y = [math]::Round($w.Top * $dpi).ToString($inv)
+        # from the top left of the game's monitor, whatever other monitors there are
+        $x = [math]::Round(($w.Left - $script:scr.l) * $dpi).ToString($inv)
+        $y = [math]::Round(($w.Top - $script:scr.t) * $dpi).ToString($inv)
         $look += "$($e.id) $vis $x $y $ver $clock"
         $parts += ('{"id":"' + $e.id + '","on":' + $(if ($vis) { 'true' } else { 'false' }) + ',"x":' + $x + ',"y":' + $y + ',"v":' + $ver + ',"clock":' + $clock + ',"img":"' + $img + '"}')
     }
-    $sw = [math]::Round([System.Windows.SystemParameters]::PrimaryScreenWidth * $dpi); $sh = [math]::Round([System.Windows.SystemParameters]::PrimaryScreenHeight * $dpi)
+    $sw = [math]::Round($script:scr.w * $dpi); $sh = [math]::Round($script:scr.h * $dpi)
     # with nothing on the screen it is written once, then no more until something shows again
     $lk = "$sw $sh " + ($look -join '|')
     if (-not $any -and $lk -eq $script:obsSent) { return }
@@ -1717,7 +1815,7 @@ try {
         $e.Handled = $true
     })
 } catch {}
-Write-Debug-Line "overlay v3.3 (Dauntless mods 2) started (game pid $GamePid)"
+Write-Debug-Line "overlay v3.3 (Dauntless mods 3) started (game pid $GamePid)"
 try { Refresh } catch { Write-Debug-Line "Refresh error: $($_.Exception.Message) @ line $($_.InvocationInfo.ScriptLineNumber)" }
 try { Update-Clock } catch {}
 $timer.Start()

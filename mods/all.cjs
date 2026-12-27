@@ -5,10 +5,10 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const KEY = require('./key.cjs');
-const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['extras', 'Mods', 'extras-1147']]
+const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['loading', 'Loading Screens', 'loading-1147'], ['extras', 'Mods', 'extras-1147']]
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
-const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. The Mods tab has none.
-// The page around the three mods: the tabs, and each mod's own page in a frame of its own. All of them stay open, so a
+const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. Loading Screens and the Mods tab have none.
+// The page around the mods: the tabs, and each mod's own page in a frame of its own. All of them stay open, so a
 // click on a tab only shows another one: nothing is loaded again and everything on it stays as it is.
 const SHELL = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dauntless mods</title>
@@ -19,7 +19,7 @@ a{display:flex;align-items:center;gap:9px;padding:9px 18px;color:#93a4b4;text-de
 a:hover,[aria-current]{color:#e6edf3}[aria-current]{border-color:#6cc7f0}a:focus-visible{outline:2px solid #6cc7f0;outline-offset:-3px;border-radius:6px}
 img{width:32px;height:32px;opacity:.75}a:hover img,[aria-current] img{opacity:1}a.unsaved:after{content:"not saved";font-size:12px;line-height:1;padding:4px 7px;border-radius:9px;background:#e7c46a;color:#1a1408}
 #frames{flex:1;position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}iframe.on{visibility:visible}
-@media(max-width:560px){nav>div{padding:0 6px;gap:0}a{flex:1;justify-content:center;padding:8px 5px;font-size:13px;line-height:1.2;gap:5px}a.unsaved:after{content:"";width:8px;height:8px;padding:0}img{width:24px;height:24px}}
+@media(max-width:560px){nav>div{padding:0 6px;gap:0}a{flex:1;min-width:0;flex-direction:column;justify-content:center;text-align:center;padding:8px 3px;font-size:12px;line-height:1.2;gap:4px}a.unsaved:after{content:"";width:8px;height:8px;padding:0}img{width:24px;height:24px}}
 </style></head><body><nav id="mods" aria-label="Mods"><div>${MODS.map((m) => `<a href="#${m.id}"><img data-src="/${m.id}/symbol.webp" alt="">${m.name}</a>`).join('')}</div></nav><div id="frames"></div>
 <script>
 const key=location.search,tabs=[...document.querySelectorAll('#mods a')],frames=new Map();
