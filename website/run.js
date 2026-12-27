@@ -28,7 +28,10 @@
     return o;
   }
   // Slayers who are known under more than one name: small letters -> the name that shows, the one of the old times.
-  const SAME = new Map(['piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'efpqrgiuse01', 'ef_pqrgiuse01'].map((n) => [n, 'EF_pqrgiuse01']));
+  const SAME = new Map(Object.entries({
+    'EF_pqrgiuse01': ['piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'efpqrgiuse01', 'ef_pqrgiuse01'],
+    'San Fr\u0430ncisco': ['san', 'san francisco', 'san fr\u0430ncisco'],   // with a Cyrillic a in the old times
+  }).flatMap(([name, others]) => others.map((n) => [n, name])));
   const known = (r) => { for (const p of r.players) p.name = SAME.get(p.name.toLowerCase()) || p.name; return r; };
   // What the sheet gives out; a row that was edited into something else is left out.
   const list = (S, j) => { const l = []; for (const r of Array.isArray(j.runs) ? j.runs : []) if (r && !r.custom) try { l.push({ ...known(clean(S, r)), date: /^\d{4}-\d\d-\d\d/.test(r.date) ? r.date.slice(0, 10) : '' }); } catch { } return l; };
