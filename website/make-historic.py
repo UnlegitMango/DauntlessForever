@@ -10,7 +10,8 @@ FIRST, LAST = 108, 281  # the trial weeks that are kept: from 2021-08-05 until t
 WEAPONS = ['', 'Hammer', 'Axe', 'Sword', 'Chain Blades', 'War Pike', 'Ostian Repeaters', 'Aether Strikers']
 OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', 'Tempest']
 # Runs that are left out: behemoth, milliseconds, Slayer.
-REMOVED = {('Bloodfire Embermane', 23016, 'Janitor Jesus'), ('Moonreaver Shrike', 44637, 'B3_ ツ'), ('Flameborn Quillshot', 35098, 'B3_ ツ')}
+REMOVED = {('Bloodfire Embermane', 23016, 'Janitor Jesus'), ('Moonreaver Shrike', 44637, 'B3_ ツ'), ('Flameborn Quillshot', 35098, 'B3_ ツ'),
+           ('Bloodshot Shrowd', 78637, '๓ēคຖiē')}
 KEEP = 40  # the page shows 25; the others fill up when a new run takes a Slayer out
 KEEP_WEAPON = 30
 SIX = 231  # from this week on Tempest had a cooldown of 6 seconds, before it 4
