@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!-- Dauntless 1.14.7 loading screen maker. Copyright (C) 2026 Addison2k and contributors. Licence: AGPL-3.0-only.
+     Runs entirely in this page: no picture is uploaded. Holds texture headers only, no game artwork. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dauntless loading screen maker</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #11171d; color: #e6ebef; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1060px; margin: 0 auto; padding: 40px 20px 60px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; color: #aeb9c2; }
+.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin: 28px 0; }
+.slot h2 { font-size: 16px; margin: 0 0 8px; }
+.drop { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; border: 1px dashed #4b5a66; border-radius: 6px; overflow: hidden; cursor: pointer; color: #aeb9c2; text-align: center; background: #182028; }
+.drop:hover, .drop.over { border-color: #e0ab3e; }
+.drop:focus-within { outline: 2px solid #e0ab3e; outline-offset: 2px; }
+.drop canvas { width: 100%; height: 100%; display: block; }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+button { font: inherit; border-radius: 6px; border: 1px solid #4b5a66; background: none; color: inherit; padding: 8px 14px; cursor: pointer; }
+button:focus-visible { outline: 2px solid #e0ab3e; outline-offset: 2px; }
+.clear { margin-top: 8px; padding: 4px 10px; font-size: 14px; }
+#make { background: #e0ab3e; border-color: #e0ab3e; color: #1a1408; font-weight: 600; padding: 12px 22px; }
+#make:disabled { opacity: .45; cursor: default; }
+#msg { margin: 12px 0 0; min-height: 24px; color: #e6ebef; }
+ol { padding-left: 22px; color: #aeb9c2; max-width: 68ch; } li { margin-bottom: 6px; }
+code { font: 14px Consolas, monospace; color: #e6ebef; overflow-wrap: anywhere; }
+h3 { font-size: 18px; margin: 36px 0 8px; }
+</style></head><body><main>
+<h1>Dauntless loading screen maker</h1>
+<p>For Dauntless 1.14.7. Add one, two or three pictures and save them as a mod file. Any screen you leave empty keeps its original picture. Your pictures stay on this PC.</p>
+<div class="slots" id="slots"></div>
+<button id="make" disabled>Save mod file</button>
+<div id="msg" role="status"></div>
+<h3>Put it in the game</h3>
+<ol><li>Close the game, Host Mode and Infinite.</li>
+<li>Open your Dauntless 1.14.7 folder and go to <code>Archon\Content\Paks</code>.</li>
+<li>Copy <code>zzzzzzzzzzzzzzzzzzz_CustomLoadingScreens_P.pak</code> in there. Keep the file name as it is.</li>
+<li>Start the game.</li></ol>
+<p>To take it out, delete that file. To share your loading screens, send people the file.</p>
+</main><script>
+'use strict';
+const DATA = {"main": {"path": "UI/LoadingScreen/radiantescalation_illustration_006", "uasset": "wYMqnvn///8AAAAAAAAAAAAAAAAAAAAAvQMAAAUAAABOb25lAAAAAIAYAAAAwQAAAAAAAAAAAAAAAQAAAEUDAAADAAAA8QIAAK0DAAAAAAAAAAAAAAAAAAAAAAAAGOA+UMI4XkaA53I4g+QNZQEAAAABAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHsEIaoAAAAAsQMAAFZKTQAAAAAAAAAAAAAAAAACAAAAtQMAADoAAAAvR2FtZS9VSS9Mb2FkaW5nU2NyZWVuL3JhZGlhbnRlc2NhbGF0aW9uX2lsbHVzdHJhdGlvbl8wMDYAiovuIRQAAAAvU2NyaXB0L0NvcmVVT2JqZWN0APhJLT4PAAAAL1NjcmlwdC9FbmdpbmUAhkCFSQ0AAABCb29sUHJvcGVydHkAEASwig0AAABCeXRlUHJvcGVydHkA5k4twAYAAABDbGFzcwB0d3iRFAAAAENvbXByZXNzaW9uU2V0dGluZ3MAu/NWlhMAAABEZWZhdWx0X19UZXh0dXJlMkQASmgBkwUAAABHdWlkAENQ+mgNAAAASW1wb3J0ZWRTaXplAF0NvVQJAAAASW50UG9pbnQAfnVJCg0AAABMaWdodGluZ0d1aWQAf6miRQkAAABMT0RHcm91cADz94ikDAAAAE5ldmVyU3RyZWFtALjmXyQFAAAATm9uZQD0A8UNCAAAAFBhY2thZ2UAc0eIFQcAAABQRl9CQzcAFaZM8SMAAAByYWRpYW50ZXNjYWxhdGlvbl9pbGx1c3RyYXRpb25fMDA2AMYOofUPAAAAU3RydWN0UHJvcGVydHkAMACc/AcAAABUQ19CQzcALhQMvwoAAABUZXh0dXJlMkQA/v1A0RsAAABUZXh0dXJlQ29tcHJlc3Npb25TZXR0aW5ncwBBXUFGDQAAAFRleHR1cmVHcm91cAAJ6Me9EAAAAFRFWFRVUkVHUk9VUF9VSQCmKgXqAQAAAAAAAAAFAAAAAAAAAP7///8UAAAAAAAAAAEAAAAAAAAADwAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAABQAAAAAAAAA/v///wcAAAAAAAAA/////wAAAAD9////AAAAABEAAAAAAAAACwAAAJlGTQAAAAAAvQMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAP/////9////", "mips": [[3000, 1688]], "around": ["CQAAAAAAAAASAAAAAAAAAAgAAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALgLAACYBgAACwAAAAAAAAASAAAAAAAAABAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ/PFfB0I3lEoG125d2CJo0GAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAVAAAAAAAAAAATAAAAAAAAAAwAAAAAAAAABAAAAAAAAAAIAAAAAAAAABYAAAAAAAAAABcAAAAAAAAADQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAQAOAAAAAAAAAAAAAAABAAEAAQAAABAAAAAAAAAATkpNAAAAAAC4CwAAmAYAAAEAAAAHAAAAUEZfQkM3AAAAAAABAAAAAQAAAEgAAABARU0AQEVNAP4EAAAAAAAA", "uAsAAJgGAAABAAAAAAAAAA4AAAAAAAAAwYMqng=="]}, "city": {"path": "UI/Textures/Loading/Pre_City_Loadscreen_00", "uasset": "wYMqnvn///8AAAAAAAAAAAAAAAAAAAAAvgMAAAUAAABOb25lAAAAAIAYAAAAwQAAAAAAAAAAAAAAAQAAAEYDAAADAAAA8gIAAK4DAAAAAAAAAAAAAAAAAAAAAAAAY8wWz1LlS0q+1q75qCtu9wEAAAABAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACGi4WcAAAAAsgMAAHOxKgAAAAAAAAAAAAAAAAACAAAAtgMAADEAAAAvR2FtZS9VSS9UZXh0dXJlcy9Mb2FkaW5nL1ByZV9DaXR5X0xvYWRzY3JlZW5fMDAAtMVpvBQAAAAvU2NyaXB0L0NvcmVVT2JqZWN0APhJLT4PAAAAL1NjcmlwdC9FbmdpbmUAhkCFSSIAAABiR2xvYmFsRm9yY2VNaXBMZXZlbHNUb0JlUmVzaWRlbnQApilu0g0AAABCb29sUHJvcGVydHkAEASwig0AAABCeXRlUHJvcGVydHkA5k4twAYAAABDbGFzcwB0d3iRFAAAAENvbXByZXNzaW9uU2V0dGluZ3MAu/NWlhMAAABEZWZhdWx0X19UZXh0dXJlMkQASmgBkwUAAABHdWlkAENQ+mgNAAAASW1wb3J0ZWRTaXplAF0NvVQJAAAASW50UG9pbnQAfnVJCg0AAABMaWdodGluZ0d1aWQAf6miRQkAAABMT0RHcm91cADz94ikBQAAAE5vbmUA9APFDQgAAABQYWNrYWdlAHNHiBUHAAAAUEZfQkM3ABWmTPEXAAAAUHJlX0NpdHlfTG9hZHNjcmVlbl8wMADLAGhXDwAAAFN0cnVjdFByb3BlcnR5ADAAnPwHAAAAVENfQkM3AC4UDL8KAAAAVGV4dHVyZTJEAP79QNEbAAAAVGV4dHVyZUNvbXByZXNzaW9uU2V0dGluZ3MAQV1BRg0AAABUZXh0dXJlR3JvdXAACejHvRAAAABURVhUVVJFR1JPVVBfVUkApioF6gEAAAAAAAAABgAAAAAAAAD+////FAAAAAAAAAABAAAAAAAAAA8AAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAUAAAAAAAAAP7///8IAAAAAAAAAP////8AAAAA/f///wAAAAARAAAAAAAAAAsAAAC1rSoAAAAAAL4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAD//////f///w==", "mips": [[2048, 1024], [1024, 512], [512, 256], [256, 128], [128, 64], [64, 32], [32, 16], [16, 8], [8, 4], [4, 2], [2, 1], [1, 1]], "around": ["CgAAAAAAAAASAAAAAAAAAAgAAAAAAAAACwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAABAAADAAAAAAAAAASAAAAAAAAABAAAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALcF811LYwVPsaZF/clqDuAHAAAAAAAAAAUAAAAAAAAACAAAAAAAAAAVAAAAAAAAAAATAAAAAAAAAA0AAAAAAAAABQAAAAAAAAAIAAAAAAAAABYAAAAAAAAAABcAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAQAOAAAAAAAAAAAAAAABAAEAAQAAABAAAAAAAAAAa7EqAAAAAAAACAAAAAQAAAEAAAAHAAAAUEZfQkM3AAAAAAAMAAAAAQAAAEgAAAAAACAAAAAgAP8EAAAAAAAA", "AAgAAAAEAAABAAAAAQAAAEgAAAAAAAgAAAAIACMFIAAAAAAA", "AAQAAAACAAABAAAAAQAAAEgAAAAAAAIAAAACAEcFKAAAAAAA", "AAIAAAABAAABAAAAAQAAAEgAAAAAgAAAAIAAAGsFKgAAAAAA", "AAEAAIAAAAABAAAAAQAAAEgAAAAAIAAAACAAAI+FKgAAAAAA", "gAAAAEAAAAABAAAAAQAAAEgAAAAACAAAAAgAALOlKgAAAAAA", "QAAAACAAAAABAAAAAQAAAEgAAAAAAgAAAAIAANetKgAAAAAA", "IAAAABAAAAABAAAAAQAAAEgAAACAAAAAgAAAAPuvKgAAAAAA", "EAAAAAgAAAABAAAAAQAAAEgAAAAgAAAAIAAAAJ+wKgAAAAAA", "CAAAAAQAAAABAAAAAQAAAEgAAAAQAAAAEAAAAOOwKgAAAAAA", "BAAAAAIAAAABAAAAAQAAAEgAAAAQAAAAEAAAABexKgAAAAAA", "AgAAAAEAAAABAAAAAQAAAEgAAAAQAAAAEAAAAEuxKgAAAAAA", "AQAAAAEAAAABAAAAAAAAAA4AAAAAAAAAwYMqng=="]}, "tutorial": {"path": "UI/Textures/Loading/pre_tutorial_loadscreen_00", "uasset": "wYMqnvn///8AAAAAAAAAAAAAAAAAAAAAxgMAAAUAAABOb25lAAAAAIAYAAAAwQAAAAAAAAAAAAAAAQAAAE4DAAADAAAA+gIAALYDAAAAAAAAAAAAAAAAAAAAAAAAY15J+jA3dE2tg9kXfEAi1wEAAAABAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMsrdyIAAAAAugMAAHuxKgAAAAAAAAAAAAAAAAACAAAAvgMAADUAAAAvR2FtZS9VSS9UZXh0dXJlcy9Mb2FkaW5nL3ByZV90dXRvcmlhbF9sb2Fkc2NyZWVuXzAwAKSaNu4UAAAAL1NjcmlwdC9Db3JlVU9iamVjdAD4SS0+DwAAAC9TY3JpcHQvRW5naW5lAIZAhUkiAAAAYkdsb2JhbEZvcmNlTWlwTGV2ZWxzVG9CZVJlc2lkZW50AKYpbtINAAAAQm9vbFByb3BlcnR5ABAEsIoNAAAAQnl0ZVByb3BlcnR5AOZOLcAGAAAAQ2xhc3MAdHd4kRQAAABDb21wcmVzc2lvblNldHRpbmdzALvzVpYTAAAARGVmYXVsdF9fVGV4dHVyZTJEAEpoAZMFAAAAR3VpZABDUPpoDQAAAEltcG9ydGVkU2l6ZQBdDb1UCQAAAEludFBvaW50AH51SQoNAAAATGlnaHRpbmdHdWlkAH+pokUJAAAATE9ER3JvdXAA8/eIpAUAAABOb25lAPQDxQ0IAAAAUGFja2FnZQBzR4gVBwAAAFBGX0JDNwAVpkzxGwAAAHByZV90dXRvcmlhbF9sb2Fkc2NyZWVuXzAwANxc/OEPAAAAU3RydWN0UHJvcGVydHkAMACc/AcAAABUQ19CQzcALhQMvwoAAABUZXh0dXJlMkQA/v1A0RsAAABUZXh0dXJlQ29tcHJlc3Npb25TZXR0aW5ncwBBXUFGDQAAAFRleHR1cmVHcm91cAAJ6Me9EAAAAFRFWFRVUkVHUk9VUF9VSQCmKgXqAQAAAAAAAAAGAAAAAAAAAP7///8UAAAAAAAAAAEAAAAAAAAADwAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAABQAAAAAAAAA/v///wgAAAAAAAAA/////wAAAAD9////AAAAABEAAAAAAAAACwAAALWtKgAAAAAAxgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAP/////9////", "mips": [[2048, 1024], [1024, 512], [512, 256], [256, 128], [128, 64], [64, 32], [32, 16], [16, 8], [8, 4], [4, 2], [2, 1], [1, 1]], "around": ["CgAAAAAAAAASAAAAAAAAAAgAAAAAAAAACwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAABAAADAAAAAAAAAASAAAAAAAAABAAAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHGJ8xH6BBBPnRkXpISDXHQHAAAAAAAAAAUAAAAAAAAACAAAAAAAAAAVAAAAAAAAAAATAAAAAAAAAA0AAAAAAAAABQAAAAAAAAAIAAAAAAAAABYAAAAAAAAAABcAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAQAOAAAAAAAAAAAAAAABAAEAAQAAABAAAAAAAAAAc7EqAAAAAAAACAAAAAQAAAEAAAAHAAAAUEZfQkM3AAAAAAAMAAAAAQAAAEgAAAAAACAAAAAgAAcFAAAAAAAA", "AAgAAAAEAAABAAAAAQAAAEgAAAAAAAgAAAAIACsFIAAAAAAA", "AAQAAAACAAABAAAAAQAAAEgAAAAAAAIAAAACAE8FKAAAAAAA", "AAIAAAABAAABAAAAAQAAAEgAAAAAgAAAAIAAAHMFKgAAAAAA", "AAEAAIAAAAABAAAAAQAAAEgAAAAAIAAAACAAAJeFKgAAAAAA", "gAAAAEAAAAABAAAAAQAAAEgAAAAACAAAAAgAALulKgAAAAAA", "QAAAACAAAAABAAAAAQAAAEgAAAAAAgAAAAIAAN+tKgAAAAAA", "IAAAABAAAAABAAAAAQAAAEgAAACAAAAAgAAAAAOwKgAAAAAA", "EAAAAAgAAAABAAAAAQAAAEgAAAAgAAAAIAAAAKewKgAAAAAA", "CAAAAAQAAAABAAAAAQAAAEgAAAAQAAAAEAAAAOuwKgAAAAAA", "BAAAAAIAAAABAAAAAQAAAEgAAAAQAAAAEAAAAB+xKgAAAAAA", "AgAAAAEAAAABAAAAAQAAAEgAAAAQAAAAEAAAAFOxKgAAAAAA", "AQAAAAEAAAABAAAAAAAAAA4AAAAAAAAAwYMqng=="]}};
+const NAME = 'zzzzzzzzzzzzzzzzzzz_CustomLoadingScreens_P.pak', PAK_MAGIC = 0x5A6F12E1;
+const SLOTS = [['main', 'Main (also on the login screen)'], ['city', 'Going to Ramsgate'], ['tutorial', 'Tutorial']];
+const picked = {}, $ = (id) => document.getElementById(id);
+let busy = false;
+// ---- BC7 and mips: the same code as the launcher (src/main/menuart.js)
+const W4 = [0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64];
+function encodeBlock(px, out, o) { // px: 16 RGBA (64 bytes)
+  // principal axis of the block's colours
+  let mr = 0, mg = 0, mb = 0;
+  for (let i = 0; i < 16; i++) { mr += px[i * 4]; mg += px[i * 4 + 1]; mb += px[i * 4 + 2]; }
+  mr /= 16; mg /= 16; mb /= 16;
+  let crr = 0, cgg = 0, cbb = 0, crg = 0, crb = 0, cgb = 0;
+  for (let i = 0; i < 16; i++) {
+    const r = px[i * 4] - mr, g = px[i * 4 + 1] - mg, b = px[i * 4 + 2] - mb;
+    crr += r * r; cgg += g * g; cbb += b * b; crg += r * g; crb += r * b; cgb += g * b;
+  }
+  let ax = 1, ay = 1, az = 1;
+  for (let k = 0; k < 6; k++) {
+    const nx = crr * ax + crg * ay + crb * az, ny = crg * ax + cgg * ay + cgb * az, nz = crb * ax + cgb * ay + cbb * az;
+    const l = Math.sqrt(nx * nx + ny * ny + nz * nz); if (l < 1e-9) break;
+    ax = nx / l; ay = ny / l; az = nz / l;
+  }
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 16; i++) {
+    const t = (px[i * 4] - mr) * ax + (px[i * 4 + 1] - mg) * ay + (px[i * 4 + 2] - mb) * az;
+    if (t < lo) lo = t; if (t > hi) hi = t;
+  }
+  const clamp = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  const e0f = [clamp(mr + ax * lo), clamp(mg + ay * lo), clamp(mb + az * lo)];
+  const e1f = [clamp(mr + ax * hi), clamp(mg + ay * hi), clamp(mb + az * hi)];
+  let best = null;
+  for (let p0 = 0; p0 < 2; p0++) for (let p1 = 0; p1 < 2; p1++) {
+    const q = (v, p) => { let c = Math.round((v - p) / 2); return c < 0 ? 0 : c > 127 ? 127 : c; };
+    const c0 = e0f.map(v => q(v, p0)), c1 = e1f.map(v => q(v, p1));
+    const E0 = c0.map(c => (c << 1) | p0), E1 = c1.map(c => (c << 1) | p1);
+    const pal = W4.map(w => [0, 1, 2].map(ch => ((64 - w) * E0[ch] + w * E1[ch] + 32) >> 6));
+    const idx = new Array(16); let err = 0;
+    for (let i = 0; i < 16; i++) {
+      let bi = 0, be = Infinity;
+      for (let j = 0; j < 16; j++) {
+        const dr = px[i * 4] - pal[j][0], dg = px[i * 4 + 1] - pal[j][1], db = px[i * 4 + 2] - pal[j][2];
+        const d = dr * dr + dg * dg + db * db; if (d < be) { be = d; bi = j; }
+      }
+      idx[i] = bi; err += be;
+    }
+    if (!best || err < best.err) best = { err, c0, c1, p0, p1, idx };
+  }
+  let { c0, c1, p0, p1, idx } = best;
+  if (idx[0] >= 8) { [c0, c1] = [c1, c0]; [p0, p1] = [p1, p0]; idx = idx.map(v => 15 - v); } // anchor index must fit in 3 bits
+  // pack 128 bits, LSB first
+  const bits = []; const put = (v, n) => { for (let i = 0; i < n; i++) bits.push((v >> i) & 1); };
+  put(1 << 6, 7);
+  for (let ch = 0; ch < 3; ch++) { put(c0[ch], 7); put(c1[ch], 7); }
+  put(127, 7); put(127, 7); // alpha 254 or 255 (the p-bit is shared with the colour); the picture is opaque
+  put(p0, 1); put(p1, 1);
+  put(idx[0], 3); for (let i = 1; i < 16; i++) put(idx[i], 4);
+  for (let b = 0; b < 16; b++) { let v = 0; for (let k = 0; k < 8; k++) v |= bits[b * 8 + k] << k; out[o + b] = v; }
+}
+function encodeBC7(rgba, w, h) {
+  const bw = Math.max(1, Math.ceil(w / 4)), bh = Math.max(1, Math.ceil(h / 4));
+  const out = new Uint8Array(bw * bh * 16); const px = new Uint8Array(64);
+  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const sx = Math.min(w - 1, bx * 4 + x), sy = Math.min(h - 1, by * 4 + y), s = (sy * w + sx) * 4, d = (y * 4 + x) * 4;
+      px[d] = rgba[s]; px[d + 1] = rgba[s + 1]; px[d + 2] = rgba[s + 2]; px[d + 3] = 255;
+    }
+    encodeBlock(px, out, (by * bw + bx) * 16);
+  }
+  return out;
+}
+function halve(rgba, w, h) {
+  const nw = Math.max(1, w >> 1), nh = Math.max(1, h >> 1), out = new Uint8Array(nw * nh * 4);
+  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) for (let c = 0; c < 4; c++) {
+    const x0 = Math.min(w - 1, x * 2), x1 = Math.min(w - 1, x * 2 + 1), y0 = Math.min(h - 1, y * 2), y1 = Math.min(h - 1, y * 2 + 1);
+    out[(y * nw + x) * 4 + c] = (rgba[(y0 * w + x0) * 4 + c] + rgba[(y0 * w + x1) * 4 + c] + rgba[(y1 * w + x0) * 4 + c] + rgba[(y1 * w + x1) * 4 + c] + 2) >> 2;
+  }
+  return { rgba: out, w: nw, h: nh };
+}
+
+
+// ---- files
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const ascii = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
+function join(parts) { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; }
+function sha1(data) {
+  const len = data.length, n = ((len + 8 >> 6) + 1) * 64, m = new Uint8Array(n), v = new DataView(m.buffer), w = new Int32Array(80);
+  m.set(data); m[len] = 0x80; v.setUint32(n - 8, Math.floor(len / 0x20000000)); v.setUint32(n - 4, (len << 3) >>> 0);
+  let h0 = 0x67452301, h1 = 0xEFCDAB89 | 0, h2 = 0x98BADCFE | 0, h3 = 0x10325476, h4 = 0xC3D2E1F0 | 0;
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = v.getInt32(o + i * 4);
+    for (let i = 16; i < 80; i++) { const x = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]; w[i] = x << 1 | x >>> 31; }
+    let a = h0, b = h1, c = h2, d = h3, e = h4;
+    for (let i = 0; i < 80; i++) {
+      const f = i < 20 ? (b & c | ~b & d) + 0x5A827999 : i < 40 ? (b ^ c ^ d) + 0x6ED9EBA1 : i < 60 ? (b & c | b & d | c & d) + 0x8F1BBCDC : (b ^ c ^ d) + 0xCA62C1D6;
+      const t = (a << 5 | a >>> 27) + f + e + w[i] | 0; e = d; d = c; c = b << 30 | b >>> 2; b = a; a = t;
+    }
+    h0 = h0 + a | 0; h1 = h1 + b | 0; h2 = h2 + c | 0; h3 = h3 + d | 0; h4 = h4 + e | 0;
+  }
+  const out = new Uint8Array(20), q = new DataView(out.buffer); [h0, h1, h2, h3, h4].forEach((x, i) => q.setInt32(i * 4, x)); return out;
+}
+// UE4 pak version 8, uncompressed
+function makePak(files, mount) {
+  const fstring = (s) => { const b = new Uint8Array(s.length + 5); new DataView(b.buffer).setInt32(0, s.length + 1, true); b.set(ascii(s), 4); return b; };
+  const parts = [], rows = []; let off = 0;
+  for (const [name, data] of files) {
+    const r = new Uint8Array(53), v = new DataView(r.buffer);
+    v.setBigUint64(0, BigInt(off), true); v.setBigUint64(8, BigInt(data.length), true); v.setBigUint64(16, BigInt(data.length), true); r.set(sha1(data), 28);
+    parts.push(r, data); rows.push(fstring(name), r); off += 53 + data.length;
+  }
+  const cnt = new Uint8Array(4); cnt[0] = files.length;
+  const index = join([fstring(mount), cnt, ...rows]), foot = new Uint8Array(221), f = new DataView(foot.buffer);
+  f.setUint32(17, PAK_MAGIC, true); f.setUint32(21, 8, true); f.setBigUint64(25, BigInt(off), true); f.setBigUint64(33, BigInt(index.length), true);
+  foot.set(sha1(index), 41); foot.set(ascii('Zlib'), 61);
+  return join([...parts, index, foot]);
+}
+async function texture(slot, canvas, tick) {
+  const d = DATA[slot], around = d.around.map(unb64), out = [around[0]];
+  let img = { rgba: canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data, w: canvas.width, h: canvas.height };
+  for (let i = 0; i < d.mips.length; i++) {
+    if (i) img = halve(img.rgba, img.w, img.h);
+    for (let y = 0; y < img.h; y += 32) {
+      const n = Math.min(32, img.h - y);
+      out.push(encodeBC7(img.rgba.subarray(y * img.w * 4, (y + n) * img.w * 4), img.w, n));
+      if (!i) tick((y + n) / img.h);
+      if (y % 128 === 0) await new Promise((r) => setTimeout(r));
+    }
+    out.push(around[i + 1]);
+  }
+  return [[d.path + '.uasset', unb64(d.uasset)], [d.path + '.uexp', join(out)]];
+}
+// ---- page
+// The game draws all three at 16:9, so the picture is cropped to 16:9 and then squeezed to the texture's own size.
+async function take(slot, file) {
+  if (busy || !file) return;
+  let b; try { b = await createImageBitmap(file); } catch { $('msg').textContent = 'That file could not be read as a picture. Use PNG, JPG, WebP or BMP.'; return; }
+  const [w, h] = DATA[slot].mips[0], c = document.createElement('canvas'); c.width = w; c.height = h;
+  let cw = b.width, ch = b.width * 9 / 16; if (ch > b.height) { ch = b.height; cw = ch * 16 / 9; }
+  const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
+  g.drawImage(b, (b.width - cw) / 2, (b.height - ch) / 2, cw, ch, 0, 0, w, h);
+  picked[slot] = c;
+  $('msg').textContent = b.width < 1280 ? 'That picture is small and may look blurry in the game. 1920 x 1080 or larger works best.' : '';
+  draw();
+}
+function draw() {
+  $('slots').replaceChildren(...SLOTS.map(([key, name]) => {
+    const card = document.createElement('div'), h = document.createElement('h2'), drop = document.createElement('label'), input = document.createElement('input');
+    card.className = 'slot'; h.textContent = name; drop.className = 'drop'; input.type = 'file'; input.accept = 'image/*'; input.disabled = busy; input.setAttribute('aria-label', 'Picture: ' + name);
+    drop.append(input, picked[key] || 'Choose a picture or drop one here');
+    input.onchange = () => take(key, input.files[0]);
+    drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); take(key, e.dataTransfer.files[0]); };
+    card.append(h, drop);
+    if (picked[key]) { const x = document.createElement('button'); x.className = 'clear'; x.textContent = 'Remove'; x.disabled = busy; x.onclick = () => { delete picked[key]; draw(); }; card.append(x); }
+    return card;
+  }));
+  $('make').disabled = busy || !Object.keys(picked).length;
+}
+$('make').onclick = async () => {
+  busy = true; draw();
+  try {
+    const keys = SLOTS.map((s) => s[0]).filter((k) => picked[k]), files = [];
+    for (const [i, k] of keys.entries()) files.push(...await texture(k, picked[k], (p) => { $('msg').textContent = 'Making the mod file: ' + Math.round((i + p) / keys.length * 100) + '%'; }));
+    const url = URL.createObjectURL(new Blob([makePak(files, '../../../Archon/Content/')], { type: 'application/octet-stream' }));
+    const a = document.createElement('a'); a.href = url; a.download = NAME; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $('msg').textContent = 'Saved to your downloads. Follow the steps below to put it in the game.';
+  } catch (e) { $('msg').textContent = 'The mod file could not be made: ' + e.message; }
+  busy = false; draw();
+};
+addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => e.preventDefault());
+draw();
+</script></body></html>
