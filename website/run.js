@@ -33,6 +33,7 @@
     'San Fr\u0430ncisco': ['san', 'san francisco', 'san fr\u0430ncisco'],   // with a Cyrillic a in the old times
     'Laxie of Astora': ['laxie'],
     'TenRainCloud51': ['ten'],
+    'Ros\u0435nRot': ['smolljuuzou', 'rosenrot', 'ros\u0435nrot'],   // with a Cyrillic e in the old times
     'lothogo6': ['lothogo'],
     '\u5de50uxx': ['i0uxx', 'l0uxx'],   // the old name starts with a sign that looks like an I
   }).flatMap(([name, others]) => others.map((n) => [n, name])));
