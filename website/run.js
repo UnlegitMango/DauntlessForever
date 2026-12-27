@@ -13,8 +13,8 @@
     const mode = str(r.mode, 20), B = Object.prototype.hasOwnProperty.call(S.boards, mode) && S.boards[mode];
     if (!B) throw new Error('Choose Trials, Heroic Escalation or Gauntlet.');
     const o = { mode, board: str(r.board, 60) }; if (!B.some((x) => x.id === o.board)) throw new Error(mode === 'trials' ? 'Choose the behemoth.' : mode === 'heroic' ? 'Choose the escalation.' : 'Choose the season.');
-    o.time = Math.round(Number(r.time) * 1000) / 1000; if (!(o.time > 0 && o.time <= MAX_TIME)) throw new Error('Type the time as minutes and seconds, such as 3:27.456.');
-    if (typed !== undefined && mode === 'trials' && !/[.,]\d{3}\s*$/.test(typed)) throw new Error('Type the exact time with all 3 decimals, such as 3:27.456.');
+    o.time = Math.round(Number(r.time) * 1000) / 1000; if (!(o.time > 0 && o.time <= MAX_TIME)) throw new Error('Fill in the time: minutes, seconds (0 to 59) and milliseconds.');
+    if (typed !== undefined && (mode === 'trials' || /[.,]/.test(typed)) && !/[.,]\d{3}\s*$/.test(typed)) throw new Error('Fill in all 3 digits of the milliseconds of the time.');
     o.level = 0; if (mode === 'gauntlet') { o.level = Number(r.level); if (!(Number.isInteger(o.level) && o.level > 0 && o.level <= MAX_LEVEL)) throw new Error('Type the level, 1 to ' + MAX_LEVEL + '.'); }
     o.players = (Array.isArray(r.players) ? r.players : []).slice(0, 4).map((p) => ({ name: str(p && p.name, 32), weapon: str(p && p.weapon, 30), omnicell: str(p && p.omnicell, 30) }));
     if (!o.players.length) throw new Error('Type the Slayer\'s name.');
