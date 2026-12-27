@@ -3,7 +3,7 @@
 // The mods in files/ are other people's work; see README.md. Everything that has to do with UE4SS itself is left to the
 // launcher's own tools/ue4ss.cjs: getting it, Modded mode, and which mods are ticked.
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFile } = require('child_process');
 const KEY = require('../key.cjs');
 const FILES = path.join(__dirname, 'files'), MARKER = 'dauntless-mods.txt';
@@ -17,9 +17,37 @@ const MODS = [
     option: { label: 'Shield at the start', file: 'settings.txt', line: /^(start_shield[ \t]*=[ \t]*)(\d+)/m, values: ['1350', '1475', '1600', '1700'], standard: '1700' } },
   { id: 'InstaWipe', name: 'Insta Wipe', about: 'Press a key and your Slayer goes down at once. Only when you hunt alone.',
     option: { label: 'Key', file: 'Scripts/main.lua', line: /^([ \t]*KEY[ \t]*=[ \t]*Key\.)(\w+)/m, values: KEYS, standard: 'F5' } },
+  { id: 'TrialRestartF6', name: 'Trial Restart', about: 'Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. Only when you hunt alone, and only in Trials.',
+    keys: 'You keep the same behemoth, modifiers and health multiplier. If you change something on the Trials tab, start the Trial again from Ramsgate instead.',
+    note: 'Insta Wipe cannot use F4 or F6 while this is on: it goes back to F5.', dll: true,
+    was: { 'Scripts/main.lua': '94878b3b30c376731c9432469beb23f1f6f0e3cc7382318dde43c7fff9441e00', 'Scripts/logic.lua': 'f9c3bbe62ec4f817a88e6dd0a17a2701f34cc17abc722eec0b5d33ea5d5c818f' } },
 ];
+const RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Trial Restart's keys
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const here = (f) => fs.existsSync(f);
+const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+const same = (f, h) => { try { return sha(fs.readFileSync(f)) === h; } catch { return false; } };
+// Whose copy is it? Ours has the marker. An untouched copy of a mod as its author gave it out (was: its files) is taken
+// over, because ours is the same mod, changed to fit the others.
+const ours = (folder, m) => { const d = path.join(folder, m.id); return here(path.join(d, MARKER)) || !!m.was && Object.entries(m.was).every(([f, h]) => same(path.join(d, f), h)); };
+// Trial Restart calls functions of the game. UE4SS 3.0.1 looks for one of its own functions at the wrong place in this game, so
+// that those calls do nothing; two bytes put that right. Only the official file is changed, and it is put back on Remove all.
+const DLL = { at: 0x4c1df9, was: [0xa3, 0x57], now: [0x43, 0x58], official: '8ac18fbffc1ef96b0662d4a2d537b3f224c26d65caaba7989a9404c566102b26', fixed: '322936e8b9443909e1d0a49be87535d0eece77a14a466e73cf84503313c65380' };
+const DLL_NOTE = 'dauntless-mods-dll.txt';
+function setDll(folder, fix) {
+  const dir = path.join(folder, '..'), f = path.join(dir, 'UE4SS.dll'), note = path.join(dir, DLL_NOTE); if (!fix && !here(note)) return;
+  if (!fix && !here(f)) return fs.rmSync(note, { force: true });
+  const b = fs.readFileSync(f), h = sha(b);
+  if (h !== (fix ? DLL.official : DLL.fixed)) {
+    if (!fix) return fs.rmSync(note, { force: true });
+    if (h === DLL.fixed) return;
+    throw new Error('Trial Restart needs UE4SS 3.0.1, and you have another version of it (UE4SS.dll). Nothing was changed.');
+  }
+  b.set(fix ? DLL.now : DLL.was, DLL.at); if (sha(b) !== (fix ? DLL.fixed : DLL.official)) throw new Error('UE4SS.dll could not be prepared for Trial Restart.');
+  const t = f + '.new';
+  try { fs.writeFileSync(t, b); fs.renameSync(t, f); } catch (e) { fs.rmSync(t, { force: true }); throw new Error('UE4SS.dll is in use (' + e.code + '). Close the game, then try again.'); }
+  if (fix) fs.writeFileSync(note, 'UE4SS.dll was changed by two bytes for Trial Restart. Remove all on the Mods tab puts the official file back.\r\n'); else fs.rmSync(note, { force: true });
+}
 
 // ---------------------------------------------------------------- the launcher's own tool
 function ue4ss(root, ...args) {
@@ -42,7 +70,7 @@ async function state(root) {
     choices[m.id] = { on: !!(use && s.mods.some((x) => x.name === m.id && x.on)), value: o ? (v && o.values.includes(v[2]) ? v[2] : o.standard) : '' };
   }
   return { choices, ram: ramState(root, s, choices), folder: s.folder, status: { ue4ss: s.installed, running: running(root),
-    own: MODS.filter((m) => here(path.join(s.folder, m.id)) && !here(path.join(s.folder, m.id, MARKER))).map((m) => m.name),
+    own: MODS.filter((m) => here(path.join(s.folder, m.id)) && !ours(s.folder, m)).map((m) => m.name),
     others: s.mods.filter((x) => !x.builtin && x.on && !x.df && !MODS.some((m) => m.id === x.name)).map((x) => x.name) } };
 }
 // ---------------------------------------------------------------- RAM saving mode
@@ -90,18 +118,24 @@ function writeIf(f, data) {
 }
 // A copy the player installed on their own (no marker in it) stays as it is; only its option is set.
 function put(folder, m, value) {
-  const to = path.join(folder, m.id), own = here(to) && !here(path.join(to, MARKER)), o = m.option;
+  const to = path.join(folder, m.id), own = here(to) && !ours(folder, m), o = m.option;
   const set = (b) => Buffer.from(b.toString('latin1').replace(o.line, (_, a) => a + value), 'latin1');
   if (own) { const f = path.join(to, o ? o.file : ''); if (o && here(f)) writeIf(f, set(fs.readFileSync(f))); return; }
+  if (m.was && !here(path.join(to, MARKER))) fs.rmSync(path.join(to, 'enabled.txt'), { force: true });   // it would keep the mod on whatever the switch says
   writeIf(path.join(to, MARKER), Buffer.from('Put here by the Mods tab of the Dauntless mods, which also takes this folder out again.\r\n'));
   for (const r of walk(path.join(FILES, m.id))) { const b = fs.readFileSync(path.join(FILES, m.id, r)); writeIf(path.join(to, r), o && r === o.file ? set(b) : b); }
 }
 async function apply(root, raw) {
   KEY.need(root); const before = await state(root), was = ramOf(root), ram = raw && typeof raw.ram === 'boolean' ? raw.ram : !!was;
+  if (raw && raw[RESTART] && raw[RESTART].on === true) {   // first, so that nothing else has changed if this cannot be done
+    if (!before.status.ue4ss) await ue4ss(root, 'install');
+    setDll(before.folder, true);
+  }
   if (ram && !was) ramOn(root, before.choices[OVERLAY].on); if (!ram && was) ramOff(root);
   const want = MODS.map((m) => { const c = (raw && raw[m.id]) || {}, o = m.option; return { m, on: m.id === OVERLAY && ram ? false : m.id === OVERLAY && was && !ram ? !!was.overlay : c.on === true, value: o && o.values.includes(c.value) ? c.value : o ? o.standard : '' }; });
+  const wipe = want.find((w) => w.m.id === 'InstaWipe'); if (want.some((w) => w.on && w.m.id === RESTART) && TAKEN.includes(wipe.value)) wipe.value = wipe.m.option.standard;
   if (want.some((w) => w.on)) {
-    if (!before.status.ue4ss) await ue4ss(root, 'install');
+    if (!here(path.join(before.folder, '..', 'UE4SS.dll'))) await ue4ss(root, 'install');
     for (const w of want) if (w.on) put(before.folder, w.m, w.value);
   }
   for (const w of want) if (here(path.join(before.folder, w.m.id))) await ue4ss(root, 'mod', w.m.id, w.on ? 'on' : 'off');
@@ -111,7 +145,8 @@ async function apply(root, raw) {
 }
 // After an update of these mods: newer files for the ones this page put in.
 async function update(root) {
-  const s = await state(root); for (const m of MODS) if (here(path.join(s.folder, m.id, MARKER))) put(s.folder, m, s.choices[m.id].value);
+  const s = await state(root); for (const m of MODS) if (here(path.join(s.folder, m.id)) && ours(s.folder, m)) put(s.folder, m, s.choices[m.id].value);
+  if (s.choices[RESTART].on) setDll(s.folder, true);   // the launcher may have fetched UE4SS again
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
 function remove(root) {
@@ -122,12 +157,13 @@ function remove(root) {
   for (const m of MODS) {
     const d = path.join(folder, m.id), line = new RegExp('^[ \\t]*' + m.id + '[ \\t]*:[ \\t]*[01][ \\t]*(\\r?\\n|$)', 'm');
     if (!here(d)) continue;
-    if (here(path.join(d, MARKER))) {
+    if (ours(folder, m)) {
       try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 2 }); } catch { throw new Error('The game is still running and holds a file of ' + m.name + '. Close the game, then remove the mods again.'); }
       t = t.replace(line, '');
     } else { t = t.replace(line, (x) => x.replace(/:([ \t]*)1/, ':$10')); const f = path.join(d, 'enabled.txt'); if (here(f)) fs.renameSync(f, f + '.off'); }
   }
   if (t !== was) fs.writeFileSync(list, t);
+  setDll(folder, false);
 }
 // The page's Edit overlay button: a small file asks the running overlay for its edit mode; the overlay takes it away.
 async function edit(root) {
@@ -144,7 +180,9 @@ async function report(root, dir) {
   if (s) {
     add('Mods\\mods.txt:\n' + read(path.join(s.folder, 'mods.txt')));
     for (const m of MODS) { const d = path.join(s.folder, m.id); add(m.id + ': ' + (here(d) ? [...walk(d)].slice(0, 60).map((r) => r + ' ' + fs.statSync(path.join(d, r)).size).join(', ') : 'not there')); }
-    const l = read(path.join(s.folder, '..', 'UE4SS.log')).split(/\r?\n/).filter((x) => /SmartFight|TrialShield|SelfHealthDepletion|InstaWipe|error/i.test(x)); add('\n== UE4SS.log, ' + l.length + ' matching lines'); l.slice(-150).forEach((x) => add(x.slice(0, 400)));
+    const l = read(path.join(s.folder, '..', 'UE4SS.log')).split(/\r?\n/).filter((x) => /SmartFight|TrialShield|SelfHealthDepletion|InstaWipe|TrialRestart|error/i.test(x)); add('\n== UE4SS.log, ' + l.length + ' matching lines'); l.slice(-150).forEach((x) => add(x.slice(0, 400)));
+    const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Trial Restart, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
+    add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Trial Restart' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version'));
   }
   const t = out.join('\n').replace(/([A-Z]:[\\/]Users[\\/])[^\\/"\r\n]+/gi, '$1XXXX');
   const f = path.join(dir, 'MODS REPORT.txt'); fs.writeFileSync(f, t); return f;

@@ -48,14 +48,14 @@ function draw(){const s=S.status,n=[],box=t=>n.push(el('div',{className:'note',t
   if(m.keys)d.append(el('p',{className:'dim',textContent:m.keys}));
   if(locked)d.append(el('p',{className:'need',textContent:'Turned off by RAM saving mode, further down on this page.'}));
   if(m.note&&c.on&&!locked)d.append(el('p',{className:'need',textContent:m.note}));
-  if(m.option&&c.on){const o=el('select',{},...m.option.values.map(v=>el('option',{value:v,textContent:v})));o.value=c.value;o.onchange=()=>{c.value=o.value;dirty()};d.append(el('label',{className:'opt'},m.option.label,o))}
+  if(m.option&&c.on){const o=el('select',{},...m.option.values.map(v=>{const x=m.id==='InstaWipe'&&C.TrialRestartF6.on&&['F4','F6'].includes(v);return el('option',{value:v,textContent:v+(x?' (Trial Restart)':''),disabled:x})}));o.value=c.value;o.onchange=()=>{c.value=o.value;dirty()};d.append(el('label',{className:'opt'},m.option.label,o))}
   return d}));
  memory();others()}
 function memory(){const i=el('input',{type:'checkbox',className:'switch',checked:R,onchange(){R=i.checked;dirty();document.querySelector('[data-at="ram"]').focus()}}),on=R&&S.ram.on;i.dataset.at='ram';
  $('ram').replaceChildren(el('div',{className:'card'},el('label',{className:'name'},i,'RAM saving mode'),el('p',{textContent:'Turns off what takes extra memory while you play. Turn it off again and everything comes back the way you had it.'}),
   el('ul',{},...S.ram.items.map(x=>{const stays=x.need?.length&&!x.off,t=on?x.off?'Off':stays?'Stays on':'On again (launcher)':x.off?'Already off':stays?'Would stay on':'On now';
    return el('li',{},el('div',{},el('b',{textContent:x.name}),el('div',{className:'dim',textContent:x.saves+' '+(stays?'Needed for '+x.need.join(', ')+', so it is not turned off.':x.lose)})),el('span',{className:'state'+(on&&x.off?' off':''),textContent:t}))})),
-  el('p',{className:'dim',textContent:'Everything else stays: Heroic Escalation, Trials, Gauntlet, Trial Shield, Insta Wipe and Loading Screens take next to nothing. The two hidden Dauntless servers (Ramsgate and your hunt, about 1 GB each) stay too, because the game cannot run without them.'})))}
+  el('p',{className:'dim',textContent:'Everything else stays: Heroic Escalation, Trials, Gauntlet, Trial Shield, Insta Wipe, Trial Restart and Loading Screens take next to nothing. The two hidden Dauntless servers (Ramsgate and your hunt, about 1 GB each) stay too, because the game cannot run without them.'})))}
 async function editing(e){const b=e.currentTarget;b.disabled=true;say('Asking the overlay...');try{await saving;await api('/edit',{});say('Edit mode is open on the monitor the game is on. Press Done there when you are finished.','ok')}catch(x){say(x.message,'bad')}finally{b.disabled=false}}
 function others(){const s=S.status;$('others').textContent=s.others.length?'Other UE4SS mods that are turned on in the launcher: '+s.others.join(', ')+'. Turning a mod on also turns on the launcher\'s Modded mode, so these run too.':'Turning a mod on also turns on Modded mode in the launcher, for your game and your own servers.'}
 const take=r=>{S=r;C=structuredClone(r.choices);R=r.ram.on;draw()};

@@ -1489,6 +1489,16 @@ pcall(function()
             Controlled = true
             Log(string.format("Control on %s (trial state %s)", tostring(Place), tostring(N)))
         end
+        -- back to "not started" on the same map: the Trial was restarted (Trial Restart, F6). The meter, its clock and
+        -- the part list start empty, and stay hidden until you have landed again.
+        if N == 1 and Stats.Mode == "trial" and (Stats.FirstHit or Stats.FinalTime) then
+            Reset()
+            PartsLeaving()
+            PartBreakEvents = {}
+            Controlled, LandedAt = false, nil
+            Log(string.format("Fight #%d: the trial was restarted, timer starts with the countdown", FightNo))
+            pcall(WriteJson)
+        end
         if N == 3 then
             if Stats.Mode ~= "trial" or Stats.FirstHit or Stats.FinalTime then
                 Kind = "trial"

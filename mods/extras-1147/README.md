@@ -10,11 +10,18 @@ the monitor the game is on.
 | `SmartFightOverlay` | Damage meter, fight timer, part list, health bar | `dfparts.dll`: AGPL-3.0, its source is in the folder. The rest names none |
 | `TrialShield` | Full shield at the start of a Trial | AGPL-3.0-only, source in `native` |
 | `InstaWipe` | A key that takes your Slayer down (its script calls itself SelfHealthDepletion) | names none |
+| `TrialRestartF6` | F6 starts a Trial you hunt alone again at once; F4 also skips the arrival scene | names none |
 
 Turning a mod on: UE4SS is fetched if it is missing (by the launcher's own `tools/ue4ss.cjs`, from UE4SS's GitHub, with
 its checksum checked), the mod's folder is copied to `Archon\Binaries\Win64\ue4ss\Mods`, it is ticked in `mods.txt`, and
 Modded mode is turned on for the game and your own servers. Turning a mod off unticks it and leaves Modded mode on, because
 other mods may need it. **Remove all** deletes the folders again, but never one you had put there yourself.
+
+**Trial Restart** was changed to fit the others: a shield left from the last attempt is taken away (Trial Shield gives its own
+again), gauntlets and escalations are left alone, and its logs stay small. SmartFightOverlay starts its meter, clock and part
+list again when a Trial is restarted. It needs two changed bytes in `UE4SS.dll`, as its author's download has them; only the
+official 3.0.1 file is changed, and **Remove all** puts it back. Insta Wipe cannot use F4 or F6 while it is on. An untouched
+copy of the mod that is already there is taken over.
 
 **Edit overlay** opens the overlay's edit mode in the running game: the page leaves `data\edit-request.txt` in the overlay's
 folder, and the overlay takes it away again.
