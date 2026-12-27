@@ -11,7 +11,8 @@ WEAPONS = ['', 'Hammer', 'Axe', 'Sword', 'Chain Blades', 'War Pike', 'Ostian Rep
 OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', 'Tempest']
 # Runs that are left out: behemoth, milliseconds, Slayer.
 REMOVED = {('Bloodfire Embermane', 23016, 'Janitor Jesus'), ('Moonreaver Shrike', 44637, 'B3_ ツ'), ('Flameborn Quillshot', 35098, 'B3_ ツ'),
-           ('Bloodshot Shrowd', 78637, '๓ēคຖiē')}
+           ('Bloodshot Shrowd', 78637, '๓ēคຖiē'),
+           ('Thunderdeep Drask', 53952, 'WhiteMaribo'), ('Thunderdeep Drask', 99527, 'WhiteMaribo'), ('Thunderdeep Drask', 55143, 'B3_ ツ')}
 KEEP = 40  # the page shows 25; the others fill up when a new run takes a Slayer out
 KEEP_WEAPON = 30
 SIX = 231  # from this week on Tempest had a cooldown of 6 seconds, before it 4
