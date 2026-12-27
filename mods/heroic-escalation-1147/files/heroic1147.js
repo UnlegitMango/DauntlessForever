@@ -11,6 +11,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { spawn } = require('child_process');
 const HERE = __dirname;
+const KEY = require(fs.existsSync(path.join(HERE, 'key.cjs')) ? './key.cjs' : '../../key.cjs');
 const CONFIG = path.join(HERE, 'config.json');
 const MOUNT = '../../../Archon/Content/';
 const SPECS = 'Gameplay/escalation_mode_specs', BUFFS = 'gamemodes/escalation/base_blueprints/escalation_buffs';
@@ -367,6 +368,7 @@ function tidy(root, n, pid, every = 3000, quiet = 120000, keep = 0) {
 // The backend starts before the game and its servers: whatever a crash left behind goes now.
 function start(root) {
   if (forever()) return; try { sweep(root); } catch { }
+  if (!KEY.unlocked(root)) console.log('Heroic Escalation mod: no key for this PC, so it does nothing');
 }
 
 // ---------------------------------------------------------------- what happened (last-hunts.json, shown on the page)
@@ -409,7 +411,7 @@ const HEROIC = /^CR19_(?:Matchmaker|Player)Hunt_Escalation_([A-Za-z]+)_heroic$/i
 const forever = () => process.env.DF_VER === 'forever' || /[\\/]versions[\\/]forever[\\/]/i.test(HERE);
 // b: the game's own request (POST /candidate/join); changed in place before the backend picks the map.
 function join(b, root) {
-  if (forever() || !b || b.gameMode === 'CITY') return null;
+  if (forever() || !KEY.unlocked(root) || !b || b.gameMode === 'CITY') return null;
   const cfg = load(), id = Array.isArray(b.hunts) && b.hunts.length ? String(b.hunts[0]) : String(b.playerHuntId || ''), m = HEROIC.exec(id);
   const asked = m && catalog.heroics.find((x) => x.id.toLowerCase() === m[1].toLowerCase());
   if (!cfg.enabled || !asked) {

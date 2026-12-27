@@ -4,6 +4,7 @@
 // files/textures.json holds the headers of the game's two textures, no artwork.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const KEY = require('../key.cjs');
 const { makePak, paksDir } = require('../heroic-escalation-1147/files/heroic1147.js');
 const FILES = path.join(__dirname, 'files'), NAME = 'zzzzzzzzzzzzzzzzzzz_CustomLoadingScreens_P.pak', MOUNT = '../../../Archon/Content/';
 const SLOTS = [['main', 'Main', 'Most loading screens, and the login screen.'], ['city', 'Going to Ramsgate', 'Only on the way to Ramsgate.']];
@@ -84,7 +85,7 @@ const send = (s, code, o) => { s.writeHead(code, { 'Content-Type': 'application/
 function app(root) {
   if (fs.existsSync(path.join(dataOf(root), WAIT))) waiting.add(root);
   const again = () => { if (waiting.has(root)) try { put(root); } catch (e) { console.log('Loading Screens: ' + e.message); } };
-  again(); setInterval(again, 4000).unref();
+  if (KEY.unlocked(root)) again(); setInterval(again, 4000).unref();
   const raw = (s, d, type, name) => { s.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store', ...(name ? { 'Content-Disposition': `attachment; filename="${name}"` } : {}) }); s.end(d); };
   return (u, q, s) => {
     const p = u.pathname, slot = (re) => { const m = re.exec(p); return m && Object.hasOwn(TEX, m[1]) ? m[1] : ''; };
@@ -100,7 +101,7 @@ function app(root) {
     const parts = []; let n = 0; q.on('data', (d) => { n += d.length; if (n > LIMIT) return q.destroy(); parts.push(d); });
     q.on('end', () => {
       try {
-        const body = Buffer.concat(parts), k = slot(/^\/set\/(\w+)$/), c = slot(/^\/clear\/(\w+)$/);
+        KEY.need(root); const body = Buffer.concat(parts), k = slot(/^\/set\/(\w+)$/), c = slot(/^\/clear\/(\w+)$/);
         if (k) { if (body.length !== TEX[k].size) throw new Error('The picture arrived incomplete. Try again.'); paksDir(root); keep(root, k, body); put(root); }
         else if (c) { keep(root, c, null); put(root); }
         else if (p === '/open') { const got = open(body); paksDir(root); for (const x in TEX) keep(root, x, got[x]); put(root); }

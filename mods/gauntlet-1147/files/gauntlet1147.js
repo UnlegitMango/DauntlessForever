@@ -10,6 +10,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { spawn } = require('child_process');
 const HERE = __dirname;
+const KEY = require(fs.existsSync(path.join(HERE, 'key.cjs')) ? './key.cjs' : '../../key.cjs');
 const CONFIG = path.join(HERE, 'config.json');
 const MOUNT = '../../../Archon/Content/';
 const GAME = 'gamemodes/escalation/base_blueprints/', SPECS = GAME + 'gauntlet_mode_encounter_specs_s6', TUNING = GAME + 'gauntlet_mode_tuning_specs_s6';
@@ -324,6 +325,7 @@ function tidy(root, n, pid, every = 3000, quiet = 120000, keep = 0) {
 // its own to start with (see buildAll). That one stays until the next Gauntlet's or until the game is closed.
 function start(root) {
   if (forever()) return; try { sweep(root); } catch { }
+  if (!KEY.unlocked(root)) return console.log('Gauntlet mod: no key for this PC, so it does nothing');
   service(require(path.join(root, 'backend', 'modes1147.js')));
   try { const cfg = load(); if (cfg.enabled) { place(root, buildAll(cfg), '', true); console.log('Gauntlet mod: the game starts with your season; now on: season ' + cfg.season); } } catch (e) { console.log('Gauntlet mod: ' + e.message); }
 }
@@ -425,7 +427,7 @@ const forever = () => process.env.DF_VER === 'forever' || /[\\/]versions[\\/]for
 // b: the game's own request (POST /candidate/join). dest: where the backend sends it; its address is changed here.
 // p: the player who asks.
 function join(b, root, dest, p) {
-  if (forever() || !b || b.gameType !== 'GAUNTLET' || !dest || dest.city || !dest.url) return null;
+  if (forever() || !KEY.unlocked(root) || !b || b.gameType !== 'GAUNTLET' || !dest || dest.city || !dest.url) return null;
   const asked = Number((/\?GauntletLevel=(\d+)/.exec(dest.url) || [])[1]) || 0, cfg = load(), s = seasonOf(cfg), from = Math.floor(asked / PACK); let n = asked % PACK; if (!n) return null;
   const play = cfg.enabled ? cfg.play : 0;                                      // always this level, whatever was clicked
   if (from !== s || (play && play !== n)) {                                                             // the map still shows the season from before
