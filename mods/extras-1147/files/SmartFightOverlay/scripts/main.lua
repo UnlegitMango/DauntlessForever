@@ -614,7 +614,7 @@ function KillsJson()
     local Parts = {}
     for I, K in ipairs(Stats.KillList or {}) do
         if I > 12 then break end
-        local After = K.after and string.format("%.3f", K.after) or "null"
+        local After = K.after and string.format("%.3f", GameMs(K.after)) or "null"
         local At = K.after and string.format("%.3f", K.after - (K.added or 120)) or "null"
         table.insert(Parts, string.format('{"name":%s,"left":%s,"after":%s}', Json(K.name), At, After))
     end
@@ -1229,7 +1229,14 @@ else Log("Damage hook registration FAILED: " .. tostring(Err)) end
 NamedDeathVisit = nil      -- hunting grounds: the visit on which a named OnDeath signal came
 -- the game's own gauntlet time at the last kill: time limit minus countdown left
 -- show the countdown's time left as the final time, and hand it to the other copies
+-- whole milliseconds, cut off the way the game does it (its times are 32-bit floats), so that the final time here
+-- is the one on the game's own screens
+function GameMs(V)
+    local Good, Ms = pcall(function() return math.floor((string.unpack("<f", string.pack("<f", V * 1000)))) end)
+    return Good and (Ms / 1000) or V
+end
 local function SetGauntletFinal(V, How)
+    V = GameMs(V)
     Stats.FinalTime = V
     Log(string.format("Gauntlet final: %.3fs left on the countdown (%s)", V, How))
     pcall(WriteJson)
@@ -1511,7 +1518,7 @@ pcall(function()
         local Mine = Elapsed()
         StopClock("ArenaEnded")
         if type(F) == "number" and F > 0 then
-            Stats.FinalTime = F
+            Stats.FinalTime = GameMs(F)
             Log(string.format("Trial ended: game time %.3fs (meter had %.3fs)", F, Mine))
         end
         pcall(WriteJson)

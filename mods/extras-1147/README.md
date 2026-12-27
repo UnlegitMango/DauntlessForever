@@ -1,7 +1,8 @@
 # Mods tab (Dauntless 1.14.7)
 
-UE4SS mods with a switch each. They are other people's work, here as they came; only the option shown on the page is
-changed in them.
+UE4SS mods with a switch each. They are other people's work. TrialShield and InstaWipe are here as they came; only the
+option shown on the page is changed in them. SmartFightOverlay was changed: whole seconds until a gauntlet, escalation or
+Trial is over, then the exact time; the OBS page is always on and updated once a second.
 
 | Mod | What it does | Licence |
 |---|---|---|

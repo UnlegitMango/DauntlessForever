@@ -31,7 +31,6 @@ main{background:#0e141bd1;border-radius:12px;margin:28px auto}@media(max-width:1
 <h2>Behemoths</h2><p>Rounds 2 and 4 have two behemoths, which share the round's modifiers. Leave a round on "Game's choice" and the game rolls it as usual. "Random" is rolled anew for every run.</p><div id="rounds"></div>
 <h2>Amps</h2><p>After each round a station offers three amps and you take one. Choose what each station offers: fill all three slots, or set just one and leave the rest random.</p><div id="plan"></div>
 <label class="check"><input type="checkbox" id="best"> Always offer amps at their best rank</label>
-<label class="check"><input type="checkbox" id="names"> Keep the game's original amp names</label><p class="dim" id="renamed"></p>
 </main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save" hidden></button></div></footer>
 <script>
 const $=i=>document.getElementById(i),key=location.search;let S,C,cat;
@@ -90,9 +89,9 @@ function draw(){
   else{const b=choose(r.behemoths[1],groups([['','No second behemoth'],['random','Random']]),'Round '+(i+1)+' second behemoth',v=>r.behemoths[1]=v);b.disabled=!r.behemoths[0];d.append(b)}
   if(r.behemoths[0]&&!last)for(const k of[0,1])d.append(select(r.modifiers[k],[['',[['random',k<S.ROUND_MODIFIERS[i]?'Random modifier'+both:'No modifier (as usual)'],['','No modifier']].filter(([v])=>v||k<S.ROUND_MODIFIERS[i]||r.modifiers[k]==='')],...(mown.length?[['Normally in this heroic',mown]]:[]),['Other modifiers',mrest]],'Round '+(i+1)+' modifier '+(k+1),v=>r.modifiers[k]=v));
   return d}));
- $('on').checked=C.enabled;$('best').checked=C.amps.bestRank;$('names').checked=C.amps.originalNames;$('renamed').textContent='Without it: '+Object.values(cat.amps).filter(a=>a.renamed).map(a=>a.name+' is called '+a.renamed).join(', ')+'. Only the names change, and the game shows them from its next start.';plan();notes()}
+ $('on').checked=C.enabled;$('best').checked=C.amps.bestRank;plan();notes()}
 function plan(){
- const all=Object.entries(cat.amps).map(([k,a])=>[k,a.renamed&&!C.amps.originalNames?a.renamed+' ('+a.name+')':a.name,a.seasons.includes(C.heroic)]).sort(byName);
+ const all=Object.entries(cat.amps).map(([k,a])=>[k,a.name,a.seasons.includes(C.heroic)]).sort(byName);
  $('plan').replaceChildren(...C.amps.rounds.map((r,i)=>{
   const d=el('div',{className:'station'},el('b',{textContent:'After round '+(i+1)}));
   r.forEach((v,k)=>{
@@ -101,9 +100,9 @@ function plan(){
    if(v){const a=cat.amps[v];c.append(el('div',{className:'dim',textContent:a.desc}));if(a.needs)c.append(el('div',{className:'need',textContent:'Needs '+a.needs}))}
    d.append(c)});
   return d}))}
-$('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};$('names').onchange=e=>{C.amps.originalNames=e.target.checked;dirty()};$('best').onchange=e=>{C.amps.bestRank=e.target.checked;dirty()};
+$('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};$('best').onchange=e=>{C.amps.bestRank=e.target.checked;dirty()};
 $('reset').onclick=()=>{if(!confirm('Reset all choices here?'))return;C=structuredClone(S.defaults);dirty()};
-const done=()=>!C.enabled?'Saved. The mod is off.':S.status.needRestart?'Saved. Close the game and press Play again first.':'Saved. It counts from your next heroic; changed amp names show after a game restart.';
+const done=()=>!C.enabled?'Saved. The mod is off.':S.status.needRestart?'Saved. Close the game and press Play again first.':'Saved. It counts from your next heroic.';
 $('save').onclick=()=>{gen++;save()};
 $('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
 $('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};

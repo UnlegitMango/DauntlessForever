@@ -11,7 +11,7 @@ const KEYS = ['F1', 'F2', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'];   /
 // option: one line in one of the mod's files, changed in place
 const MODS = [
   { id: 'SmartFightOverlay', name: 'Smart Fight Overlay', about: 'Damage meter, fight timer, part health list and behemoth health bar on your screen.',
-    keys: 'Ctrl+Shift+E moves and sizes the windows, Ctrl+Shift+O opens its settings, F3 resets the meter. Play in borderless or windowed mode.',
+    keys: 'Ctrl+Shift+E moves and sizes the windows, Ctrl+Shift+O opens its settings, F3 resets the meter. Play in borderless or windowed mode. For a stream, add obs-meter.html from its folder in OBS as a Browser Source (Local file).',
     note: 'The launcher has a Boss Health Bar of its own, which shows as well. Turn that one off on the launcher\'s Mods page if you do not want two.' },
   { id: 'TrialShield', name: 'Trial Shield', about: 'You start a Trial with your shield already full, for the shield gear you wear: Skarn lantern, Frostwülf weapon, Conservation cell and Bastion.',
     option: { label: 'Shield at the start', file: 'settings.txt', line: /^(start_shield[ \t]*=[ \t]*)(\d+)/m, values: ['1350', '1475', '1600', '1700'], standard: '1700' } },

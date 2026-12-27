@@ -4,9 +4,11 @@
 - **Behemoth power:** 650 for every behemoth, unless you type another number.
 - Normal Trials are left as the game has them.
 - **Pick the modifiers:** keep this week's, or choose up to four, with or without self-revives.
-- **Timer with hundredths** (off until you tick it): 03:27.45 instead of 03:27 during a Trial. Counts from the next game
-  start. This is the TrialTimer1147 mod, built in; its own installer is not needed. If you did install that one, take it
-  out with its own `UNINSTALL.bat`, or the timer keeps its hundredths whatever you choose here.
+- **Times with milliseconds** (off until you tick it): the timer shows 03:27.45 instead of 03:27 during a Trial and the
+  exact time, 03:27.456, after the kill. The "time elapsed" overview and the Trial results after it show the exact time
+  too. A personal best from an earlier Trial keeps whole seconds, the game does not say more. Counts from the next game
+  start. Not yet seen in a running game. This is the TrialTimer1147 mod, built in; its own installer is not needed. If you did install that one, take it
+  out with its own `UNINSTALL.bat`, or the timer keeps showing hundredths whatever you choose here.
 
 Confirmed in a running game: the mod works and loads the picked behemoth. Known: with Agarus, the behemoth picture in the
 top right stayed empty (cause not found yet; the game's own data for it looks complete).
@@ -50,6 +52,6 @@ game is changed. A pak with the same choices is also there when the game starts,
 
 `files/tables.bin` holds the two unmodified 1.14.7 tables the paks are made from (`arena_hard_matchmaker_hunts_new`,
 `arena_elite_matchmaker_hunts_new`). `files/catalog.json` holds names and texts read from the game; `icons/` holds the
-behemoth pictures of the settings page. `files/timer.bin` holds the game's timer widget and
-the same widget with hundredths, made with `source/trial-timer-1147.cjs`. All of these belong to the game's owners. The code is AGPL-3.0-only, like the rest
+behemoth pictures of the settings page. `files/timer.bin` holds three
+of the game's widgets (the timer, the overview and the rows of the Trial results), as they are and with milliseconds, made with `source/trial-timer-1147.cjs`. All of these belong to the game's owners. The code is AGPL-3.0-only, like the rest
 of Dauntless Forever.

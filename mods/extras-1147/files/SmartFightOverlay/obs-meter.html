@@ -6,8 +6,8 @@
 <!--
   OBS: add a Browser Source, tick "Local file", pick this file.
   Set Width / Height to your screen size (for example 1920 x 1080) and fit the source to the canvas.
-  The meter, part list and health bar appear where they are on your screen, while the overlay's
-  "Show in OBS" setting is on (Ctrl+Shift+O). This page only reads data\obs.json (it holds the pictures).
+  The meter, part list and health bar appear where they are on your screen and are updated once a
+  second. This page only reads data\obs.json (it holds the pictures).
 -->
 <style>
   html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
@@ -29,7 +29,7 @@
   var screenW = 1920, screenH = 1080;
   var everRead = false, fails = 0;
   var clockEl = document.getElementById('clock');
-  var clock = null, lastShown = 0;      // the meter's clock: drawn here, 60 times a second
+  var clock = null, lastShown = 0, tick = 0;      // the meter's clock: drawn here, whole seconds until the final time
 
   function pad(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
   // the same text as the overlay's clock
@@ -43,8 +43,9 @@
   }
   function drawClock() {
     var m = imgs.meter;
+    var shown = 0;
     if (clock && m && m.el.style.display === 'block') {
-      var shown = clock.el;
+      shown = clock.el;
       if (clock.run) {
         shown = clock.el + (Date.now() - clock.at) / 1000;
         if (shown < lastShown && lastShown - shown < 1) shown = lastShown;     // never tick backwards by a hair
@@ -56,7 +57,8 @@
     } else if (clockEl.style.display !== 'none') {
       clockEl.style.display = 'none';
     }
-    requestAnimationFrame(drawClock);
+    clearTimeout(tick);
+    tick = setTimeout(drawClock, clock && clock.run ? 1005 - ((shown * 1000) % 1000) : 1000);      // right after the next full second
   }
   function setClock(w) {
     var c = w.clock;
@@ -89,7 +91,7 @@
   function hideAll() { for (var id in imgs) imgs[id].el.style.display = 'none'; clock = null; }
 
   function apply(d) {
-    if (!d || !d.on || !d.win || Date.now() - d.t > 3000) { hideAll(); return; }   // off, or the overlay stopped
+    if (!d || !d.on || !d.win || Date.now() - d.t > 4000) { hideAll(); return; }   // off, or the overlay stopped
     if (d.w > 0 && d.h > 0 && (d.w !== screenW || d.h !== screenH)) { screenW = d.w; screenH = d.h; fit(); }
     var seen = {};
     d.win.forEach(function (w) {
@@ -116,14 +118,13 @@
       .then(function (d) { everRead = true; fails = 0; show(''); apply(d); })
       .catch(function () {
         fails++;
-        if (fails > 10) hideAll();
-        if (!everRead && fails > 10) show('SmartFightOverlay: nothing to show yet. Turn on "Show in OBS" in the overlay settings (Ctrl+Shift+O). This page must be an OBS Browser Source with "Local file", in the mod folder.');
+        if (fails > 3) hideAll();
+        if (!everRead && fails > 3) show('SmartFightOverlay: nothing to show yet. Start the game with the overlay on. This page must be an OBS Browser Source with "Local file", in the mod folder.');
       })
-      .then(function () { setTimeout(poll, 50); });
+      .then(function () { drawClock(); setTimeout(poll, 1000); });
   }
   fit();
   poll();
-  requestAnimationFrame(drawClock);
 })();
 </script>
 </body>

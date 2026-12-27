@@ -283,10 +283,16 @@ function Fmt-Hp($n) {          # part health: 450k, 1.25m
     if ($n -lt 999500) { return ([math]::Round($n / 1000)).ToString('0', $inv) + 'k' }
     return ($n / 1000000).ToString('0.0#', $inv) + 'm'
 }
+# milliseconds show once a gauntlet, escalation or trial is over; until then every clock has whole seconds
+function Clock-Exact {
+    if ($script:mode -ne 'ended') { return $false }
+    return ($script:exact -or $script:modeName -eq 'trial' -or $script:modeName -eq 'escalation')
+}
 function Fmt-Clock($sec) {
     $tm = [long][math]::Round([double]$sec * 1000)
     if ($tm -lt 0) { $tm = 0 }
     $ts = [long][math]::Floor($tm / 1000)
+    if (-not (Clock-Exact)) { return ('{0}:{1:00}' -f [math]::Floor($ts / 60), ($ts % 60)) }
     return ('{0}:{1:00}.{2:000}' -f [math]::Floor($ts / 60), ($ts % 60), ($tm % 1000))
 }
 
@@ -861,12 +867,8 @@ function Show-SetPicker {
     $vt.HorizontalAlignment = 'Left'
     $vt.Add_MouseLeftButtonUp({ param($s2, $e2) try { Show-SetMode ([string]$s2.Tag) } catch { Write-Debug-Line ("settings page error: " + $_.Exception.Message) } })
     [void]$sp.Children.Add($vt)
-    $ob = New-Object System.Windows.Controls.CheckBox
+    $ob = New-SetText 'On stream: add obs-meter.html in OBS as a Browser Source (Local file).' '#7A8590' 11 $false
     $ob.Margin = New-Object System.Windows.Thickness 6, 14, 0, 0
-    $ob.IsChecked = (Obs-On)
-    $obl = New-SetText 'Show in OBS  (Browser Source: obs-meter.html)' '#E6EDF3' 0 $false; $obl.Margin = New-Object System.Windows.Thickness 6, 0, 0, 0
-    $ob.Content = $obl
-    $ob.Add_Click({ param($s2, $e2) $v = '0'; if ($s2.IsChecked) { $v = '1' }; Set-Setting 'obs' $v; Write-Debug-Line ("setting obs = " + $v) })
     [void]$sp.Children.Add($ob)
     $n = New-SetText 'Ctrl+Shift+O opens / closes this window.' '#7A8590' 11 $false
     $n.Margin = New-Object System.Windows.Thickness 6, 10, 0, 0
@@ -1378,7 +1380,7 @@ function Refresh-Data {
     }
 }
 
-# --- fast timer (every 0.03 s): only the clock and the DPS, pure arithmetic
+# --- fast timer (every 0.1 s): only the clock and the DPS, pure arithmetic
 $WhiteBrush = $conv.ConvertFromString('#FFFFFF')
 $StaleBrush = $conv.ConvertFromString('#808080')
 function Update-Clock {
@@ -1397,9 +1399,8 @@ function Update-Clock {
     $label = 'Time'
     if ($script:placeName) { $label = $script:placeName }
     elseif ($script:modeName -eq 'trial') { $label = 'Trial' }
-    # milliseconds: trials always, other modes once the game's own finish time is in
-    if ($script:modeName -eq 'trial' -or ($script:exact -and $script:mode -eq 'ended')) {
-        # trials: minutes, seconds and milliseconds, like the game's own trial time
+    if (Clock-Exact) {
+        # the final time: minutes, seconds and milliseconds
         $tm = [long][math]::Round($shown * 1000)
         $ts = [long][math]::Floor($tm / 1000)
         Set-Text $TimeText ('{0} {1:00}:{2:00}.{3:000}' -f $label, [math]::Floor($ts / 60), ($ts % 60), ($tm % 1000))
@@ -1432,7 +1433,7 @@ function Update-Clock {
 }
 
 $clockTimer = New-Object System.Windows.Threading.DispatcherTimer
-$clockTimer.Interval = [TimeSpan]::FromMilliseconds(30)
+$clockTimer.Interval = [TimeSpan]::FromMilliseconds(100)
 $clockTimer.Add_Tick({
     try { Update-Clock }
     catch {
@@ -1623,13 +1624,12 @@ function Set-Edit([bool]$on) {
 }
 $win.Add_Closed({ $timer.Stop(); $clockTimer.Stop(); $keyTimer.Stop(); try { $pwin.Close() } catch {}; try { $pwin2.Close() } catch {}; try { $bwin.Close() } catch {}; try { $lwin.Close() } catch {} })
 # an error in a click / key / wheel handler is written down instead of stopping the overlay
-# --- OBS: with "Show in OBS" on (settings window), data\obs.json holds a picture (PNG) of each visible
-#     window and where it is on the screen, up to 15 times a second (only when something changed, else
-#     once a second). obs-meter.html (an OBS Browser Source, Local file) puts them in place on the stream.
+# --- OBS: data\obs.json holds a picture (PNG) of each visible window and where it is on the screen, written
+#     once a second while a window shows. obs-meter.html (an OBS Browser Source, Local file) puts them in
+#     place on the stream. Always on, there is nothing to switch on.
 $ObsJson = Join-Path $MeterDir 'obs.json'
-$script:obsSeq = 0; $script:obsLast = @{}; $script:obsWasOn = $false; $script:obsDpi = 0.0
-$script:obsFails = 0; $script:obsSent = ''; $script:obsSentAt = [datetime]::MinValue
-function Obs-On { return ((Get-Setting 'obs') -eq '1') }
+$script:obsSeq = 0; $script:obsLast = @{}; $script:obsDpi = 0.0
+$script:obsFails = 0; $script:obsSent = ''
 function Obs-Write([string]$path, [byte[]]$bytes) {
     $tmp = $path + '.tmp'
     [System.IO.File]::WriteAllBytes($tmp, $bytes)
@@ -1654,7 +1654,7 @@ function Obs-Clock($el, [double]$dpi) {
     $label = 'Time'
     if ($script:placeName) { $label = $script:placeName }
     elseif ($script:modeName -eq 'trial') { $label = 'Trial' }
-    $ms = ($script:modeName -eq 'trial' -or ($script:exact -and $script:mode -eq 'ended'))
+    $ms = Clock-Exact
     $color = '#FFFFFF'; if ($TimeText.Foreground -eq $StaleBrush) { $color = '#808080' }
     $lbl = $label.Replace('\', '\\').Replace('"', '\"')
     return ('{"x":' + [math]::Round($pt.X * $dpi, 1).ToString($inv) + ',"y":' + [math]::Round($pt.Y * $dpi, 1).ToString($inv) +
@@ -1663,23 +1663,21 @@ function Obs-Clock($el, [double]$dpi) {
         ',"run":' + $(if ($run) { 'true' } else { 'false' }) + ',"el":' + $el0.ToString('0.###', $inv) + ',"at":' + $at + '}')
 }
 function Obs-Frame {
-    $on = Obs-On
-    if (-not $on -and -not $script:obsWasOn) { return }
-    $script:obsWasOn = $on
     if ($script:obsDpi -le 0) {
         try { $src = [System.Windows.PresentationSource]::FromVisual($win); if ($src) { $script:obsDpi = $src.CompositionTarget.TransformToDevice.M11 } } catch {}
     }
     $dpi = $script:obsDpi; if ($dpi -le 0) { $dpi = 1.0 }
     $inv = [System.Globalization.CultureInfo]::InvariantCulture
-    $parts = @(); $look = @()
+    $parts = @(); $look = @(); $any = $false
     foreach ($e in @(@{ id = 'meter'; w = $win }, @{ id = 'parts'; w = $pwin }, @{ id = 'parts2'; w = $pwin2 }, @{ id = 'boss'; w = $bwin })) {
         $w = $e.w; $el = $w.Content
-        $vis = $on -and -not $script:editing -and $w.IsVisible -and $el -and $el.ActualWidth -gt 0 -and $el.ActualHeight -gt 0
+        $vis = -not $script:editing -and $w.IsVisible -and $el -and $el.ActualWidth -gt 0 -and $el.ActualHeight -gt 0
         $img = ''; $ver = 0; $clock = 'null'
         if ($vis) {
+            $any = $true
             $pw = [int][math]::Ceiling($el.ActualWidth * $dpi); $ph = [int][math]::Ceiling($el.ActualHeight * $dpi)
             $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap $pw, $ph, (96 * $dpi), (96 * $dpi), ([System.Windows.Media.PixelFormats]::Pbgra32)
-            # the meter's clock is drawn by the page itself (smooth, 60 times a second): leave it out of the picture
+            # the meter's clock is drawn by the page itself, so it never skips a second: leave it out of the picture
             $hideClock = ($e.id -eq 'meter' -and $TimeText.IsVisible)
             if ($hideClock) {
                 $clock = Obs-Clock $el $dpi
@@ -1700,17 +1698,17 @@ function Obs-Frame {
         $parts += ('{"id":"' + $e.id + '","on":' + $(if ($vis) { 'true' } else { 'false' }) + ',"x":' + $x + ',"y":' + $y + ',"v":' + $ver + ',"clock":' + $clock + ',"img":"' + $img + '"}')
     }
     $sw = [math]::Round([System.Windows.SystemParameters]::PrimaryScreenWidth * $dpi); $sh = [math]::Round([System.Windows.SystemParameters]::PrimaryScreenHeight * $dpi)
-    # write when something changed; otherwise once a second (the page hides everything after 3 s without news)
-    $lk = "$on $sw $sh " + ($look -join '|')
+    # with nothing on the screen it is written once, then no more until something shows again
+    $lk = "$sw $sh " + ($look -join '|')
+    if (-not $any -and $lk -eq $script:obsSent) { return }
     $now = [datetime]::UtcNow
-    if ($lk -eq $script:obsSent -and ($now - $script:obsSentAt).TotalMilliseconds -lt 1000) { return }
     $t = [long](($now - [datetime]'1970-01-01').TotalMilliseconds)
-    $json = '{"t":' + $t + ',"on":' + $(if ($on) { 'true' } else { 'false' }) + ',"w":' + $sw + ',"h":' + $sh + ',"win":[' + ($parts -join ',') + ']}'
-    try { Obs-Write $ObsJson ([System.Text.Encoding]::UTF8.GetBytes($json)); $script:obsFails = 0; $script:obsSent = $lk; $script:obsSentAt = $now }
+    $json = '{"t":' + $t + ',"on":true,"w":' + $sw + ',"h":' + $sh + ',"win":[' + ($parts -join ',') + ']}'
+    try { Obs-Write $ObsJson ([System.Text.Encoding]::UTF8.GetBytes($json)); $script:obsFails = 0; $script:obsSent = $lk }
     catch { if ($script:obsFails++ -eq 0) { Write-Debug-Line ("OBS file error: " + $_.Exception.Message) } }
 }
 $obsTimer = New-Object System.Windows.Threading.DispatcherTimer
-$obsTimer.Interval = [TimeSpan]::FromMilliseconds(66)
+$obsTimer.Interval = [TimeSpan]::FromMilliseconds(1000)
 $obsTimer.Add_Tick({ try { Obs-Frame } catch { if ($script:obsFails++ -eq 0) { Write-Debug-Line ("OBS error: " + $_.Exception.Message + " @ line " + $_.InvocationInfo.ScriptLineNumber) } } })
 try {
     [System.Windows.Threading.Dispatcher]::CurrentDispatcher.Add_UnhandledException({
@@ -1719,13 +1717,13 @@ try {
         $e.Handled = $true
     })
 } catch {}
-Write-Debug-Line "overlay v3.3 started (game pid $GamePid)"
+Write-Debug-Line "overlay v3.3 (Dauntless mods 2) started (game pid $GamePid)"
 try { Refresh } catch { Write-Debug-Line "Refresh error: $($_.Exception.Message) @ line $($_.InvocationInfo.ScriptLineNumber)" }
 try { Update-Clock } catch {}
 $timer.Start()
 $clockTimer.Start()
 $obsTimer.Start()
-$win.Add_Closed({ $obsTimer.Stop(); if ($script:obsWasOn) { try { Obs-Write $ObsJson ([System.Text.Encoding]::UTF8.GetBytes('{"t":0,"on":false,"win":[]}')) } catch {} }; $win.Dispatcher.InvokeShutdown() })
+$win.Add_Closed({ $obsTimer.Stop(); try { Obs-Write $ObsJson ([System.Text.Encoding]::UTF8.GetBytes('{"t":0,"on":false,"win":[]}')) } catch {}; $win.Dispatcher.InvokeShutdown() })
 [void](New-Object System.Windows.Interop.WindowInteropHelper($win)).EnsureHandle()   # hidden until a hunt starts
 [System.Windows.Threading.Dispatcher]::Run()
 Write-Debug-Line "overlay stopped (its window was closed)"

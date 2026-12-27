@@ -153,8 +153,7 @@ function build(cfg, id) {
 }
 // For the game itself: it looks the list at the top of the screen and the Trials screen up in its own copy of the tables,
 // which it loads once, at its start. Every Trial of a difficulty gets the choices, because any of them can be on offer.
-// The Trials timer with hundredths is a piece of the game's screen (see source/trial-timer-1147.cjs), so it is only here.
-const TIMER = 'UI/HUD/Arena/arena_timer_bpw', MODLIST = 'UI/HUD/Arena/w_hud_modifier_list';
+const MODLIST = 'UI/HUD/Arena/w_hud_modifier_list';
 function buildAll(cfg) {
   const f = tables(), files = [];
   for (const tier of TIERS) {
@@ -162,9 +161,14 @@ function buildAll(cfg) {
     const n = tableOf(tier), t = new Table(f[n + '.uasset'], f[n + '.uexp']); for (const row of t.rows.values()) patch(t, row, cfg[tier]);
     const o = t.bytes(); files.push([n + '.uasset', o.ua], [n + '.uexp', o.ue]);
   }
-  { const w = tables('modlist.bin'); files.push([MODLIST + '.uasset', w['patched.uasset']], [MODLIST + '.uexp', w['patched.uexp']]); }
-  if (cfg.timer) { const w = tables('timer.bin'); files.push([TIMER + '.uasset', w.patched], [TIMER + '.uexp', w[TIMER + '.uexp']]); }
-  return files;
+  return files.concat(screens(cfg));
+}
+// The changed pieces of the game's screen: the modifier list, and the times with milliseconds (three screens, see
+// source/trial-timer-1147.cjs). Later paks carry them too, so they never bring the game's own ones back.
+function screens(cfg) {
+  const w = tables('modlist.bin'), out = [[MODLIST + '.uasset', w['patched.uasset']], [MODLIST + '.uexp', w['patched.uexp']]];
+  if (cfg.timer) for (const [n, d] of Object.entries(tables('timer.bin'))) if (n.startsWith('patched/')) out.push([n.slice(8), d]);
+  return out;
 }
 // The hunt server gives a behemoth the Trial's power only if the name in the table is the one the behemoth itself reports.
 // Most Heroic versions report another one (catalog: reports) and would fight with some power of their own, so the server's
@@ -206,7 +210,7 @@ function place(root, files, key = '', hold = false) {
   const dir = paksDir(root), old = mine(dir), top = old[old.length - 1];
   if (key && now && now.key === key && Date.now() - now.at < 60000 && top && top.name === now.name) return now;
   if (!files.length && (!top || top.off)) return null;
-  const all = new Map(old.length ? originals() : []); for (const [n, d] of files) all.set(n, d);
+  const all = new Map(old.length ? [...originals(), ...(files.length ? screens(load()) : [])] : []); for (const [n, d] of files) all.set(n, d);
   let used = 0; try { used = Number(fs.readFileSync(TIDY, 'utf8')) || 0; } catch { }   // a helper of the session before may still be at it: go above its number
   const n = last = Math.max(last, used, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
   try { fs.writeFileSync(f + '.tmp', makePak([...all])); fs.renameSync(f + '.tmp', f); } catch (e) { fs.rmSync(f + '.tmp', { force: true }); throw new Error('the game\'s Paks folder cannot be written: ' + e.code); }

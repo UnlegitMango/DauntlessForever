@@ -7,7 +7,7 @@ A damage meter, fight timer, part health list and Behemoth health bar for Dauntl
 - **Damage meter.** Damage and DPS for each player, with optional Stagger, Part, Wound and Crit % columns.
   - In the hunting grounds the meter counts one Behemoth at a time. It starts when the game puts you in combat with a Behemoth and resets for the next one.
   - Trials, gauntlets and escalations count the whole run.
-- **Fight / hunt timer.**
+- **Fight / hunt timer**, in whole seconds. When a gauntlet, gauntlet with Vitality, escalation or trial is over, it shows the final time with milliseconds. The gauntlet's kill list does the same.
 - **Part health list.** Health of each part of the Behemoth you fight. Parts can be hidden; this is saved for each Behemoth and applies in every game mode. With two Behemoths at once (escalations, hunting grounds), the second one gets its own list, on the left of the screen a little below the middle. In edit mode it can be moved like the other windows (saved per game mode); it uses the part list's size.
 - **Behemoth health bar.** The bar colour can be changed, and the health left can be shown in %.
 
@@ -61,15 +61,14 @@ Optional files you can add to the mod folder:
 
 ## Showing it on stream (OBS)
 
-1. Open the overlay settings with Ctrl+Shift+O and tick **Show in OBS**.
-2. In OBS, add a **Browser Source**. Tick **Local file** and click **Browse**, then pick `obs-meter.html` in the `SmartFightOverlay` mod folder.
-3. Set the source's **Width** and **Height** to your screen size (for example 1920 and 1080), then fit it over your canvas (right-click the source, Transform, Fit to screen).
+There is nothing to switch on in the overlay.
 
-The meter, part list and health bar then appear on stream where they are on your screen, also with Game Capture. They show and hide exactly as on screen and are left out while edit mode is on. To use only one of them, crop the source (Alt + drag its edges).
+1. In OBS, add a **Browser Source**. Tick **Local file** and click **Browse**, then pick `obs-meter.html` in the `SmartFightOverlay` mod folder.
+2. Set the source's **Width** and **Height** to your screen size (for example 1920 and 1080), then fit it over your canvas (right-click the source, Transform, Fit to screen).
 
-The meter's clock is drawn by the page itself, so it runs as smoothly on stream as on screen; the rest updates up to 15 times a second.
+The meter, part list and health bar then appear on stream where they are on your screen, also with Game Capture. They show and hide as on screen and are left out while edit mode is on. To use only one of them, crop the source (Alt + drag its edges).
 
-With Show in OBS on, the overlay writes `data\obs.json` (the three windows as pictures, and where they are) up to 15 times a second while they change, otherwise once a second. With it off (the default), it writes nothing. Files `obs-*.png` left by v2.8 / v2.9 can be deleted.
+Everything on stream is updated once a second. While a window shows, the overlay writes `data\obs.json` (the windows as pictures, and where they are) once a second; with nothing on the screen it writes nothing. Files `obs-*.png` left by v2.8 / v2.9 can be deleted.
 
 ## Controls
 
