@@ -675,6 +675,12 @@ OpenWorld = { hunting = true, escalation = true, hunt = true }
 -- leaving the map (loading screen): the part list and health bar are cleared right away
 -- (the dead Behemoths stay in DeadKeys until the next map, so they cannot come back meanwhile)
 function PartsLeaving() BossNow, BossHeld = nil, nil; PartsJsonText = "[]"; BossJsonText = "null" end
+-- a Trial starts again on the same map (Trial Restart). The game says so a moment before the old Behemoth is gone, so
+-- that one is passed over until it has disappeared or the new one is there: its part list must not stay for the next try.
+local LastObj, OldObj = nil, nil
+function PartsRestart() PartsLeaving(); PartBreakEvents = {}; OldObj = LastObj end
+-- the fight begins: a list still held is from the try before
+function PartsFightStart() BossHeld = nil end
 -- one break of a part (a part that hit 0 and refilled, or was cut off, counts once)
 function MarkBreak(P, Now, Why)
     if P.broken and P.lastBreakAt and Now - P.lastBreakAt < 4 then return end
@@ -709,7 +715,9 @@ function PickUpBossParts()
     local Now = os.clock()
     if BossVisit ~= Visit then BossVisit, BossNow, BossHeld = Visit, nil, nil end
     local Obj = J:match('"obj":"(.-)"')
-    local Live = Obj and Obj ~= "" and not DeadKeys[Obj]
+    LastObj = Obj
+    if OldObj and Obj ~= OldObj then OldObj = nil end
+    local Live = Obj and Obj ~= "" and Obj ~= OldObj and not DeadKeys[Obj]
     if BossNow and (not Live or BossNow.key ~= Obj) then
         BossHeld = BossNow; BossHeld.gone = Now; BossNow = nil          -- dead (or another one is nearer)
         BossHeld.dead = not Live or DeadKeys[BossHeld.key] == true
@@ -805,7 +813,7 @@ function PickUpBossParts()
             local BehName = BehemothNameOf(L.key)
             for _, Name in ipairs(L.order) do
                 local P = L[Name]
-                if #Out < 16 then
+                if #Out < 24 then                                         -- two lists of 12, dfparts.dll's limit
                     table.insert(Out, string.format('{"beh":%s,"name":%s,"cur":%.0f,"max":%.0f,"broken":%s,"breaks":%d}',
                         Json(BehName), Json(Name), P.broken and 0 or (P.cur or 0), P.max or 0, tostring(P.broken == true), P.breaks or 0))
                 end
@@ -1491,10 +1499,10 @@ pcall(function()
         end
         -- back to "not started" on the same map: the Trial was restarted (Trial Restart, F6). The meter, its clock and
         -- the part list start empty, and stay hidden until you have landed again.
+        if N == 1 and Kind == "trial" then pcall(PartsRestart) end
+        if N == 2 or N == 3 then pcall(PartsFightStart) end
         if N == 1 and Stats.Mode == "trial" and (Stats.FirstHit or Stats.FinalTime) then
             Reset()
-            PartsLeaving()
-            PartBreakEvents = {}
             Controlled, LandedAt = false, nil
             Log(string.format("Fight #%d: the trial was restarted, timer starts with the countdown", FightNo))
             pcall(WriteJson)
@@ -1736,10 +1744,26 @@ function UpdateFiles()
     pcall(WriteJson)
 end
 
+-- between two full updates: only the Behemoth's health and parts, and only when they changed
+local BossTextSeen = nil
+function UpdateBoss()
+    if Role ~= "client" or not CurrentMap or Kind == "hub" then return end
+    local F = io.open(BossPartsPath, "r")
+    if not F then return end
+    F:read("*l")
+    local J = F:read("*l")
+    F:close()
+    if not J or J == BossTextSeen then return end
+    BossTextSeen = J
+    pcall(PickUpBossParts)
+    pcall(WriteJson)
+end
+
 -- party list and file writer: on the game thread from the Slayers' tick (ExecuteInGameThread
 -- does not run in this game). The class loads with the first map, so keep trying until then.
 local TickHooked = false
 local FilesAt = -1
+local BossAt = -1
 pcall(function()
     LoopAsync(1000, function()
         if TickHooked then return true end
@@ -1749,7 +1773,8 @@ pcall(function()
                 pcall(ReadLevelEarly)
                 pcall(CombatProbe)
                 local Now = os.clock()
-                if Now - FilesAt >= 0.25 or Now < FilesAt then FilesAt = Now; pcall(UpdateFiles) end
+                if Now - FilesAt >= 0.25 or Now < FilesAt then FilesAt = Now; BossAt = Now; pcall(UpdateFiles)
+                elseif Now - BossAt >= 0.1 then BossAt = Now; pcall(UpdateBoss) end
             end)
             TickHooked = true
             Log("Party reader and file updater started")

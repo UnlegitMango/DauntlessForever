@@ -1289,7 +1289,7 @@ function Refresh-Data {
     $plines = @(); $plines2 = @()
     $script:partBehNow2 = ''; $script:partNamesNow2 = @()
     $script:partsMode = [string]$d.mode
-    $live = @(); if ($d.parts) { $live = @($d.parts) }
+    $live = @(); if ($d.parts) { $live = @($d.parts) } elseif ($mine -and $mine.d.parts) { $live = @($mine.d.parts) }   # only your game's copy reads the parts
     if ($d.mode -eq 'trial') {
         # trials: the live parts, or (on the platform, before the Behemoth is near) the last trial's parts,
         # so you can choose before the fight. Hidden parts are saved per Behemoth: retries keep them.
@@ -1469,10 +1469,19 @@ $clockTimer.Add_Tick({
 })
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer
-$timer.Interval = [TimeSpan]::FromMilliseconds(250)
+$timer.Interval = [TimeSpan]::FromMilliseconds(100)      # was 250: the health bar came late
 $script:errSeen = @{}
+$script:refreshAt = [datetime]::MinValue; $script:refreshSeen = 0L
+# new numbers are drawn at once; with nothing new the windows are looked after four times a second, as before
+function Refresh-Due {
+    $now = [datetime]::UtcNow; $newest = 0L
+    try { foreach ($f in [System.IO.Directory]::GetFiles($MeterDir, 'meter-*.json')) { $t = [System.IO.File]::GetLastWriteTimeUtc($f).Ticks; if ($t -gt $newest) { $newest = $t } } } catch {}
+    if ($newest -eq $script:refreshSeen -and [math]::Abs(($now - $script:refreshAt).TotalMilliseconds) -lt 240) { return $false }
+    $script:refreshSeen = $newest; $script:refreshAt = $now
+    return $true
+}
 $timer.Add_Tick({
-    try { Refresh }
+    try { if (Refresh-Due) { Refresh } }
     catch {
         # write each different error once to meter-debug.txt (errors were hidden before)
         $msg = "$($_.Exception.Message) @ line $($_.InvocationInfo.ScriptLineNumber)"
