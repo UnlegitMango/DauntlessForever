@@ -27,7 +27,10 @@
     if (typed !== undefined && !o.video) throw new Error('Add the YouTube link of the run.');
     return o;
   }
+  // Slayers who are known under more than one name: small letters -> the name that shows, the one of the old times.
+  const SAME = new Map(['piccologiuseppi\\efpqrgiuse01', 'piccologiuseppi', 'efpqrgiuse01', 'ef_pqrgiuse01'].map((n) => [n, 'EF_pqrgiuse01']));
+  const known = (r) => { for (const p of r.players) p.name = SAME.get(p.name.toLowerCase()) || p.name; return r; };
   // What the sheet gives out; a row that was edited into something else is left out.
-  const list = (S, j) => { const l = []; for (const r of Array.isArray(j.runs) ? j.runs : []) if (r && !r.custom) try { l.push({ ...clean(S, r), date: /^\d{4}-\d\d-\d\d/.test(r.date) ? r.date.slice(0, 10) : '' }); } catch { } return l; };
+  const list = (S, j) => { const l = []; for (const r of Array.isArray(j.runs) ? j.runs : []) if (r && !r.custom) try { l.push({ ...known(clean(S, r)), date: /^\d{4}-\d\d-\d\d/.test(r.date) ? r.date.slice(0, 10) : '' }); } catch { } return l; };
   Object.assign(out, { str, video, clean, list });
 })(typeof module === 'object' ? module.exports : (window.RUN = {}));
