@@ -338,7 +338,8 @@ const ok = (payload) => ({ status: 200, json: { code: null, message: 'OK', paylo
 const saved = (p, s) => (p && p.mega1147 && p.mega1147.gauntlet1147 && p.mega1147.gauntlet1147[seasonId(s)]) || { completed: [], highest: 0 };
 const access = (cfg, p, s) => {
   const m = saved(p, s), open = Math.max(cfg.enabled ? cfg.unlock : 1, s === OWN ? cfg.levels.length : 1);
-  return Math.max(m.highest + 1, open, open > 1 ? Math.max(0, ...m.completed) + 1 : 1);
+  const n = Math.max(m.highest + 1, open, open > 1 ? Math.max(0, ...m.completed) + 1 : 1);
+  return s === OWN ? n : Math.min(n, countOf(s));                              // the map cannot show a level the season does not have
 };
 function service(m) {
   if (m.gauntletMod1147) return; m.gauntletMod1147 = true;
@@ -346,7 +347,11 @@ function service(m) {
   // Only season 5 passes the backend's own check of the level number, so the real one goes into the address afterwards.
   m.destination = (b) => {
     if (!b || b.gameMode !== 'ISLAND' || b.gameType !== 'GAUNTLET') return own.destination(b);
-    const n = b.gauntlet_level, s = Math.floor(n / PACK); if (!Number.isSafeInteger(n) || s < 1 || s > OWN || !(n % PACK)) return own.destination(b);
+    const n = b.gauntlet_level, s = Math.floor(n / PACK); if (!Number.isSafeInteger(n) || s < 1 || s > OWN || !(n % PACK)) {
+      // The game sometimes asks without a usable level (the map had none selected). The backend would refuse that and the
+      // queue would be cancelled; join() below picks the level instead.
+      b.gauntletAsked1147 = String(n).slice(0, 20); b.gauntlet_level = seasonOf(load()) * PACK + 1; return m.destination(b);
+    }
     const d = own.destination({ ...b, gauntlet_level: LAST * PACK + n % PACK }); if (d && d.url) { d.url = d.url.replace(/\?GauntletLevel=\d+/, '?GauntletLevel=' + n); d.label = 'ISLAND/GAUNTLET ' + n; } return d;
   };
   m.create = (ctx) => { const next = own.create(ctx); return { ...next, handle: (c) => (c.service === 'gauntlet' && answer(ctx, c)) || next.handle(c) }; };
@@ -429,11 +434,13 @@ const forever = () => process.env.DF_VER === 'forever' || /[\\/]versions[\\/]for
 function join(b, root, dest, p) {
   if (forever() || !KEY.unlocked(root) || !b || b.gameType !== 'GAUNTLET' || !dest || dest.city || !dest.url) return null;
   const asked = Number((/\?GauntletLevel=(\d+)/.exec(dest.url) || [])[1]) || 0, cfg = load(), s = seasonOf(cfg), from = Math.floor(asked / PACK); let n = asked % PACK; if (!n) return null;
-  const play = cfg.enabled ? cfg.play : 0;                                      // always this level, whatever was clicked
-  if (from !== s || (play && play !== n)) {                                                             // the map still shows the season from before
-    n = play || Math.min(n, access(cfg, p, s)); b.gauntlet_level = s * PACK + n; dest.url = dest.url.replace(/\?GauntletLevel=\d+/, '?GauntletLevel=' + b.gauntlet_level); dest.label = 'ISLAND/GAUNTLET ' + b.gauntlet_level;
+  const play = cfg.enabled ? cfg.play : 0, none = b.gauntletAsked1147;          // play: always this level, whatever was clicked
+  if (none !== undefined) console.log(`Gauntlet mod: the game asked for level "${none}", which does not exist; the level is picked here`);
+  // none: no level asked for, so the highest open one. from: the map still shows the season from before.
+  if (none !== undefined || from !== s || (play && play !== n) || (s !== OWN && n > countOf(s))) {
+    n = play || Math.min(none !== undefined ? Infinity : n, access(cfg, p, s)); b.gauntlet_level = s * PACK + n; dest.url = dest.url.replace(/\?GauntletLevel=\d+/, '?GauntletLevel=' + b.gauntlet_level); dest.label = 'ISLAND/GAUNTLET ' + b.gauntlet_level;
   }
-  const e = { at: new Date().toISOString(), season: s, level: n };
+  const e = { at: new Date().toISOString(), season: s, level: n }; if (none !== undefined) e.unusable = none;
   const l = playedAt(cfg, s, n);
   if (!l) {
     following++; if (from !== s) e.asked = from; if (!cfg.enabled) e.skipped = 'the mod is switched off';

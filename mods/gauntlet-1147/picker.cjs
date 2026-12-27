@@ -70,18 +70,20 @@ function report(root, dir = __dirname) {
   for (const n of [...MOD_FILES, 'config.json']) add(`${n}: ${stat(path.join(modDir(root), n))}`);
   add('config: ' + JSON.stringify(readConfig(root))); add('last hunts: ' + JSON.stringify(lastHunts(root), null, 1));
   try { const d = GAUNTLET.paksDir(root); add('paks in the game folder: ' + fs.readdirSync(d).filter((n) => /\.(pak|tmp)$|^~/i.test(n) && !/^Archon_/.test(n)).map((n) => n + ' ' + stat(path.join(d, n))).join('; ')); } catch (e) { add('Paks folder: ' + e.message); }
-  const pick = (f, re, max) => { const l = GAUNTLET.readLog(f, 3e7).split(/\r?\n/).filter((x) => re.test(x)); add(`\n== ${path.basename(path.dirname(f))}/${path.basename(f)} (${stat(f)}), ${l.length} matching lines`); l.slice(0, max).forEach((x) => add(x.slice(0, 400))); };
+  const pick = (f, re, max) => { const l = GAUNTLET.readLog(f, 3e7).split(/\r?\n/).filter((x) => re.test(x)); add(`\n== ${path.basename(path.dirname(f))}/${path.basename(f)} (${stat(f)}), ${l.length} matching lines`); (max < 0 ? l.slice(max) : l.slice(0, max)).forEach((x) => add(x.slice(0, 400))); };
   const logs = path.join(root, 'logs'), dirs = [logs]; try { dirs.push(...fs.readdirSync(logs).filter((n) => /^server_run_/.test(n)).sort().slice(-4).map((n) => path.join(logs, n))); } catch { }
-  pick(path.join(logs, 'recorder.out.log'), /Gauntlet|candidate\/join/i, 60);
+  pick(path.join(logs, 'recorder.out.log'), /Gauntlet mod:|candidate\/(join|leave)|DELETE +\/candidate|HUNT SERVER|handler error/i, -200);
+  pick(path.join(logs, 'party.log'), /./, -60);   // who was in a party and who followed the leader; accounts only, no names
   pick(path.join(logs, 'recorder.err.log'), /./, 30);
-  // Every hunt server of the last sessions: what matters from its log, then its last lines as they are (a crash shows there).
+  // The newest hunt servers (each has its own numbered log, some of them from weeks ago): what matters from its log, then its last lines as they are (a crash shows there).
   const noise = /Font|LogSlate|Catalog|LogPhoenix|Inventory|HuntPass|voip_|CDO Constructor|MLSDK|DeviceProfile|ChromaSDK|InteractionAbility|PlayerJourney|has not had the objective class/;
   const tail = (f, n) => { const l = GAUNTLET.readLog(f, 3e7).split(/\r?\n/).filter(Boolean); add(`-- last lines of ${path.basename(f)} (${stat(f)}, ${l.length} lines)`); l.slice(-n).forEach((x) => add(x.slice(0, 400))); };
   for (const d of dirs) {
     let l = []; try { l = fs.readdirSync(d); } catch { }
-    for (const n of l.filter((x) => /^place\d+_engine\.log$/.test(x)).sort()) {
+    const when = (x) => { try { return fs.statSync(path.join(d, x)).mtimeMs; } catch { return 0; } };
+    for (const n of l.filter((x) => /^place\d+_engine\.log$/.test(x)).sort((a, b) => when(b) - when(a)).slice(0, 6)) {
       const f = path.join(d, n), k = n.replace('_engine.log', '');
-      pick(f, { test: (x) => !noise.test(x) && /^(?!.*Archon_\w+-WindowsClient).*(Mounting pak file|Gauntlet(Off)?1147|gauntlet|MonsterClass|HuntSystem|Behemoth|Login request|Join succeeded|Fatal|Critical|Assert|Ensure|\[(Error|Warning)\]|: (Error|Warning):)/i.test(x) }, 60);
+      pick(f, { test: (x) => !noise.test(x) && /^(?!.*Archon_\w+-WindowsClient).*(Mounting pak file|Gauntlet(Off)?1147|gauntlet|MonsterClass|HuntSystem|Behemoth|Login request|Join request|Join succeeded|NotifyAccepting|Connection (Timed|Closed)|UNetConnection::Close|PreLogin|Fatal|Critical|Assert|Ensure|\[(Error|Warning)\]|: (Error|Warning):)/i.test(x) }, 60);
       tail(f, 40);
       for (const o of [k + '_loader.log', k + '_engine_err.log']) if (l.includes(o)) tail(path.join(d, o), 40);
     }
@@ -90,7 +92,7 @@ function report(root, dir = __dirname) {
   let ll = []; try { ll = fs.readdirSync(path.join(root, '..', '..')).filter((n) => /\.log$/.test(n)); } catch { }
   for (const n of ll) pick(path.join(root, '..', '..', n), /1\.14\.7.*(server files|package)|\bkeep server files|package.*checked/i, 40);
   let t = out.join('\r\n'); for (const n of [process.env.USERNAME, process.env.COMPUTERNAME]) if (n && n.length > 1) t = t.split(n).join('XXXX');
-  t = t.replace(/\b[A-Z0-9]{26}\b/g, 'ACCOUNT').replace(/([?&]Name=)[^?&\s]*/gi, '$1XXXX');
+  const who = []; t = t.replace(/\b[A-Z0-9]{26}\b/g, (x) => { if (!who.includes(x)) who.push(x); return 'ACCOUNT' + (who.indexOf(x) + 1); }).replace(/([?&]Name=)[^?&\s]*/gi, '$1XXXX');
   t = t.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]*/g, 'TOKEN').replace(/([\\/]Users[\\/])[^\\/]+/gi, '$1XXXX');
   const f = path.join(dir, 'GAUNTLET REPORT.txt'); fs.writeFileSync(f, t); return f;
 }
