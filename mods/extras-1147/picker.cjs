@@ -5,7 +5,6 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { execFile } = require('child_process');
-const KEY = require('../key.cjs');
 const FILES = path.join(__dirname, 'files'), MARKER = 'dauntless-mods.txt';
 const KEYS = ['F1', 'F2', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'];   // F3 resets the damage meter
 // option: one line in one of the mod's files, changed in place
@@ -97,7 +96,7 @@ function put(folder, m, value) {
   for (const r of walk(path.join(FILES, m.id))) { const b = fs.readFileSync(path.join(FILES, m.id, r)); writeIf(path.join(to, r), o && r === o.file ? set(b) : b); }
 }
 async function apply(root, raw) {
-  KEY.need(root); const before = await state(root), was = ramOf(root), ram = raw && typeof raw.ram === 'boolean' ? raw.ram : !!was;
+  const before = await state(root), was = ramOf(root), ram = raw && typeof raw.ram === 'boolean' ? raw.ram : !!was;
   if (ram && !was) ramOn(root, before.choices[OVERLAY].on); if (!ram && was) ramOff(root);
   const want = MODS.map((m) => { const c = (raw && raw[m.id]) || {}, o = m.option; return { m, on: m.id === OVERLAY && ram ? false : m.id === OVERLAY && was && !ram ? !!was.overlay : c.on === true, value: o && o.values.includes(c.value) ? c.value : o ? o.standard : '' }; });
   if (want.some((w) => w.on)) {

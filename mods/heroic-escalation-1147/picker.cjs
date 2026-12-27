@@ -7,7 +7,6 @@
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
 const { spawn } = require('child_process');
 const FILES = path.join(__dirname, 'files');
-const KEY_FILE = path.join(__dirname, '..', 'key.cjs'), KEY = require(KEY_FILE);
 const MOD_FILES = ['heroic1147.js', 'catalog.json', 'tables.bin'];
 const HEROIC = require(path.join(FILES, 'heroic1147.js'));
 const MARK = 'HEROIC-ESCALATION-1147';
@@ -33,7 +32,7 @@ const same = (a, b) => { try { return fs.readFileSync(a).equals(fs.readFileSync(
 function hooked(root) { return fs.readFileSync(recorderOf(root), 'utf8').includes(MARK); }
 // Puts the mod's files and its two backend lines in place. Returns true when the running backend must be restarted.
 function install(root) {
-  KEY.need(root); const f = recorderOf(root), t = fs.readFileSync(f, 'utf8'); let changed = false;
+  const f = recorderOf(root), t = fs.readFileSync(f, 'utf8'); let changed = false;
   const plain = unhook(t), nl = plain.includes('\r\n') ? '\r\n' : '\n';
   if ((plain.match(ANCHOR) || []).length !== 1 || (plain.match(START_ANCHOR) || []).length !== 1) throw new Error('This version of the server files is not known to the mod (backend\\recorder-1147.js looks different). Nothing was changed.');
   const want = plain.replace(ANCHOR, (line, pad) => pad + HOOK + nl + line).replace(START_ANCHOR, (line) => START_HOOK + nl + line);
@@ -41,7 +40,7 @@ function install(root) {
   const there = t.split(/\r?\n/).filter((l) => l.includes(MARK)).map((l) => l.trim());
   if (there.length !== 2 || there[0] !== START_HOOK || there[1] !== HOOK) { writeSafe(f, want); changed = true; }
   fs.mkdirSync(modDir(root), { recursive: true });
-  for (const n of [...MOD_FILES, 'key.cjs']) { const s = n === 'key.cjs' ? KEY_FILE : path.join(FILES, n), d = path.join(modDir(root), n); if (!same(s, d)) { writeSafe(d, fs.readFileSync(s)); changed = true; } }
+  for (const n of MOD_FILES) { const s = path.join(FILES, n), d = path.join(modDir(root), n); if (!same(s, d)) { writeSafe(d, fs.readFileSync(s)); changed = true; } }
   return changed;
 }
 // Earlier versions of the mod put their pak into the hunt servers' private homes, where the game ignores it.
@@ -67,7 +66,7 @@ function lastHunts(root) { try { const l = JSON.parse(fs.readFileSync(path.join(
 // One text file with everything needed to see why the mod had no effect. No names, no accounts: the Windows user name is cut out.
 function report(root, dir = __dirname) {
   const out = [], add = (t) => out.push(t), st = status(root), stat = (f) => { try { const s = fs.statSync(f); return `${s.size} bytes, ${s.mtime.toISOString()}`; } catch { return 'missing'; } };
-  add('Heroic Escalation report ' + new Date().toISOString()); add(JSON.stringify({ ...st, root: undefined, hunts: undefined, key: KEY.unlocked(root) }));
+  add('Heroic Escalation report ' + new Date().toISOString()); add(JSON.stringify({ ...st, root: undefined, hunts: undefined }));
   let v = ''; try { v = fs.readFileSync(path.join(root, '.package-version'), 'utf8').trim(); } catch { } add('server files: ' + v + '; recorder ' + stat(recorderOf(root)));
   for (const n of [...MOD_FILES, 'config.json']) add(`${n}: ${stat(path.join(modDir(root), n))}`);
   add('config: ' + JSON.stringify(readConfig(root))); add('last hunts: ' + JSON.stringify(lastHunts(root), null, 1));
@@ -91,7 +90,7 @@ function status(root) {
   return { root, installed: hook && config, undone: config && !hook, running, needRestart, keeps: keepsFiles(root), hunts: lastHunts(root) };
 }
 function apply(root, raw) {
-  KEY.need(root); const cfg = HEROIC.clean(raw);
+  const cfg = HEROIC.clean(raw);
   for (const h of cfg.heroic ? HEROIC.catalog.heroics.filter((x) => x.id === cfg.heroic) : HEROIC.catalog.heroics) HEROIC.build(cfg, h);   // everything must build before anything is written
   const probe = path.join(HEROIC.paksDir(root), 'heroic1147-test.tmp');
   try { fs.writeFileSync(probe, ''); fs.rmSync(probe); } catch (e) { throw new Error(`The mod cannot write into the game's Paks folder (${e.code}). Nothing was changed.`); }

@@ -4,7 +4,6 @@
 //   node all.cjs --remove [package folder]   takes all mods out again
 'use strict';
 const fs = require('fs'), path = require('path');
-const KEY = require('./key.cjs');
 const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['loading', 'Loading Screens', 'loading-1147'], ['extras', 'Mods', 'extras-1147']]
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
 const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. Loading Screens and the Mods tab have none.
@@ -33,24 +32,6 @@ for(const a of tabs)a.onclick=e=>{e.preventDefault();history.replaceState(null,'
 onhashchange=show;show(true);
 onbeforeunload=e=>{if(document.querySelector('.unsaved,.busy'))e.preventDefault()};
 </script></body></html>`;
-// What the page shows until this PC has a key.
-const LOCK = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dauntless mods</title>
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e141b;color:#e6edf3;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-main{box-sizing:border-box;width:min(560px,100%);padding:28px;background:#121a22;border:1px solid #2a3846;border-radius:12px}h1{font-size:24px;margin:0 0 6px}p{margin:0 0 18px;color:#b4c1cd}
-label,b{display:block;margin:0 0 6px;font-weight:600}.row{display:flex;gap:8px;margin-bottom:20px}#code{flex:1;font:600 20px/1.2 Consolas,monospace;padding:10px 12px;background:#0b1016;border:1px solid #2a3846;border-radius:8px;user-select:all;overflow-wrap:anywhere}
-textarea{box-sizing:border-box;width:100%;height:92px;resize:vertical;margin-bottom:12px;padding:10px 12px;font:15px/1.4 Consolas,monospace;color:inherit;background:#0b1016;border:1px solid #2a3846;border-radius:8px}
-button{font:inherit;font-weight:600;padding:9px 18px;color:#e6edf3;background:#1d2935;border:1px solid #2a3846;border-radius:8px;cursor:pointer}#go{background:#6cc7f0;color:#0b1016;border:0}:focus-visible{outline:2px solid #6cc7f0;outline-offset:2px}#msg{min-height:1.5em;margin:12px 0 0;color:#ffb4a6}
-</style></head><body><main><h1>These mods need a key</h1><p>Send your PC code to the person who gave you the mods. They make you a key that only works on this PC.</p>
-<b>Your PC code</b><div class="row"><div id="code"></div><button type="button" id="copy">Copy</button></div>
-<form><label for="k">Your key</label><textarea id="k" spellcheck="false" autocomplete="off" placeholder="DM-..."></textarea><button id="go">Unlock</button><p id="msg" role="alert"></p></form></main>
-<script>
-const $=i=>document.getElementById(i),api=(p,b)=>fetch(p+location.search,b===undefined?{}:{method:'POST',body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error);return j}),bad=e=>$('msg').textContent=e.message;
-api('/pc').then(r=>$('code').textContent=r.pc,bad);
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'))}};
-document.forms[0].onsubmit=async e=>{e.preventDefault();$('msg').textContent='';try{await api('/unlock',{key:$('k').value});location.reload()}catch(x){bad(x)}};
-</script></body></html>`;
 // The first change on one of the three puts the files of all three in place, so the game has to be started again only once. A mod without
 // saved choices of its own changes nothing in the game.
 function installAll(root) {
@@ -60,7 +41,6 @@ function installAll(root) {
 // When the page opens: the files of mods that are in use are brought up to date, and put back if the launcher took them
 // out, so that nothing has to be saved again after an update. If that fails the page says what is wrong.
 function refreshFiles(root) {
-  if (!KEY.unlocked(root)) return;
   try { if (HOOKED.some((m) => { const s = m.mod.status(root); return s.installed || s.undone; })) installAll(root); } catch (e) { console.log(e.message); }
   MODS.find((m) => m.id === 'extras').mod.update(root).catch((e) => console.log('Mods tab: ' + e.message));
 }
@@ -69,14 +49,7 @@ function serve(root) {
   const apps = new Map(MODS.map((m) => [m.id, m.mod.app(root, { dir: __dirname, before: () => installAll(root) })]));
   return MODS[0].mod.listen('The mods', root, (u, q, s) => {
     const m = /^\/(\w+)(\/.*)$/.exec(u.pathname), app = m && apps.get(m[1]), icon = m && /^\/icons\/([a-z-]+\.webp)$/.exec(m[2]);
-    const json = (c, o) => { s.writeHead(c, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
-    if (u.pathname === '/pc') { try { return json(200, { pc: KEY.pcCode() }); } catch (e) { return json(500, { error: e.message }); } }
-    if (q.method === 'POST' && u.pathname === '/unlock') {
-      let b = ''; q.setEncoding('utf8'); q.on('data', (d) => { b += d; if (b.length > 5000) q.destroy(); });
-      return q.on('end', () => { try { KEY.unlock(root, JSON.parse(b).key); refreshFiles(root); json(200, {}); } catch (e) { json(400, { error: e.message }); } });
-    }
-    const open = KEY.unlocked(root); if (app && !open) return json(403, { error: 'These mods need a key for this PC.' });
-    if (!app) { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(open ? SHELL : LOCK); }
+    if (!app) { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(SHELL); }
     if (q.method === 'GET' && icon) return apps.get('heroic')(new URL('/icons/' + icon[1], u), q, s);   // the pictures are the same for all
     app(new URL(m[2] + u.search, u), q, s);
   });

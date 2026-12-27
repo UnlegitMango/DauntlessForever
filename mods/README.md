@@ -3,11 +3,9 @@
 All on one page, with a tab for each.
 
 1. Keep this whole folder together and double-click `MODS.bat`. A page opens in your browser.
-2. The first time, the page shows this PC's code. Send it to the person who gave you the mods, and enter the key you get
-   back. A key works on one PC only; it is kept when you update or remove the mods.
-3. If the page says "Keep my server files" is off, press **Turn it on**. While it is off, the launcher takes the mods out
+2. If the page says "Keep my server files" is off, press **Turn it on**. While it is off, the launcher takes the mods out
    again every time it starts.
-4. Choose. Every change is saved by itself (the bottom of the page says "Saved"; a tab that could not save says
+3. Choose. Every change is saved by itself (the bottom of the page says "Saved"; a tab that could not save says
    "not saved"). The first time, close the game and press Play again.
 
 The first change puts all three in place, so one restart is enough. A mod you never changed anything in does nothing.
@@ -24,5 +22,4 @@ After an update, open the page once: that brings the files of the mods you use u
 
 What each mod does, what is untested and how it works: `heroic-escalation-1147/README.md`, `trials-1147/README.md` and
 `gauntlet-1147/README.md`. Where those name a `.bat` file of their own, use the two in this folder.
-Keys are made with `keymaker/make-key.cjs` and a `private-key.pem` that is not in this repository.
 The code is AGPL-3.0-only, like the rest of Dauntless Forever.
