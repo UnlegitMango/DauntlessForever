@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFile } = require('child_process');
-const KEY = require('../key.cjs');
+const KEY = require('../key.cjs'), TEMPEST = require('./tempest.cjs');
 const FILES = path.join(__dirname, 'files'), MARKER = 'dauntless-mods.txt';
 const KEYS = ['F1', 'F2', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'];   // F3 resets the damage meter
 // option: one line in one of the mod's files, changed in place
@@ -22,6 +22,9 @@ const MODS = [
     note: 'Insta Wipe cannot use F4 or F6 while this is on: it goes back to F5.', dll: true,
     was: { 'Scripts/main.lua': '94878b3b30c376731c9432469beb23f1f6f0e3cc7382318dde43c7fff9441e00', 'Scripts/logic.lua': 'f9c3bbe62ec4f817a88e6dd0a17a2701f34cc17abc722eec0b5d33ea5d5c818f' } },
 ];
+// Not a UE4SS mod but a pak: tempest.cjs switches it.
+const PAK = { id: 'LegacyTempest', name: 'Legacy Tempest', about: 'Tempest\'s Storm Dash is ready again after 4 seconds, as before version 1.14.6, instead of 6.',
+  keys: 'For your own world: solo, and hunts you host. Everyone you play with needs it to see 4 seconds too, and when you join someone else, the host needs it. It turns itself off when you close the game, so it is never on in Infinite, and comes back the next time you press Play.' };
 const RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Faddop Trials Reset's keys
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const here = (f) => fs.existsSync(f);
@@ -77,7 +80,8 @@ async function state(root) {
     const d = path.join(s.folder, m.id), o = m.option, v = o && o.line.exec(read(path.join(d, o.file)));
     choices[m.id] = { on: !!(use && s.mods.some((x) => x.name === m.id && x.on)), value: o ? (v && o.values.includes(v[2]) ? v[2] : o.standard) : '' };
   }
-  return { choices, ram: ramState(root, s, choices), folder: s.folder, status: { ue4ss: s.installed, running: running(root),
+  const ram = ramState(root, s, choices), up = running(root); choices[PAK.id] = { on: TEMPEST.on(root), value: '' };
+  return { choices, ram, folder: s.folder, status: { ue4ss: s.installed, running: up, tempest: TEMPEST.status(root, up),
     own: MODS.filter((m) => here(path.join(s.folder, m.id)) && !ours(s.folder, m)).map((m) => m.name),
     others: s.mods.filter((x) => !x.builtin && x.on && !x.df && !MODS.some((m) => m.id === x.name)).map((x) => x.name) } };
 }
@@ -140,6 +144,7 @@ async function apply(root, raw) {
     setDll(before.folder, true);
   }
   if (ram && !was) ramOn(root, before.choices[OVERLAY].on); if (!ram && was) ramOff(root);
+  if (raw && raw[PAK.id]) TEMPEST.set(root, raw[PAK.id].on === true, before.status.running);
   const want = MODS.map((m) => { const c = (raw && raw[m.id]) || {}, o = m.option; return { m, on: m.id === OVERLAY && ram ? false : m.id === OVERLAY && was && !ram ? !!was.overlay : c.on === true, value: o && o.values.includes(c.value) ? c.value : o ? o.standard : '' }; });
   const wipe = want.find((w) => w.m.id === 'InstaWipe'); if (want.some((w) => w.on && w.m.id === RESTART) && TAKEN.includes(wipe.value)) wipe.value = wipe.m.option.standard;
   if (want.some((w) => w.on)) {
@@ -153,12 +158,12 @@ async function apply(root, raw) {
 }
 // After an update of these mods: newer files for the ones this page put in.
 async function update(root) {
-  const s = await state(root); for (const m of MODS) if (here(path.join(s.folder, m.id)) && ours(s.folder, m)) put(s.folder, m, s.choices[m.id].value);
+  TEMPEST.update(root, running(root)); const s = await state(root); for (const m of MODS) if (here(path.join(s.folder, m.id)) && ours(s.folder, m)) put(s.folder, m, s.choices[m.id].value);
   if (s.choices[RESTART].on || same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed)) setDll(s.folder, true);   // the launcher may have fetched UE4SS again
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
 function remove(root) {
-  ramOff(root);
+  ramOff(root); TEMPEST.remove(root, running(root));
   let g = ''; try { g = JSON.parse(read(path.join(root, 'config.json')).replace(/^\uFEFF/, '')).GameDir; } catch { }
   const folder = g && path.join(g, 'Archon', 'Binaries', 'Win64', 'ue4ss', 'Mods'); if (!folder || !here(folder)) return;
   const list = path.join(folder, 'mods.txt'); let t = read(list); const was = t;
@@ -194,11 +199,12 @@ async function report(root, dir) {
     const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Faddop Trials Reset, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
     add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Faddop Trials Reset' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version') + ', ' + LAYOUT + ': ' + (/^GetFunctionC[ \t]*\r?$/m.test(read(path.join(s.folder, '..', LAYOUT))) ? 'ready' : 'missing or another one'));
   }
+  add('Legacy Tempest, backend: ' + (read(path.join(root, 'logs', 'recorder.out.log')).split(/\r?\n/).filter((x) => /Legacy Tempest/.test(x)).slice(-5).join(' | ') || 'says nothing'));
   const t = out.join('\n').replace(/([A-Z]:[\\/]Users[\\/])[^\\/"\r\n]+/gi, '$1XXXX');
   const f = path.join(dir, 'MODS REPORT.txt'); fs.writeFileSync(f, t); return f;
 }
 const send = (s, code, o) => { s.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
-const shown = MODS.map((m) => ({ id: m.id, name: m.name, about: m.about, keys: m.keys, note: m.note, edit: m.edit, option: m.option && { label: m.option.label, values: m.option.values } }));
+const shown = [...MODS, PAK].map((m) => ({ id: m.id, name: m.name, about: m.about, keys: m.keys, note: m.note, edit: m.edit, option: m.option && { label: m.option.label, values: m.option.values } }));
 function app(root, { dir = __dirname } = {}) {
   let busy = Promise.resolve();   // one change at a time
   return (u, q, s) => {
@@ -208,6 +214,7 @@ function app(root, { dir = __dirname } = {}) {
       if (u.pathname === '/state') return state(root);
       if (post && u.pathname === '/apply') return apply(root, JSON.parse(body));
       if (post && u.pathname === '/edit') return edit(root);
+      if (post && u.pathname === '/keep') { TEMPEST.keep(root); return state(root); }
       if (post && u.pathname === '/remove') { remove(root); return state(root); }
       if (post && u.pathname === '/report') return { file: await report(root, dir) };
       throw new Error('not found');

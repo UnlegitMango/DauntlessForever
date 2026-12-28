@@ -11,8 +11,14 @@ the monitor the game is on.
 | `TrialShield` | Full shield at the start of a Trial | AGPL-3.0-only, source in `native` |
 | `InstaWipe` | A key that takes your Slayer down (its script calls itself SelfHealthDepletion) | names none |
 | `TrialRestartF6` | Faddop Trials Reset, made by Faddop: F6 starts a Trial you hunt alone again at once; F4 also skips the arrival scene. In a group, and in Gauntlets, it asks everyone and loads the hunt again | names none |
+| `LegacyTempest` | A pak, not a UE4SS mod: Tempest's Storm Dash cooldown back to 4 seconds | names none, build script in the folder |
 
-Turning a mod on: UE4SS is fetched if it is missing (by the launcher's own `tools/ue4ss.cjs`, from UE4SS's GitHub, with
+**Legacy Tempest** is only in the game's `Paks` folder while the launcher's 1.14.7 backend or the game runs. One line in
+`backend\recorder-1147.js` puts it there when Play is pressed, and a small helper takes it out when both are closed, so
+it is not there in Infinite (`tempest.cjs`, `files/LegacyTempest/tempest1147.js`). After a crash of the whole PC, opening
+the mods page or playing solo once takes a leftover out.
+
+Turning a UE4SS mod on: UE4SS is fetched if it is missing (by the launcher's own `tools/ue4ss.cjs`, from UE4SS's GitHub, with
 its checksum checked), the mod's folder is copied to `Archon\Binaries\Win64\ue4ss\Mods`, it is ticked in `mods.txt`, and
 Modded mode is turned on for the game and your own servers. Turning a mod off unticks it and leaves Modded mode on, because
 other mods may need it. **Remove all** deletes the folders again, but never one you had put there yourself.
