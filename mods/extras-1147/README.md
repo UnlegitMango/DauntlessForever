@@ -18,6 +18,9 @@ the monitor the game is on.
 it is not there in Infinite (`tempest.cjs`, `files/LegacyTempest/tempest1147.js`). After a crash of the whole PC, opening
 the mods page or playing solo once takes a leftover out.
 
+A mod of your own that is a pak works the same way: `files/<id>/entry.cjs` with `pak: { name, sha }` (the file's name and
+SHA-256), the pak beside it, and optionally `image` for a picture in `pics/`.
+
 Turning a UE4SS mod on: UE4SS is fetched if it is missing (by the launcher's own `tools/ue4ss.cjs`, from UE4SS's GitHub, with
 its checksum checked), the mod's folder is copied to `Archon\Binaries\Win64\ue4ss\Mods`, it is ticked in `mods.txt`, and
 Modded mode is turned on for the game and your own servers. Turning a mod off unticks it and leaves Modded mode on, because
