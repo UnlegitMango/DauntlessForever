@@ -24,7 +24,7 @@ const MODS = [
 ];
 // Not a UE4SS mod but a pak: tempest.cjs switches it.
 const PAK = { id: 'LegacyTempest', name: 'Legacy Tempest', about: 'Tempest\'s Storm Dash is ready again after 4 seconds, as before version 1.14.6, instead of 6.',
-  keys: 'For your own world: solo, and hunts you host. Everyone you play with needs it to see 4 seconds too, and when you join someone else, the host needs it. It turns itself off when you close the game, so it is never on in Infinite, and comes back the next time you press Play.' };
+  keys: 'For your own world: solo, and hunts you host. When you join someone else, the host needs it on, and your game may still show 6. It turns itself off when you close the game, so it is never on in Infinite, and comes back the next time you press Play.' };
 const RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Faddop Trials Reset's keys
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const here = (f) => fs.existsSync(f);
