@@ -33,20 +33,28 @@ const ours = (folder, m) => { const d = path.join(folder, m.id); return here(pat
 // Trial Restart calls functions of the game. UE4SS 3.0.1 looks for one of its own functions at the wrong place in this game, so
 // that those calls do nothing; two bytes put that right. Only the official file is changed, and it is put back on Remove all.
 const DLL = { at: 0x4c1df9, was: [0xa3, 0x57], now: [0x43, 0x58], official: '8ac18fbffc1ef96b0662d4a2d537b3f224c26d65caaba7989a9404c566102b26', fixed: '322936e8b9443909e1d0a49be87535d0eece77a14a466e73cf84503313c65380' };
-const DLL_NOTE = 'dauntless-mods-dll.txt';
+// The changed dll asks for that function by the name GetFunctionC, which only VTableLayout.ini (from the mod's author) knows.
+// Without this file no mod can call a function of the game, Insta Wipe included.
+const DLL_NOTE = 'dauntless-mods-dll.txt', LAYOUT = 'VTableLayout.ini';
+function setLayout(dir) {
+  const f = path.join(dir, LAYOUT); if (/^GetFunctionC[ \t]*\r?$/m.test(read(f))) return;
+  if (here(f)) throw new Error('Trial Restart needs its own ' + LAYOUT + ', and there is another one next to UE4SS.dll. Nothing was changed.');
+  try { fs.copyFileSync(path.join(FILES, LAYOUT), f); } catch (e) { throw new Error(LAYOUT + ' could not be written (' + e.code + '). Close the game, then try again.'); }
+}
 function setDll(folder, fix) {
   const dir = path.join(folder, '..'), f = path.join(dir, 'UE4SS.dll'), note = path.join(dir, DLL_NOTE); if (!fix && !here(note)) return;
   if (!fix && !here(f)) return fs.rmSync(note, { force: true });
   const b = fs.readFileSync(f), h = sha(b);
   if (h !== (fix ? DLL.official : DLL.fixed)) {
     if (!fix) return fs.rmSync(note, { force: true });
-    if (h === DLL.fixed) return;
+    if (h === DLL.fixed) return setLayout(dir);
     throw new Error('Trial Restart needs UE4SS 3.0.1, and you have another version of it (UE4SS.dll). Nothing was changed.');
   }
   b.set(fix ? DLL.now : DLL.was, DLL.at); if (sha(b) !== (fix ? DLL.fixed : DLL.official)) throw new Error('UE4SS.dll could not be prepared for Trial Restart.');
+  if (fix) setLayout(dir);
   const t = f + '.new';
   try { fs.writeFileSync(t, b); fs.renameSync(t, f); } catch (e) { fs.rmSync(t, { force: true }); throw new Error('UE4SS.dll is in use (' + e.code + '). Close the game, then try again.'); }
-  if (fix) fs.writeFileSync(note, 'UE4SS.dll was changed by two bytes for Trial Restart. Remove all on the Mods tab puts the official file back.\r\n'); else fs.rmSync(note, { force: true });
+  if (fix) fs.writeFileSync(note, 'UE4SS.dll was changed by two bytes for Trial Restart. Remove all on the Mods tab puts the official file back.\r\n'); else { fs.rmSync(note, { force: true }); const l = path.join(dir, LAYOUT); if (read(l) === read(path.join(FILES, LAYOUT))) fs.rmSync(l, { force: true }); }
 }
 
 // ---------------------------------------------------------------- the launcher's own tool
@@ -146,7 +154,7 @@ async function apply(root, raw) {
 // After an update of these mods: newer files for the ones this page put in.
 async function update(root) {
   const s = await state(root); for (const m of MODS) if (here(path.join(s.folder, m.id)) && ours(s.folder, m)) put(s.folder, m, s.choices[m.id].value);
-  if (s.choices[RESTART].on) setDll(s.folder, true);   // the launcher may have fetched UE4SS again
+  if (s.choices[RESTART].on || same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed)) setDll(s.folder, true);   // the launcher may have fetched UE4SS again
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
 function remove(root) {
@@ -184,7 +192,7 @@ async function report(root, dir) {
     for (const n of ['dfparts.log', 'meter-debug.txt', 'bossparts.txt']) { const x = read(path.join(s.folder, OVERLAY, 'data', n)); if (x) add('\n== Overlay, ' + n + '\n' + x.slice(-15000)); }
     const t = path.join(s.folder, 'TrialShield'); if (here(t)) for (const n of fs.readdirSync(t).filter((x) => /^trialshield-.*\.txt$/.test(x))) add('\n== Trial Shield, ' + n + '\n' + read(path.join(t, n)).slice(-4000));
     const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Trial Restart, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
-    add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Trial Restart' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version'));
+    add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Trial Restart' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version') + ', ' + LAYOUT + ': ' + (/^GetFunctionC[ \t]*\r?$/m.test(read(path.join(s.folder, '..', LAYOUT))) ? 'ready' : 'missing or another one'));
   }
   const t = out.join('\n').replace(/([A-Z]:[\\/]Users[\\/])[^\\/"\r\n]+/gi, '$1XXXX');
   const f = path.join(dir, 'MODS REPORT.txt'); fs.writeFileSync(f, t); return f;

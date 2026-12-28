@@ -19,7 +19,7 @@ other mods may need it. **Remove all** deletes the folders again, but never one 
 
 **Trial Restart** was changed to fit the others: a shield left from the last attempt is taken away (Trial Shield gives its own
 again), gauntlets and escalations are left alone, and its logs stay small. SmartFightOverlay starts its meter, clock and part
-list again when a Trial is restarted. It needs two changed bytes in `UE4SS.dll`, as its author's download has them; only the
+list again when a Trial is restarted. It needs two changed bytes in `UE4SS.dll` and `VTableLayout.ini` beside it, as its author's download has them (without the second, no mod can call a function of the game); only the
 official 3.0.1 file is changed, and **Remove all** puts it back. Insta Wipe cannot use F4 or F6 while it is on. An untouched
 copy of the mod that is already there is taken over.
 
