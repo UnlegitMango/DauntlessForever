@@ -7,10 +7,10 @@
 --                                      settings.txt can lower it: start_shield = 1350 / 1475 / 1600 / 1700
 --   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
 --   Bastion omnicell             500   (the game: +25 per proc, priority 50, 25 s, at most 500)
--- Bastion's +15% makes every gain bigger but does not raise any limit.
+-- Bonuses to shield gains (Bastion's +15% and others) do not raise any of these.
 --
 -- How. The shield is given by the game's own shieldable_bpc_C:AddShield, called as the game's abilities call it,
--- with the source's tag and its limit as the amount; the game caps every source at its limit, so using the
+-- with the source's tag and just over its limit as the amount; the game caps every source at its limit, so using the
 -- lantern, cell or weapon on the platform adds nothing more. UE4SS 3.0.1 cannot pass the tag container that call
 -- needs, so the call is made by trialshield.dll (source in native\trialshield.cpp), loaded with package.loadlib
 -- and run on the game thread. Which gear is worn: native\trialshield.cpp, "which gear is worn".

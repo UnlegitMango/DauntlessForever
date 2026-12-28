@@ -235,6 +235,22 @@ local function removeShields(pawn)
     return removed
 end
 
+-- The shield you have and how much the equipment strengthens new ones, for the log (to understand a report).
+local function shieldNow(pawn)
+    local shield, gain = "?", "?"
+    get(function()
+        pawn.AbilitySystemComponent.SpawnedAttributes:ForEach(function(_, element)
+            local set = element:get()
+            if set:GetClass():GetFName():ToString() == "ArchonHealthAttributeSet" then
+                shield = get(function() return string.format("%.0f", set.CurrentShield) end, shield)
+                gain = get(function() return string.format("%.2f", set.IncomingShieldMultiplier) end, gain)
+            end
+        end)
+        return true
+    end)
+    return shield .. ", gains x" .. gain
+end
+
 -- Full health and stamina. The game's own "restore health" only trims what is above the maximum, so the values are
 -- written.
 local function fullHealth(pawn)
@@ -324,13 +340,16 @@ local function refill(pawn, start)
                 return true
             end)
             -- ammunition loaded strengthened (the hammer's, after a well-timed reload) would stay so: its normal
-            -- strength again, and no shell left primed
+            -- strength again, and no shell left primed. Only for what is loaded: the list of strengths must be as long as
+            -- the ammunition. The war pike starts empty and its gauge is drawn from that list: with all three filled in
+            -- it showed three shots that were not there, and could not be fired.
             get(function()
                 local normal = component.StartingAmmoScale
                 if not normal or normal <= 0 then normal = 1.0 end
-                for index = 0, component.MaxAmmoCount - 1 do component:AuthSetAmmoIndexMeterScale(normal, index) end
+                for index = 0, component:GetCurrentAmmoCount() - 1 do component:AuthSetAmmoIndexMeterScale(normal, index) end
                 return true
             end)
+            get(function() component:ClampMeterScaleToAmmo(); return true end)
             get(function()
                 local weapon = component:GetOwner()
                 if weapon.HasPrimedAmmoShell == true then weapon:RemovePrimedAmmoShell() end
@@ -703,7 +722,9 @@ local function arrival(state, gm, gs, pc)
         -- you had just spent
         if valid(pawn) then
             step(state.log, "tonic buffs gone", function() return clearTimedBuffs(pawn) end)
+            step(state.log, "shield as you land", function() return shieldNow(pawn) end)
             step(state.log, "equipment bonuses applied again", function() return equipmentBonuses(state, pawn) end)
+            step(state.log, "shield after them", function() return shieldNow(pawn) end)
             step(state.log, "legendary ability", function() return legendaryBack(pawn, state.legendaryAtStart) end)
             noteAmmo(state, pawn)          -- a weapon changed on the airship: its gauge is noted as it arrives
             step(state.log, "full health", function() return refill(pawn, state.lanternStart) end)
@@ -931,7 +952,7 @@ local function reset(state, pc)
         step(log, "full size", function() pawn:SetActorScale3D({ X = 1.0, Y = 1.0, Z = 1.0 }); return "done" end)
         step(log, "weapon away", function() pawn:TrySheatheWeapon(false); return pawn:GetCurrentWeaponSheatheState() end)
         step(log, "tonic buffs gone", function() return clearTimedBuffs(pawn) end)
-        step(log, "shields gone", function() return removeShields(pawn) end)
+        step(log, "shields gone", function() return removeShields(pawn) .. ", left " .. shieldNow(pawn) end)
         step(log, "full health", function() return refill(pawn, state.lanternStart) end)
         step(log, "potions back", function() return restoreSupplies(state, pc) end)
     end, function() return airshipStart() ~= nil end)

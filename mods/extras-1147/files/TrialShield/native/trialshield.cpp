@@ -5,8 +5,9 @@
 // game's shieldable_bpc_C:AddShield needs one: the shield's source tag. This DLL makes the call itself, through
 // UObject::ProcessEvent, with a real tag container, exactly as the game's own abilities do:
 //   AddShield(Value, Priority, Tags, Duration, MaxValue, false, true, Guid)
-// with Value = MaxValue = the source's limit. The game clamps each source to its own limit, so a source that is
-// already (partly) full only gets what is missing, and later gifts on the platform add nothing past the limit.
+// with MaxValue = the source's limit and Value = one more. The game only clamps a gift that goes PAST the limit; one that
+// lands exactly on it is multiplied by the player's shield bonus (IncomingShieldMultiplier) instead and ended up above
+// the limit. One more than the limit is always clamped: a source gets exactly what is missing, whatever the bonus.
 //
 // How it is used: the Lua mod loads it with package.loadlib(path, "ts_grant") and calls it from its trial-state hook
 // (game thread) on the start platform and at the fight start. ts_grant takes no Lua arguments and returns nothing to
@@ -390,7 +391,7 @@ static void grant_all() {
             tc.GameplayTags.Data = g_tags[i]; tc.GameplayTags.Num = 1; tc.GameplayTags.Max = 1;
             tc.ParentTags.Data = g_parents;   tc.ParentTags.Num = 2;   tc.ParentTags.Max = 2;
             float limit = (s.gear == G_FROST) ? frost : s.max;   // v15: Frostwulf from settings.txt
-            *(float*)(parms + g_add.p[0].offset) = limit;        // value: the whole limit, the game clamps it
+            *(float*)(parms + g_add.p[0].offset) = limit + 1.f;  // value: just past the limit, so the game clamps it to exactly the limit
             *(float*)(parms + g_add.p[1].offset) = s.priority;
             memcpy(parms + g_add.p[2].offset, &tc, sizeof(tc));
             *(float*)(parms + g_add.p[3].offset) = s.duration;
