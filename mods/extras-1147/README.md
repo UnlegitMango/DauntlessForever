@@ -9,7 +9,7 @@ the monitor the game is on.
 |---|---|---|
 | `SmartFightOverlay` | Damage meter, fight timer, part list, health bar | `dfparts.dll`: AGPL-3.0, its source is in the folder. The rest names none |
 | `TrialShield` | Full shield at the start of a Trial | AGPL-3.0-only, source in `native` |
-| `InstaWipe` | A key that takes your Slayer down (its script calls itself SelfHealthDepletion) | names none |
+| `InstaWipe` | A key that takes your own Slayer down (its script calls itself SelfHealthDepletion). Changed: also works in a group, and a press in Ramsgate no longer counts in the next hunt | names none |
 | `TrialRestartF6` | Faddop Trials Reset, made by Faddop: F6 starts a Trial you hunt alone again at once; F4 also skips the arrival scene. In a group, and in Gauntlets, it asks everyone and loads the hunt again | names none |
 | `LegacyTempest` | A pak, not a UE4SS mod: Tempest's Storm Dash cooldown back to 4 seconds | names none, build script in the folder |
 

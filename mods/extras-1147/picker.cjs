@@ -15,17 +15,20 @@ const MODS = [
     note: 'The launcher has a Boss Health Bar of its own, which shows as well. Turn that one off on the launcher\'s Mods page if you do not want two.' },
   { id: 'TrialShield', name: 'Trial Shield', about: 'You start a Trial with your shield already full, for the shield gear you wear: Skarn lantern, Frostwülf weapon, Conservation cell and Bastion.',
     option: { label: 'Shield at the start', file: 'settings.txt', line: /^(start_shield[ \t]*=[ \t]*)(\d+)/m, values: ['1350', '1475', '1600', '1700'], standard: '1700' } },
-  { id: 'InstaWipe', name: 'Insta Wipe', about: 'Press a key and your Slayer goes down at once. Only when you hunt alone.',
+  { id: 'InstaWipe', name: 'Insta Wipe', about: 'Press a key and your own Slayer goes down at once.',
+    keys: 'In a group, everyone who has this mod can take themselves down. The host needs it too.',
     option: { label: 'Key', file: 'Scripts/main.lua', line: /^([ \t]*KEY[ \t]*=[ \t]*Key\.)(\w+)/m, values: KEYS, standard: 'F5' } },
   { id: 'TrialRestartF6', name: 'Faddop Trials Reset', about: 'Made by Faddop. Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. In a group, and in Gauntlets, F6 loads the hunt again for everyone.',
     keys: 'In a group, everyone who has this mod is asked first and presses F6 within 30 seconds to accept. Players without it come along without being asked. The host needs it. You keep the same behemoth, modifiers and health multiplier. If you change something on the Trials tab, start the Trial again from Ramsgate instead.',
     note: 'Insta Wipe cannot use F4 or F6 while this is on: it goes back to F5.', dll: true,
     was: { 'Scripts/main.lua': '94878b3b30c376731c9432469beb23f1f6f0e3cc7382318dde43c7fff9441e00', 'Scripts/logic.lua': 'f9c3bbe62ec4f817a88e6dd0a17a2701f34cc17abc722eec0b5d33ea5d5c818f' } },
 ];
+// Mods that are not part of the package: files/<name>/entry.cjs, an entry like the ones above.
+for (const e of fs.readdirSync(FILES, { withFileTypes: true })) if (e.isDirectory() && fs.existsSync(path.join(FILES, e.name, 'entry.cjs'))) MODS.push(require(path.join(FILES, e.name, 'entry.cjs')));
 // Not a UE4SS mod but a pak: tempest.cjs switches it.
 const PAK = { id: 'LegacyTempest', name: 'Legacy Tempest', about: 'Tempest\'s Storm Dash is ready again after 4 seconds, as before version 1.14.6, instead of 6.',
   keys: 'For your own world: solo, and hunts you host. When you join someone else, the host needs it on, and your game may still show 6. It turns itself off when you close the game, so it is never on in Infinite, and comes back the next time you press Play.' };
-const RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Faddop Trials Reset's keys
+const WIPE = 'InstaWipe', RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Faddop Trials Reset's keys
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const here = (f) => fs.existsSync(f);
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -44,6 +47,8 @@ function setLayout(dir) {
   if (here(f)) throw new Error('Faddop Trials Reset needs its own ' + LAYOUT + ', and there is another one next to UE4SS.dll. Nothing was changed.');
   try { fs.copyFileSync(path.join(FILES, LAYOUT), f); } catch (e) { throw new Error(LAYOUT + ' could not be written (' + e.code + '). Close the game, then try again.'); }
 }
+// Insta Wipe needs the same for groups, but works alone without it: another version of UE4SS is no reason to refuse it.
+function tryDll(folder) { try { setDll(folder, true); } catch (e) { if (!/^Faddop Trials Reset needs/.test(e.message)) throw e; } }
 function setDll(folder, fix) {
   const dir = path.join(folder, '..'), f = path.join(dir, 'UE4SS.dll'), note = path.join(dir, DLL_NOTE); if (!fix && !here(note)) return;
   if (!fix && !here(f)) return fs.rmSync(note, { force: true });
@@ -142,7 +147,7 @@ async function apply(root, raw) {
   if (raw && raw[RESTART] && raw[RESTART].on === true) {   // first, so that nothing else has changed if this cannot be done
     if (!before.status.ue4ss) await ue4ss(root, 'install');
     setDll(before.folder, true);
-  }
+  } else if (raw && raw[WIPE] && raw[WIPE].on === true) { if (!before.status.ue4ss) await ue4ss(root, 'install'); tryDll(before.folder); }
   if (ram && !was) ramOn(root, before.choices[OVERLAY].on); if (!ram && was) ramOff(root);
   if (raw && raw[PAK.id]) TEMPEST.set(root, raw[PAK.id].on === true, before.status.running);
   const want = MODS.map((m) => { const c = (raw && raw[m.id]) || {}, o = m.option; return { m, on: m.id === OVERLAY && ram ? false : m.id === OVERLAY && was && !ram ? !!was.overlay : c.on === true, value: o && o.values.includes(c.value) ? c.value : o ? o.standard : '' }; });
@@ -159,7 +164,7 @@ async function apply(root, raw) {
 // After an update of these mods: newer files for the ones this page put in.
 async function update(root) {
   TEMPEST.update(root, running(root)); const s = await state(root); for (const m of MODS) if (here(path.join(s.folder, m.id)) && ours(s.folder, m)) put(s.folder, m, s.choices[m.id].value);
-  if (s.choices[RESTART].on || same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed)) setDll(s.folder, true);   // the launcher may have fetched UE4SS again
+  if (s.choices[RESTART].on || same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed)) setDll(s.folder, true); else if (s.choices[WIPE].on) tryDll(s.folder);   // the launcher may have fetched UE4SS again
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
 function remove(root) {
@@ -193,7 +198,7 @@ async function report(root, dir) {
   if (s) {
     add('Mods\\mods.txt:\n' + read(path.join(s.folder, 'mods.txt')));
     for (const m of MODS) { const d = path.join(s.folder, m.id); add(m.id + ': ' + (here(d) ? [...walk(d)].slice(0, 60).map((r) => r + ' ' + fs.statSync(path.join(d, r)).size).join(', ') : 'not there')); }
-    const l = read(path.join(s.folder, '..', 'UE4SS.log')).split(/\r?\n/).filter((x) => /SmartFight|TrialShield|SelfHealthDepletion|InstaWipe|TrialRestart|error/i.test(x)); add('\n== UE4SS.log, ' + l.length + ' matching lines'); l.slice(-150).forEach((x) => add(x.slice(0, 400)));
+    const l = read(path.join(s.folder, '..', 'UE4SS.log')).split(/\r?\n/).filter((x) => /SmartFight|TrialShield|SelfHealthDepletion|InstaWipe|WipeEveryone|TrialRestart|error/i.test(x)); add('\n== UE4SS.log, ' + l.length + ' matching lines'); l.slice(-150).forEach((x) => add(x.slice(0, 400)));
     for (const n of ['dfparts.log', 'meter-debug.txt', 'bossparts.txt']) { const x = read(path.join(s.folder, OVERLAY, 'data', n)); if (x) add('\n== Overlay, ' + n + '\n' + x.slice(-15000)); }
     const t = path.join(s.folder, 'TrialShield'); if (here(t)) for (const n of fs.readdirSync(t).filter((x) => /^trialshield-.*\.txt$/.test(x))) add('\n== Trial Shield, ' + n + '\n' + read(path.join(t, n)).slice(-4000));
     const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Faddop Trials Reset, ' + n + '\n' + read(path.join(d, n)).slice(-20000));

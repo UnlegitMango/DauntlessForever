@@ -1,18 +1,18 @@
 -- SelfHealthDepletion 2.0 - Dauntless Forever 1.14.7 (UE4SS, Lua)
 --
--- Press a key and YOUR Slayer goes down (bleedout), like being defeated. SOLO ONLY: it works when you hunt alone
--- on the local hunt server the launcher starts on your own PC.
+-- Press a key and YOUR Slayer goes down (bleedout), like being defeated.
+-- Changed for the Mods tab of the Dauntless mods: it works in a group as well, for each player's own Slayer. The host
+-- and whoever presses the key need the mod.
 --
 -- Change the key in CONFIG below (restart the game afterwards). The launcher's "servers" option must be on
 -- (Mods page, "servers" button): the server is the one that applies the change.
 --
 -- How it works
---   CLIENT: the key press drops a small request file.
---   SERVER: sees the file, sets the health of the one Slayer on the server to 0, and the game starts the bleedout
---           through its normal flow. With more than one Slayer on the server the request is ignored, because a
---           file cannot say who sent it.
---   (Calls from Lua to the server never leave the client, tested with two different game functions, so there is
---    no way to tell a remote server who pressed the key.)
+--   CLIENT: the key press drops a small request file, and calls ServerToggleAILogging: a call to the server that the
+--           game never makes itself and that does nothing in it. It tells the server which player it came from.
+--   SERVER: sets the health of that player's Slayer to 0, and the game starts the bleedout through its normal flow.
+--           The file cannot say who sent it, so it only counts for a Slayer who is alone (and works without the call).
+--   (Calls from Lua only reach the server with the changed UE4SS.dll that the Mods tab puts in place.)
 
 ------------------------------------------------------------
 -- CONFIG
@@ -67,10 +67,30 @@ log(MOD_NAME .. " 2.0 started")
 -- CLIENT
 ------------------------------------------------------------
 if role == "Client" then
+    local wanted = false
     RegisterKeyBindAsync(CONFIG.KEY, CONFIG.MODIFIERS, function()
         local f = io.open(REQUEST_PATH, "w")
         if f then f:write(os.time() .. "-" .. math.random(100000, 999999)) f:close() end
+        wanted = true
         log("Key pressed")
+    end)
+    -- functions of the game may only be called on its own thread: in the next tick of a Slayer
+    local hooked = false
+    LoopAsync(1000, function()
+        if not hooked then
+            hooked = pcall(function() RegisterHook(CHARACTER_TICK, function()
+                if not wanted then return end
+                wanted = false
+                for _, ctrl in pairs(safe(function() return FindAllOf("PlayerController") end) or {}) do
+                    if alive(ctrl) and alive(safe(function() return ctrl.Player end)) then
+                        local ok, err = pcall(function() ctrl:ServerToggleAILogging() end)
+                        log(ok and "Hunt server told" or ("Hunt server not told: " .. tostring(err)))
+                        return
+                    end
+                end
+            end) end)
+        end
+        return hooked
     end)
     log("Key registered")
     return
@@ -79,19 +99,17 @@ end
 ------------------------------------------------------------
 -- SERVER
 ------------------------------------------------------------
-local last_used, jobs = -1e9, {}   -- time of the last use; Slayers waiting for a follow-up log line
+local last_used, jobs = {}, {}   -- time of the last use for each Slayer; Slayers waiting for a follow-up log line
 local last_id, last_poll, last_tick = nil, 0, 0
 
--- The one Slayer on this server, or nil when there are none or several
-local function only_slayer()
-    local found = {}
+-- Everyone's Slayer on this server
+local function slayers()
+    local seen, list = {}, {}
     for _, ctrl in pairs(safe(function() return FindAllOf("PlayerController") end) or {}) do
         local pawn = alive(ctrl) and safe(function() return ctrl.Pawn end)
-        if alive(pawn) then found[short_name(pawn)] = pawn end
+        if alive(pawn) and not seen[short_name(pawn)] then seen[short_name(pawn)] = true list[#list + 1] = pawn end
     end
-    local one, count = nil, 0
-    for _, pawn in pairs(found) do one, count = pawn, count + 1 end
-    return count == 1 and one or nil, count
+    return list
 end
 
 local function health_set(char)
@@ -113,7 +131,7 @@ local function go_down(char)
     local hs = health_set(char)
     local health = alive(hs) and safe(function() return hs.CurrentHealth end)
     local reason =
-        (now - last_used < CONFIG.COOLDOWN and "cooldown") or
+        (now - (last_used[name] or -1e9) < CONFIG.COOLDOWN and "cooldown") or
         (bleedout_state(char) ~= 0 and "already down") or
         (type(health) ~= "number" and "no health set") or
         (health <= 0 and "health is 0") or nil
@@ -122,7 +140,7 @@ local function go_down(char)
         return
     end
     if not pcall(function() hs.CurrentHealth = 0.0 end) then log("Could not write health of " .. name) return end
-    last_used = now
+    last_used[name] = now
     jobs[#jobs + 1] = { char = char, name = name, t0 = now }
     log(string.format("%s: health %.1f -> 0", name, health))
 end
@@ -151,8 +169,9 @@ local function poll_request()
     os.remove(REQUEST_PATH)
     if id == last_id then return end
     last_id = id
-    local slayer, count = only_slayer()
-    if slayer then go_down(slayer) elseif CONFIG.DEBUG then log("Request ignored: " .. count .. " Slayers on the server") end
+    if os.time() - (tonumber(string.match(id, "^%d+")) or 0) > 3 then return end  -- pressed in Ramsgate, say: not for this hunt
+    local list = slayers()
+    if #list == 1 then go_down(list[1]) end   -- in a group the call below says whose key it was
 end
 
 local function pump()
@@ -177,4 +196,8 @@ LoopAsync(250, function()  -- fallback if the tick hook is not firing
     return false
 end)
 
-log("Server ready")
+local told = pcall(RegisterHook, "/Script/Engine.PlayerController:ServerToggleAILogging", function(context)
+    local slayer = safe(function() return context:get().Pawn end)
+    if alive(slayer) then safe(function() go_down(slayer) end) end
+end)
+log("Server ready" .. (told and "" or ", but not for groups"))
