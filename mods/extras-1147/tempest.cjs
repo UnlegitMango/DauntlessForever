@@ -22,7 +22,13 @@ function make(m) {
     if ((plain.match(ANCHOR) || []).length !== 1) throw new Error('This version of the server files is not known to ' + m.title + ' (backend\\recorder-1147.js looks different). Nothing was changed.');
     write(f, plain.replace(ANCHOR, (l) => HOOK + (plain.includes('\r\n') ? '\r\n' : '\n') + l));
   }
+  // An older version of the same mod, left behind when the game crashed: it is the very file this mod's folder in data still holds.
+  function clearOld(root) {
+    const p = T.pakOf(root), mine = path.join(dirOf(root), T.NAME);
+    try { if (T.look(p) === 'other' && fs.readFileSync(p).equals(fs.readFileSync(mine))) fs.rmSync(p); } catch { }
+  }
   function install(root) {
+    clearOld(root);
     if (T.look(T.pakOf(root)) === 'other') throw new Error('There is another ' + T.NAME + ' in the game\'s Paks folder. Take it out first, then turn ' + m.title + ' on.');
     hook(root, true); fs.mkdirSync(dirOf(root), { recursive: true });
     for (const [n, get] of Object.entries(COPY)) { const d = path.join(dirOf(root), n), b = get(); let old; try { old = fs.readFileSync(d); } catch { } if (!old || !old.equals(b)) write(d, b); }
