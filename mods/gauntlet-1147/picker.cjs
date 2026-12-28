@@ -74,6 +74,17 @@ function report(root, dir = __dirname) {
   const logs = path.join(root, 'logs'), dirs = [logs]; try { dirs.push(...fs.readdirSync(logs).filter((n) => /^server_run_/.test(n)).sort().slice(-4).map((n) => path.join(logs, n))); } catch { }
   pick(path.join(logs, 'recorder.out.log'), /Gauntlet mod:|candidate\/(join|leave)|DELETE +\/candidate|HUNT SERVER|handler error/i, -200);
   pick(path.join(logs, 'party.log'), /./, -60);   // who was in a party and who followed the leader; accounts only, no names
+  // Every matchmaking request with its answer; the game asks every few seconds, so repeats are left out.
+  try {
+    const f = path.join(logs, 'requests.jsonl'), size = fs.statSync(f).size, h = fs.openSync(f, 'r'), b = Buffer.alloc(Math.min(size, 6e7)); fs.readSync(h, b, 0, b.length, size - b.length); fs.closeSync(h);
+    const l = []; let old = '';
+    for (const x of b.toString('utf8').split('\n')) {
+      if (!/"path":"\/candidate/.test(x) || /candidate\/(regions|player)/.test(x)) continue; let e; try { e = JSON.parse(x); } catch { continue; }
+      const s = `${e.m} ${e.path} ${e.status} [${e.note || ''}]`, k = s.replace(/waiting \d+s/, 'waiting'); if (k !== old) l.push(e.t + ' ' + s); old = k;
+    }
+    add('\n== matchmaking requests'); l.slice(-120).forEach((x) => add(x.slice(0, 300)));
+  } catch (e) { add('matchmaking requests: ' + e.message); }
+  pick(path.join(logs, 'client_engine.log'), /matchmak|StatusCheckTask|candidate|Travel|NetworkFailure|ConnectionLost|Connection (Timed|Closed)|PendingNet|Browse:|LogParty|PartyClient|1147_.*pak/i, -150);   // this PC's own game
   pick(path.join(logs, 'recorder.err.log'), /./, 30);
   // The newest hunt servers (each has its own numbered log, some of them from weeks ago): what matters from its log, then its last lines as they are (a crash shows there).
   const noise = /Font|LogSlate|Catalog|LogPhoenix|Inventory|HuntPass|voip_|CDO Constructor|MLSDK|DeviceProfile|ChromaSDK|InteractionAbility|PlayerJourney|has not had the objective class/;

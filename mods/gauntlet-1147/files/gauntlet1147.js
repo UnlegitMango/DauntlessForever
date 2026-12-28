@@ -428,10 +428,19 @@ function follow(root, e, every = 3000, tries = 120) {
   setTimeout(look, every).unref();
 }
 
+// The backend sends a player who asks for the same hunt again to the server that is already there, under the same match id.
+// After a cancelled queue the game ignores that id, and the server may already be over, so nothing would happen. Each new
+// queue therefore counts as a new place (the game ignores this option). The game's own quick repeats of one request do not.
+const asks = new Map();
+function fresh(dest, p) {
+  const who = (p && p.accountId) || '', now = Date.now(), last = asks.get(who), a = last && last.url === dest.url && now - last.at < 6000 ? last : { url: dest.url, id: crypto.randomBytes(4).toString('hex') };
+  a.at = now; asks.set(who, a); dest.url += '?GauntletTry=' + a.id;
+}
 const forever = () => process.env.DF_VER === 'forever' || /[\\/]versions[\\/]forever[\\/]/i.test(HERE);
 // b: the game's own request (POST /candidate/join). dest: where the backend sends it; its address is changed here.
 // p: the player who asks.
-function join(b, root, dest, p) {
+function join(b, root, dest, p) { try { return joinLevel(b, root, dest, p); } finally { if (dest && /\?GauntletLevel=\d/.test(dest.url || '') && !forever() && KEY.unlocked(root)) fresh(dest, p); } }
+function joinLevel(b, root, dest, p) {
   if (forever() || !KEY.unlocked(root) || !b || b.gameType !== 'GAUNTLET' || !dest || dest.city || !dest.url) return null;
   const asked = Number((/\?GauntletLevel=(\d+)/.exec(dest.url) || [])[1]) || 0, cfg = load(), s = seasonOf(cfg), from = Math.floor(asked / PACK); let n = asked % PACK; if (!n) return null;
   const play = cfg.enabled ? cfg.play : 0, none = b.gauntletAsked1147;          // play: always this level, whatever was clicked
