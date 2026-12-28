@@ -99,7 +99,8 @@ async function state(root) {
   const s = await ue4ss(root, 'status'), k = saved(root), list = read(path.join(s.folder, 'mods.txt')), choices = {};
   for (const m of MODS) {
     const is = found(s, list, m), was = (k && k.choices[m.id]) || {}, seen = (k && k.seen[m.id]) || {}, v = m.option && now(is.value, seen.value, was.value);
-    choices[m.id] = { on: now(is.on, seen.on, was.on) === true, value: m.option ? (m.option.values.includes(v) ? v : m.option.standard) : '' };
+    choices[m.id] = { on: (now(is.on, seen.on, was.on) || (is.on && !!k && !!k.seen[m.id] && seen.on === undefined)) === true,   // the last part: put there by hand since then
+      value: m.option ? (m.option.values.includes(v) ? v : m.option.standard) : '' };
     if (m.picks) choices[m.id].picks = picksOf(m, was.picks);
   }
   const t = k && k.choices[PAK.id]; choices[PAK.id] = { on: t ? t.on === true : TEMPEST.on(root), value: '' };
