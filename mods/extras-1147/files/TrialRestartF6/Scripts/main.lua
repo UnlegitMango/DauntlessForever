@@ -44,7 +44,7 @@ if not isServer then
     local clientLog = root .. "client.log"
     trimLog(clientLog)
     local last = nil
-    local voteWanted = false        -- sent from the game thread, below
+    local voteWanted, answerWanted = false, false       -- sent from the game thread, below
     -- F6 restarts the trial. F4 does the same, and the next arrival cinematic is skipped.
     local function ask(key, skip)
         if last and os.clock() - last < 3 then return end
@@ -125,16 +125,17 @@ if not isServer then
     end
     -- F6 for the hunt server, wherever it runs: see group.lua for what this call is and why it changes nothing.
     local function sendVote()
-        if not voteWanted then return end
-        voteWanted = false
+        if not voteWanted and not answerWanted then return end
+        local calls = voteWanted and 1 or 2         -- two: "I have the mod", asked for by the server
+        if voteWanted then voteWanted = false else answerWanted = false end
         local ok, problem = pcall(function()
             local pc = player()
             if not pc then error("no player") end
             local ps = pc.PlayerState
             if not ps:IsValid() then error("no player state") end
-            ps:ServerSetUserWantsToRetryMatch(ps.bUserWantsToRetryMatch == true)
+            for _ = 1, calls do ps:ServerSetUserWantsToRetryMatch(ps.bUserWantsToRetryMatch == true) end
         end)
-        append(clientLog, ok and "told the hunt server" or ("the hunt server could not be told: " .. tostring(problem)))
+        append(clientLog, ok and (calls == 1 and "told the hunt server" or "answered the hunt server") or ("the hunt server could not be told: " .. tostring(problem)))
     end
     local ticking = false
     LoopAsync(1000, function()      -- the class comes with the first map
@@ -428,6 +429,7 @@ if not isServer then
                     steadyMoveClock() setLookAt(false) getUp() sweepAboard() healingFlaskBack()
                     return
                 end
+                if said == "TrialRestartF6:who" then answerWanted = true return end
                 if said == "TrialRestartF6:newmap" then leftFrom, restartedIn, aboard = nil, nil, nil return end
                 if said == "TrialRestartF6:hud" then healingFlaskBack() return end
                 if said == "TrialRestartF6:silence" then hushInterface() return end
@@ -518,7 +520,11 @@ hook("/Script/Engine.Character:ServerMovePacked", "move")
 local voteOk, voteErr = pcall(RegisterHook, "/Script/Archon.ArchonPlayerState:ServerSetUserWantsToRetryMatch", function(context, wanted)
     pcall(function()
         local ps = context:get()
-        if wanted:get() == ps.bUserWantsToRetryMatch and #state.presses < 20 then state.presses[#state.presses + 1] = ps:GetAddress() end
+        if wanted:get() ~= ps.bUserWantsToRetryMatch then return end        -- the results screen's own Retry
+        local id, now, last = ps:GetAddress(), os.clock(), nil
+        for _, one in ipairs(state.presses) do if one.id == id and not one.answer and now - one.at < 0.1 then last = one end end
+        if last then last.answer = true
+        elseif #state.presses < 40 then state.presses[#state.presses + 1] = { id = id, at = now } end
     end)
 end)
 hooked[#hooked + 1] = "vote" .. (voteOk and " ok" or (" FAILED " .. tostring(voteErr)))

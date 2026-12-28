@@ -18,7 +18,7 @@ Modded mode is turned on for the game and your own servers. Turning a mod off un
 other mods may need it. **Remove all** deletes the folders again, but never one you had put there yourself.
 
 **Trial Restart** was changed to fit the others: a shield left from the last attempt is taken away (Trial Shield gives its own
-again), escalations are left alone, and its logs stay small. `group.lua` is new: in a group everyone has to press F6 within 30 seconds, then the hunt server
+again), escalations are left alone, and its logs stay small. `group.lua` is new: in a group everyone who has the mod has to press F6 within 30 seconds (the others come along), then the hunt server
 loads its map again (`RestartGame`) with everyone in it; a Gauntlet played alone does so at once. The press reaches the host's server through a call the game has for its own Retry, sent
 with the value it already has, so that nothing else changes. Not yet tried in a running game from here. SmartFightOverlay starts its meter, clock and part
 list again when a Trial is restarted. It needs two changed bytes in `UE4SS.dll` and `VTableLayout.ini` beside it, as its author's download has them (without the second, no mod can call a function of the game); only the

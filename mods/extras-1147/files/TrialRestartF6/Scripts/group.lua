@@ -1,13 +1,17 @@
 -- Restart in a group (trials and gauntlets), and in a gauntlet played alone. Written for the Mods tab of the Dauntless mods.
--- Someone presses F6, everyone is asked in the game's own notification, and once everyone has pressed F6 the hunt server
+-- Someone presses F6, everyone who has this mod is asked in the game's own notification, and once they have all pressed F6
+-- (players without the mod cannot answer: they are only told, and come along) the hunt server
 -- loads its map again: the same trial or gauntlet from the start, on the same server, with everyone in it.
 -- (A trial played alone keeps its own restart without loading: logic.lua.)
 --
 -- How a press gets here: the game has a call from the player to the server for its "Retry" on the results screen,
 -- ServerSetUserWantsToRetryMatch(true or false). The results screen always CHANGES the value. The mod sends the value it
--- already has: that changes nothing for the game, and is how a press of F6 is told from the results screen.
+-- already has: that changes nothing for the game, and is how a press of F6 is told from the results screen. The same call
+-- twice in a row is the answer to "TrialRestartF6:who", with which the server finds out who has the mod.
 local G = {}
 local VOTE = 30             -- seconds to accept
+local ANSWER = 2.5          -- seconds to find out who has the mod
+local PAIR = 0.3            -- a press is looked at this much later: a second call right behind it makes it an answer
 local AGAIN = 5             -- seconds after a vote that failed before the next one
 local ON_HUNT, END_OF_HUNT = 2, 4
 local TRAVEL = 20           -- seconds given to the old map to go away
@@ -70,32 +74,36 @@ local function tell(state, p, title, words, seconds)
     end
 end
 
+-- who still has to accept, how many have, and how many are asked at all
 local function missing(vote, list)
     local names, count = {}, 0
     for _, p in ipairs(list) do
-        if vote.yes[p.id] then count = count + 1 else names[#names + 1] = p.name end
+        if vote.yes[p.id] then count = count + 1 elseif vote.has[p.id] then names[#names + 1] = p.name end
     end
-    return names, count
+    return names, count, count + #names
 end
 
 local function ask(state, vote, list)
-    local names, count = missing(vote, list)
+    local names, count, asked = missing(vote, list)
     local left = math.max(3, math.floor(vote.till - os.clock()))
     for _, p in ipairs(list) do
         if vote.yes[p.id] then
-            tell(state, p, "Restart: " .. count .. " of " .. #list .. " accepted", "Waiting for " .. table.concat(names, ", "), 5.0)
-        else
+            tell(state, p, "Restart: " .. count .. " of " .. asked .. " accepted", "Waiting for " .. table.concat(names, ", "), 5.0)
+        elseif vote.has[p.id] then
             tell(state, p, vote.by .. " wants to restart", "Press F6 to accept (" .. left .. " seconds). Do nothing to keep playing.", 10.0)
+        elseif not vote.told[p.id] then
+            vote.told[p.id] = true
+            tell(state, p, vote.by .. " wants to restart", "The players with the Trial Restart mod decide.", 6.0)
         end
     end
-    state.log("group: " .. count .. " of " .. #list .. " accepted")
+    state.log("group: " .. count .. " of " .. asked .. " accepted, " .. (#list - asked) .. " without the mod")
 end
 
 local function agreed(state, list, now)
     state.vote = nil
     state.goAt = now + 1.5
     for _, p in ipairs(list) do
-        if #list > 1 then tell(state, p, "Everyone accepted", "Restarting now.", 4.0) end
+        if #list > 1 then tell(state, p, "Restarting now", "The hunt starts again for everyone.", 4.0) end
         get(function() p.pc:ClientMessage("TrialRestartF6:newmap", FName("Event"), 0.0); return true end)
     end
 end
@@ -114,7 +122,12 @@ end
 
 -- true: this is ours, logic.lua leaves it alone. asked: F6 on this PC (the host's).
 function G.tick(state, context, source, asked)
-    local presses = state.presses
+    local presses, answers, waiting = {}, {}, {}
+    for _, one in ipairs(state.presses) do
+        if os.clock() - one.at < PAIR then waiting[#waiting + 1] = one
+        elseif one.answer then answers[#answers + 1] = one.id
+        else presses[#presses + 1] = one.id end
+    end
     if state.leaving then
         state.presses = {}
         local kind, gm = place(context)
@@ -130,8 +143,11 @@ function G.tick(state, context, source, asked)
         state.leaving = nil
         return false
     end
-    if not asked and #presses == 0 and not state.vote and not state.goAt then return false end
-    state.presses = {}
+    if not asked and #presses == 0 and not state.vote and not state.goAt then
+        state.presses = waiting
+        return false
+    end
+    state.presses = waiting
 
     local now = os.clock()
     local kind, gm, gs = place(context)
@@ -144,6 +160,7 @@ function G.tick(state, context, source, asked)
         return true
     end
     local vote = state.vote
+    if vote then for _, id in ipairs(answers) do vote.has[id] = true end end
     if not asked and #presses == 0 and now < vote.nextLook and now < vote.till then return false end
 
     local list = players()
@@ -169,16 +186,23 @@ function G.tick(state, context, source, asked)
         end
         if not vote then
             if now < (state.voteAgain or 0) then return true end
-            vote = { yes = {}, by = pressed[1].name, till = now + VOTE, count = 0 }
+            vote = { yes = {}, has = {}, told = {}, by = pressed[1].name, till = now + VOTE, count = 0, askAt = now + ANSWER }
             state.vote = vote
             state.log("group: " .. #list .. " players, a restart of the " .. kind .. " is asked for")
+            for _, p in ipairs(list) do
+                get(function() p.pc:ClientMessage("TrialRestartF6:who", FName("Event"), 0.0); return true end)
+            end
         end
-        for _, p in ipairs(pressed) do vote.yes[p.id] = true end
+        for _, p in ipairs(pressed) do vote.yes[p.id], vote.has[p.id] = true, true end
     end
     if not vote then return kind == "gauntlet" or asked end
 
+    local names, count, known = missing(vote, list)         -- someone may have left meanwhile
+    if known < #list and now < vote.askAt then              -- not everyone has answered yet
+        vote.nextLook = now + 0.5
+        return true
+    end
     vote.nextLook = now + 2
-    local names, count = missing(vote, list)                -- someone may have left meanwhile
     if #names == 0 then
         agreed(state, list, now)
     elseif now >= vote.till then
