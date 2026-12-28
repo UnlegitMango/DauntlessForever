@@ -108,7 +108,7 @@ async function state(root) {
   }
   for (const { m, sw } of PAKS) { const t = k && k.choices[m.id]; choices[m.id] = { on: t ? t.on === true : sw.on(root), value: '' }; }
   const ram = ramState(root, s, choices), up = running(root), any = MODS.some((m) => choices[m.id].on);
-  return { choices, ram, folder: s.folder, problems: k ? k.problems : [], status: { ue4ss: s.installed, running: up, off: any && s.installed && !(s.on && s.servers), paks: PAKS.map(({ m, sw }) => ({ id: m.id, name: m.name, ...sw.status(root, up) })),
+  return { choices, ram, folder: s.folder, problems: k ? k.problems : [], status: { ue4ss: s.installed, running: up, restart: up && choices[RESTART].on && !KEEPOPEN.loaded(root, pidOf(root)), off: any && s.installed && !(s.on && s.servers), paks: PAKS.map(({ m, sw }) => ({ id: m.id, name: m.name, ...sw.status(root, up) })),
     own: MODS.filter((m) => here(path.join(s.folder, m.id)) && !ours(s.folder, m)).map((m) => m.name),
     others: s.mods.filter((x) => !x.builtin && x.on && !x.df && !MODS.some((m) => m.id === x.name)).map((x) => x.name) } };
 }

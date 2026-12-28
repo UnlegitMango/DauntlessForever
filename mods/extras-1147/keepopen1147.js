@@ -8,9 +8,11 @@
 const fs = require('fs'), path = require('path');
 const SOMEONE = '@unidentified-live-hunt';   // the backend's own word (multiplayer1147.js) for "players are there, not known who"
 const LEFT = 5000, QUIET = 8000;             // still there this long after leaving = never left; nobody seen for this long = gone
+const NOTE = 'running.txt';                  // the process of the backend that has this loaded
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
 // api(): the backend's { places, addPlace, dropPlace }
 function start(root, api, { every = 1000, left = LEFT, quiet = QUIET } = {}) {
+  try { fs.writeFileSync(path.join(__dirname, NOTE), String(process.pid)); } catch { }
   const known = new Map(), kept = new Set(), data = (n) => path.join(root, 'data', n);
   let mod = ''; try { mod = path.join(read(path.join(root, 'config.json')).GameDir, 'Archon', 'Binaries', 'Win64', 'ue4ss', 'Mods', 'TrialRestartF6'); } catch { return null; }
   const seen = (port) => { try { return fs.statSync(path.join(mod, 'players_' + port + '.txt')).mtimeMs; } catch { return 0; } };
@@ -50,4 +52,6 @@ function set(root, want) {
   }
   if (!want) fs.rmSync(d, { recursive: true, force: true });
 }
-module.exports = { start, set, SOMEONE };
+// pid: the backend that is running now. false = it was started before this was put in, and still works without it
+function loaded(root, pid) { try { return Number(fs.readFileSync(path.join(root, 'data', DIR, NOTE), 'utf8')) === pid; } catch { return false; } }
+module.exports = { start, set, loaded, SOMEONE };

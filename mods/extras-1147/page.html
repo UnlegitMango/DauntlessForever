@@ -52,6 +52,7 @@ function folder([id,name],card){const mods=inGroup(id);if(!mods.length)return[];
 function draw(){const s=S.status,n=[],box=t=>n.push(el('div',{className:'note',textContent:t}));
  if(!s.ue4ss)box('These mods need UE4SS, which is not installed yet. When you turn a mod on, the launcher\'s own tool downloads it from GitHub. That can take a minute.');
  if(s.off&&!R)n.push(el('div',{className:'note'},'Modded mode is turned off in the launcher, so none of these mods run. Your choices are kept. ',el('button',{type:'button',textContent:'Turn Modded mode on',onclick(){dirty()}})));
+ if(s.restart)box('One more step for Trials and Gauntlet Reset: your game server was started before this version was put in, so a Gauntlet or Trial can still stop 90 seconds after a restart. Close the game, the launcher and any black host window, wait 10 seconds, then start again. This message goes away once it works.');
  if(S.problems.length)box('Saved, but not everything is in place yet. '+S.problems.join(' ')+' It is tried again each time you open this page.');
  if(s.own.length)box('You already had your own copy of: '+s.own.join(', ')+'. It is used as it is, and never deleted from here.');
  for(const p of s.paks)if(p.byHand&&!C[p.id].on)box(p.name+' is in the game\'s Paks folder, put there by hand. That way it is also on in Infinite. Turn it on here and it is taken out each time you close the game.');
