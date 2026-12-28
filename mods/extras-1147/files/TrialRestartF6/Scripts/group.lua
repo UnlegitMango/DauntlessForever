@@ -2,6 +2,9 @@
 -- Someone presses F6, everyone who has this mod is asked in the game's own notification, and once they have all pressed F6
 -- (players without the mod cannot answer: they are only told, and come along) the hunt server
 -- loads its map again: the same trial or gauntlet from the start, on the same server, with everyone in it.
+-- The engine normally tells the players to come along when a server loads a map again. That part is empty in this game, and
+-- they only lost their connection. So the server tells them itself (ClientTravel), and is held still for a moment: by the
+-- time they connect again, the old map must no longer answer.
 -- (A trial played alone keeps its own restart without loading: logic.lua.)
 --
 -- How a press gets here: the game has a call from the player to the server for its "Retry" on the results screen,
@@ -14,6 +17,7 @@ local ANSWER = 2.5          -- seconds to find out who has the mod
 local PAIR = 0.3            -- a press is looked at this much later: a second call right behind it makes it an answer
 local AGAIN = 5             -- seconds after a vote that failed before the next one
 local ON_HUNT, END_OF_HUNT = 2, 4
+local STILL = 0.8          -- seconds the server is held still while the players' games let go of it
 local TRAVEL = 20           -- seconds given to the old map to go away
 
 local function get(fn, fallback)
@@ -93,7 +97,7 @@ local function ask(state, vote, list)
             tell(state, p, vote.by .. " wants to restart", "Press F6 to accept (" .. left .. " seconds). Do nothing to keep playing.", 10.0)
         elseif not vote.told[p.id] then
             vote.told[p.id] = true
-            tell(state, p, vote.by .. " wants to restart", "The players with the Trial Restart mod decide.", 6.0)
+            tell(state, p, vote.by .. " wants to restart", "The players with Faddop Trials Reset decide.", 6.0)
         end
     end
     state.log("group: " .. count .. " of " .. asked .. " accepted, " .. (#list - asked) .. " without the mod")
@@ -120,6 +124,36 @@ local function go(state, kind, gm, now)
     state.leaving = now
 end
 
+local function frame()
+    return get(function() return tonumber(StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):GetFrameCount()) end)
+end
+
+-- First half: everyone's game is told to connect again. It is sent at the end of this frame.
+local function callAlong(state, kind, gm, list, now)
+    for i, p in ipairs(list) do
+        -- "?Restart": the address they are connected to, once more. 2: relative to it.
+        local ok, problem = pcall(function() p.pc:ClientTravel("?Restart", 2, false, { A = 0, B = 0, C = 0, D = 0 }) end)
+        if not ok then
+            state.log("group: a player could not be told to come along: " .. tostring(problem))
+            if i == 1 then state.goAt = nil return end      -- nobody has left yet: rather no restart than a lost connection
+        end
+    end
+    state.log("group: " .. #list .. " player(s) told to connect again")
+    state.travel = { kind = kind, gm = gm, at = now, frame = frame() }
+end
+
+-- Second half, two frames later. Called every frame by main.lua: the players may send nothing any more by then.
+function G.step(state)
+    local t = state.travel
+    if not t then return end
+    local now, at = os.clock(), frame()
+    if t.frame and at then if at < t.frame + 2 then return end elseif now < t.at + 0.04 then return end
+    state.travel = nil
+    while os.clock() < now + STILL do end
+    if not valid(t.gm) then state.log("group: the map is already gone") state.goAt = nil return end
+    go(state, t.kind, t.gm, os.clock())
+end
+
 -- true: this is ours, logic.lua leaves it alone. asked: F6 on this PC (the host's).
 function G.tick(state, context, source, asked)
     local presses, answers, waiting = {}, {}, {}
@@ -128,6 +162,7 @@ function G.tick(state, context, source, asked)
         elseif one.answer then answers[#answers + 1] = one.id
         else presses[#presses + 1] = one.id end
     end
+    if state.travel then return true end
     if state.leaving then
         state.presses = {}
         local kind, gm = place(context)
@@ -156,7 +191,7 @@ function G.tick(state, context, source, asked)
         return false
     end
     if state.goAt then
-        if now >= state.goAt then go(state, kind, gm, now) end
+        if now >= state.goAt then callAlong(state, kind, gm, players(), now) end
         return true
     end
     local vote = state.vote

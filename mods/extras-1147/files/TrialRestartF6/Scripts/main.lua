@@ -1,4 +1,4 @@
--- TrialRestartF6: F6 during a trial goes back to the airship, on the same server (no loading).
+-- Faddop Trials Reset (TrialRestartF6), made by Faddop: F6 during a trial goes back to the airship, on the same server (no loading).
 -- Changed for the Mods tab of the Dauntless mods: never in an escalation, logs that do not grow for ever, and group.lua:
 -- in a group and in gauntlets everyone is asked first. See logic.lua for the restart of a trial played alone.
 -- The same file runs in the player's game and in the hidden server copies. F6 reaches the server two ways:
@@ -526,6 +526,20 @@ local voteOk, voteErr = pcall(RegisterHook, "/Script/Archon.ArchonPlayerState:Se
         if last then last.answer = true
         elseif #state.presses < 40 then state.presses[#state.presses + 1] = { id = id, at = now } end
     end)
+end)
+local stepping = false
+LoopAsync(1000, function()      -- the class comes with the first map
+    if not stepping then
+        stepping = pcall(function()
+            RegisterHook("/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick", function()
+                if not state.travel then return end
+                local ok, err = pcall(group.step, state)
+                if not ok then state.travel, state.goAt = nil, nil log("group error: " .. tostring(err)) end
+            end)
+        end)
+        if stepping then log("every frame: ok") end
+    end
+    return stepping
 end)
 hooked[#hooked + 1] = "vote" .. (voteOk and " ok" or (" FAILED " .. tostring(voteErr)))
 local keyOk = pcall(RegisterKeyBind, Key.F6, function() keyAt, keySkip = os.clock(), false end)

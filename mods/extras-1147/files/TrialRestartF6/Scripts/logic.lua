@@ -1000,7 +1000,7 @@ function M.tick(state, context, source, asked)
     if asked then
         local sub = get(function() return gs.InProgressGameSubState end)
         local players = connectedPlayers()
-        if not callsWork() then state.log("F6 ignored: this UE4SS cannot call game functions (Mods tab: turn Trial Restart off and on again with the game closed)")
+        if not callsWork() then state.log("F6 ignored: this UE4SS cannot call game functions (Mods tab: turn Faddop Trials Reset off and on again with the game closed)")
         elseif players > 1 then state.log("F6 ignored: " .. players .. " connected players (solo only)")
         elseif sub ~= ON_HUNT and sub ~= END_OF_HUNT then state.log("F6 ignored: not on the hunt (substate " .. tostring(sub) .. ")")
         elseif state.queue and state.queue[1] then state.log("F6 ignored: a restart is already running")
