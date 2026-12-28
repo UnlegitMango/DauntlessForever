@@ -382,8 +382,8 @@ local function refill(pawn, start)
             get(function()
                 local weapon = component:GetOwner()
                 local atStart = start.ammo[weapon:GetClass():GetFName():ToString()]
-                -- the hammer arrives loaded; after a restart it starts empty like every other gauge
-                if type(weapon.EmpoweredAmmoScale) == "number" then atStart = 0 end
+                -- the hammer arrives fully loaded with ordinary ammunition (not aethercharged): so again after a restart
+                if type(weapon.EmpoweredAmmoScale) == "number" then atStart = component.MaxAmmoCount end
                 if atStart then component:SetAmmo(atStart) end
                 return true
             end)
