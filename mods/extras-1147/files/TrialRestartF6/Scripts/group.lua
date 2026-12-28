@@ -97,7 +97,7 @@ local function ask(state, vote, list)
             tell(state, p, vote.by .. " wants to restart", "Press F6 to accept (" .. left .. " seconds). Do nothing to keep playing.", 10.0)
         elseif not vote.told[p.id] then
             vote.told[p.id] = true
-            tell(state, p, vote.by .. " wants to restart", "The players with Fadopp Trials Reset decide.", 6.0)
+            tell(state, p, vote.by .. " wants to restart", "The players with Trials and Gauntlet Reset decide.", 6.0)
         end
     end
     state.log("group: " .. count .. " of " .. asked .. " accepted, " .. (#list - asked) .. " without the mod")

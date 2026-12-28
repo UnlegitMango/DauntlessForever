@@ -4,7 +4,7 @@
 //   node all.cjs --remove [package folder]   takes all mods out again
 'use strict';
 const fs = require('fs'), path = require('path');
-const KEY = require('./key.cjs');
+const KEY = require('./key.cjs'), VAULT = require('./vault.cjs');
 const MODS = [['heroic', 'Heroic Escalation', 'heroic-escalation-1147'], ['trials', 'Trials', 'trials-1147'], ['gauntlet', 'Gauntlet', 'gauntlet-1147'], ['loading', 'Loading Screens', 'loading-1147'], ['extras', 'Mods', 'extras-1147']]
   .map(([id, name, dir]) => ({ id, name, mod: require(path.join(__dirname, dir, 'picker.cjs')) }));
 const HOOKED = MODS.filter((m) => m.mod.install);   // Heroic Escalation, Trials, Gauntlet: these have lines in the backend. Loading Screens and the Mods tab have none.
@@ -60,6 +60,7 @@ function installAll(root) {
 // When the page opens: the files of mods that are in use are brought up to date, and put back if the launcher took them
 // out, so that nothing has to be saved again after an update. If that fails the page says what is wrong.
 function refreshFiles(root) {
+  VAULT.restore(root);
   if (!KEY.unlocked(root)) return;
   try { if (HOOKED.some((m) => { const s = m.mod.status(root); return s.installed || s.undone; })) installAll(root); } catch (e) { console.log(e.message); }
   MODS.find((m) => m.id === 'extras').mod.update(root).catch((e) => console.log('Mods tab: ' + e.message));
@@ -78,11 +79,13 @@ function serve(root) {
     const open = KEY.unlocked(root); if (app && !open) return json(403, { error: 'These mods need a key for this PC.' });
     if (!app) { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(open ? SHELL : LOCK); }
     if (q.method === 'GET' && icon) return apps.get('heroic')(new URL('/icons/' + icon[1], u), q, s);   // the pictures are the same for all
+    if (q.method === 'POST') s.on('finish', () => VAULT.copy(root, m[2] === '/remove'));
     app(new URL(m[2] + u.search, u), q, s);
   });
 }
 function removeAll(root) {
   const bad = []; for (const m of MODS) try { m.mod.remove(root); } catch (e) { bad.push(e.message); }
+  VAULT.copy(root, true);
   if (bad.length) throw new Error(bad[0]);
 }
 if (require.main === module) {

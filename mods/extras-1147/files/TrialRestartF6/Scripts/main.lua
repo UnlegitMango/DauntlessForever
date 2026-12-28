@@ -1,4 +1,4 @@
--- Fadopp Trials Reset (TrialRestartF6), made by Fadopp: F6 during a trial goes back to the airship, on the same server (no loading).
+-- Trials and Gauntlet Reset (TrialRestartF6), made by Fadopp: F6 during a trial goes back to the airship, on the same server (no loading).
 -- Changed for the Mods tab of the Dauntless mods: never in an escalation, logs that do not grow for ever, and group.lua:
 -- in a group and in gauntlets everyone is asked first. See logic.lua for the restart of a trial played alone.
 -- The same file runs in the player's game and in the hidden server copies. F6 reaches the server two ways:
