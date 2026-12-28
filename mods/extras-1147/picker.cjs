@@ -8,17 +8,17 @@ const { execFile } = require('child_process');
 const KEY = require('../key.cjs'), TEMPEST = require('./tempest.cjs');
 const FILES = path.join(__dirname, 'files'), MARKER = 'dauntless-mods.txt';
 const KEYS = ['F1', 'F2', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'];   // F3 resets the damage meter
-// option: one line in one of the mod's files, changed in place
+// group: the folder on the page (GROUPS in page.html). option: one line in one of the mod's files, changed in place
 const MODS = [
-  { id: 'SmartFightOverlay', name: 'Smart Fight Overlay', about: 'Damage meter, fight timer, part health list and behemoth health bar on your screen.',
+  { id: 'SmartFightOverlay', group: 'screen', name: 'Smart Fight Overlay', about: 'Damage meter, fight timer, part health list and behemoth health bar on your screen.',
     edit: true, keys: 'Edit overlay (or Ctrl+Shift+E in the game) moves and sizes the windows. It always stays on the monitor the game is on. Ctrl+Shift+O opens its settings, F3 resets the meter. Play in borderless or windowed mode. For a stream, add obs-meter.html from its folder in OBS as a Browser Source (Local file).',
     note: 'The launcher has a Boss Health Bar of its own, which shows as well. Turn that one off on the launcher\'s Mods page if you do not want two.' },
-  { id: 'TrialShield', name: 'Trial Shield', about: 'You start a Trial with your shield already full, for the shield gear you wear: Skarn lantern, Frostwülf weapon, Conservation cell and Bastion.',
+  { id: 'TrialShield', group: 'start', name: 'Trial Shield', about: 'You start a Trial with your shield already full, for the shield gear you wear: Skarn lantern, Frostwülf weapon, Conservation cell and Bastion.',
     option: { label: 'Shield at the start', file: 'settings.txt', line: /^(start_shield[ \t]*=[ \t]*)(\d+)/m, values: ['1350', '1475', '1600', '1700'], standard: '1700' } },
-  { id: 'InstaWipe', name: 'Insta Wipe', about: 'Press a key and your own Slayer goes down at once.',
+  { id: 'InstaWipe', group: 'wipe', name: 'Insta Wipe', about: 'Press a key and your own Slayer goes down at once.',
     keys: 'In a group, everyone who has this mod can take themselves down. The host needs it too.',
     option: { label: 'Key', file: 'Scripts/main.lua', line: /^([ \t]*KEY[ \t]*=[ \t]*Key\.)(\w+)/m, values: KEYS, standard: 'F5' } },
-  { id: 'TrialRestartF6', name: 'Fadopp Trials Reset', about: 'Made by Fadopp. Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. In a group, and in Gauntlets, F6 loads the hunt again for everyone.',
+  { id: 'TrialRestartF6', group: 'start', name: 'Fadopp Trials Reset', about: 'Made by Fadopp. Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. In a group, and in Gauntlets, F6 loads the hunt again for everyone.',
     keys: 'In a group, everyone who has this mod is asked first and presses F6 within 30 seconds to accept. Players without it come along without being asked. The host needs it. You keep the same behemoth, modifiers and health multiplier. If you change something on the Trials tab, start the Trial again from Ramsgate instead.',
     note: 'Insta Wipe cannot use F4 or F6 while this is on: it goes back to F5.', dll: true,
     was: { 'Scripts/main.lua': '94878b3b30c376731c9432469beb23f1f6f0e3cc7382318dde43c7fff9441e00', 'Scripts/logic.lua': 'f9c3bbe62ec4f817a88e6dd0a17a2701f34cc17abc722eec0b5d33ea5d5c818f' } },
@@ -26,7 +26,7 @@ const MODS = [
 // Mods that are not part of the package: files/<name>/entry.cjs, an entry like the ones above.
 for (const e of fs.readdirSync(FILES, { withFileTypes: true })) if (e.isDirectory() && fs.existsSync(path.join(FILES, e.name, 'entry.cjs'))) MODS.push(require(path.join(FILES, e.name, 'entry.cjs')));
 // Not a UE4SS mod but a pak: tempest.cjs switches it.
-const PAK = { id: 'LegacyTempest', name: 'Legacy Tempest', about: 'Tempest\'s Storm Dash is ready again after 4 seconds, as before version 1.14.6, instead of 6.',
+const PAK = { id: 'LegacyTempest', group: 'damage', name: 'Legacy Tempest', about: 'Tempest\'s Storm Dash is ready again after 4 seconds, as before version 1.14.6, instead of 6.',
   keys: 'For your own world: solo, and hunts you host. When you join someone else, the host needs it on, and your game may still show 6. It turns itself off when you close the game, so it is never on in Infinite, and comes back the next time you press Play.' };
 const WIPE = 'InstaWipe', RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Fadopp Trials Reset's keys
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
@@ -209,7 +209,7 @@ async function report(root, dir) {
   const f = path.join(dir, 'MODS REPORT.txt'); fs.writeFileSync(f, t); return f;
 }
 const send = (s, code, o) => { s.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
-const shown = [...MODS, PAK].map((m) => ({ id: m.id, name: m.name, about: m.about, keys: m.keys, note: m.note, edit: m.edit, option: m.option && { label: m.option.label, values: m.option.values } }));
+const shown = [...MODS, PAK].map((m) => ({ id: m.id, group: m.group, name: m.name, about: m.about, keys: m.keys, note: m.note, edit: m.edit, option: m.option && { label: m.option.label, values: m.option.values } }));
 function app(root, { dir = __dirname } = {}) {
   let busy = Promise.resolve();   // one change at a time
   return (u, q, s) => {
