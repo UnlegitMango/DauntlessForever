@@ -327,6 +327,51 @@ local function noteAmmo(state, pawn)
     end
 end
 
+-- A set of values of the character, by the name of its class.
+local function attributes(pawn, name)
+    local found
+    get(function()
+        pawn.AbilitySystemComponent.SpawnedAttributes:ForEach(function(_, element)
+            local set = element:get()
+            if set:GetClass():GetFName():ToString() == name then found = set end
+        end)
+        return true
+    end)
+    return found
+end
+
+-- What the weapons build up in a fight is kept by a restart: the meter (one and the same value for sword, axe, chain
+-- blades and war pike), the sword's stored charges, the time left on the axe's level (the level itself is a buff, gone
+-- with clearTimedBuffs) and the strikers' combo marks. The game keeps the first and third as plain numbers, like health.
+local function emptyMeters(pawn)
+    local done = {}
+    local function zero(set, value, label)
+        local before = set and get(function() return set[value] + 0.0 end, 0) or 0
+        if before > 0 and pcall(function() set[value] = 0.0 end) then
+            done[#done + 1] = string.format("%s %.0f -> %.0f", label, before, get(function() return set[value] + 0.0 end, -1))
+        end
+    end
+    zero(attributes(pawn, "ArchonDamageAttributeSet"), "Determination", "meter")
+    zero(attributes(pawn, "ArchonAxeAttributeSet"), "DeterminationMeter", "axe level time")
+    local weapon = get(function() return pawn:GetWeapon() end)
+    if get(function() return weapon:IsValid() end) then
+        local charges = get(function() return weapon.CurrentSwordcharges end)
+        if math.type(charges) == "integer" then
+            local part = get(function() return weapon.SwordchargeFillPercent + 0.0 end, 0)
+            if charges > 0 and pcall(function() weapon:RemoveSwordcharges(charges) end) then
+                done[#done + 1] = "sword charges " .. charges
+            end
+            if part > 0 then get(function() weapon:AddPercentPipFill(-part) end) end
+        end
+        if type(get(function() return weapon.TimeToFlush end)) == "number"
+            and get(function() return weapon.Specs:GetArrayNum() end, 0) > 0
+            and pcall(function() weapon:FlushSpecs() end) then
+            done[#done + 1] = "strikers' marks"
+        end
+    end
+    return #done > 0 and table.concat(done, ", ") or "already empty"
+end
+
 -- Full health and stamina; the weapon's gauge and the lantern as they were at your first landing (start). Filling the
 -- lantern instead lit it up as "fully charged" from the airship on.
 local function refill(pawn, start)
@@ -335,7 +380,10 @@ local function refill(pawn, start)
     for _, component in ipairs(get(function() return FindAllOf("ArchonAmmoComponent") end, {})) do
         if get(function() return component:IsValid() and mine(component, pawn) end) then
             get(function()
-                local atStart = start.ammo[component:GetOwner():GetClass():GetFName():ToString()]
+                local weapon = component:GetOwner()
+                local atStart = start.ammo[weapon:GetClass():GetFName():ToString()]
+                -- the hammer arrives loaded; after a restart it starts empty like every other gauge
+                if type(weapon.EmpoweredAmmoScale) == "number" then atStart = 0 end
                 if atStart then component:SetAmmo(atStart) end
                 return true
             end)
@@ -727,6 +775,7 @@ local function arrival(state, gm, gs, pc)
             step(state.log, "shield after them", function() return shieldNow(pawn) end)
             step(state.log, "legendary ability", function() return legendaryBack(pawn, state.legendaryAtStart) end)
             noteAmmo(state, pawn)          -- a weapon changed on the airship: its gauge is noted as it arrives
+            step(state.log, "weapon meters emptied", function() return emptyMeters(pawn) end)
             step(state.log, "full health", function() return refill(pawn, state.lanternStart) end)
             step(state.log, "potions back", function() return restoreSupplies(state, pc) end)
         end
@@ -953,6 +1002,7 @@ local function reset(state, pc)
         step(log, "weapon away", function() pawn:TrySheatheWeapon(false); return pawn:GetCurrentWeaponSheatheState() end)
         step(log, "tonic buffs gone", function() return clearTimedBuffs(pawn) end)
         step(log, "shields gone", function() return removeShields(pawn) .. ", left " .. shieldNow(pawn) end)
+        step(log, "weapon meters emptied", function() return emptyMeters(pawn) end)
         step(log, "full health", function() return refill(pawn, state.lanternStart) end)
         step(log, "potions back", function() return restoreSupplies(state, pc) end)
     end, function() return airshipStart() ~= nil end)
