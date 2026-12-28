@@ -1,9 +1,10 @@
 -- TrialRestartF6: F6 during a trial goes back to the airship, on the same server (no loading).
--- Changed for the Mods tab of the Dauntless mods: only in trials (never in a gauntlet or an escalation), and logs that
--- do not grow for ever. See logic.lua for the rest.
+-- Changed for the Mods tab of the Dauntless mods: never in an escalation, logs that do not grow for ever, and group.lua:
+-- in a group and in gauntlets everyone is asked first. See logic.lua for the restart of a trial played alone.
 -- The same file runs in the player's game and in the hidden server copies. F6 reaches the server two ways:
 --   * the server sees the key itself (UE4SS reads the keyboard whenever a game window is in front);
 --   * the player's game writes request.txt.
+-- Those two only work on the host's PC. For a group, the player's game also makes a call to the server (group.lua).
 local here = debug.getinfo(1, "S").source:sub(2):gsub("[^\\/]*$", "")
 local root = here .. ".." .. "\\"
 local requestFile = root .. "request.txt"
@@ -43,12 +44,14 @@ if not isServer then
     local clientLog = root .. "client.log"
     trimLog(clientLog)
     local last = nil
+    local voteWanted = false        -- sent from the game thread, below
     -- F6 restarts the trial. F4 does the same, and the next arrival cinematic is skipped.
     local function ask(key, skip)
         if last and os.clock() - last < 3 then return end
         last = os.clock()
         local f = io.open(requestFile, "w")
         if f then f:write(tostring(os.time()) .. (skip and " skip" or "")); f:close() end
+        voteWanted = true
         append(clientLog, key .. " pressed")
     end
     RegisterKeyBind(Key.F6, function() ask("F6", false) end)
@@ -120,6 +123,28 @@ if not isServer then
         if not controller:IsValid() or not controller.Pawn:IsValid() then return nil end
         return controller
     end
+    -- F6 for the hunt server, wherever it runs: see group.lua for what this call is and why it changes nothing.
+    local function sendVote()
+        if not voteWanted then return end
+        voteWanted = false
+        local ok, problem = pcall(function()
+            local pc = player()
+            if not pc then error("no player") end
+            local ps = pc.PlayerState
+            if not ps:IsValid() then error("no player state") end
+            ps:ServerSetUserWantsToRetryMatch(ps.bUserWantsToRetryMatch == true)
+        end)
+        append(clientLog, ok and "told the hunt server" or ("the hunt server could not be told: " .. tostring(problem)))
+    end
+    local ticking = false
+    LoopAsync(1000, function()      -- the class comes with the first map
+        if not ticking then
+            ticking = pcall(function()
+                RegisterHook("/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick", sendVote)
+            end)
+        end
+        return ticking
+    end)
     -- Restarted after being downed, this side still believes it is (red marker on the character, tonics refused).
     local function getUp()
         local pc = player()
@@ -403,6 +428,7 @@ if not isServer then
                     steadyMoveClock() setLookAt(false) getUp() sweepAboard() healingFlaskBack()
                     return
                 end
+                if said == "TrialRestartF6:newmap" then leftFrom, restartedIn, aboard = nil, nil, nil return end
                 if said == "TrialRestartF6:hud" then healingFlaskBack() return end
                 if said == "TrialRestartF6:silence" then hushInterface() return end
                 if said == "TrialRestartF6:oldmusic" then hushOldMusic() return end
@@ -431,12 +457,14 @@ local logFile = root .. "server_" .. (os.getenv("D1147_PORT") or "0") .. ".log"
 trimLog(logFile)
 local function log(text) append(logFile, text) end
 
-local state = { log = log, seen = readFile(requestFile), nextPoll = 0 }
+local state = { log = log, seen = readFile(requestFile), nextPoll = 0, presses = {} }
 local keyAt, keySkip, lastAsked
-local logic
+local logic, group
 local function loadLogic()
     local ok, result = pcall(dofile, here .. "logic.lua")
     if ok then logic = result else log("logic.lua does not load: " .. tostring(result)) end
+    ok, result = pcall(dofile, here .. "group.lua")
+    if ok then group = result else log("group.lua does not load: " .. tostring(result)) end
 end
 loadLogic()
 
@@ -470,6 +498,10 @@ local function onCall(source, context)
     if asked then loadLogic() end
     if not logic then return end
     timed(logFile, asked and "F6" or "server step", function()
+        if group then
+            local fine, ours = pcall(group.tick, state, context:get(), source, asked)
+            if not fine then log("group error: " .. tostring(ours)) elseif ours then return end
+        end
         local ok, err = pcall(logic.tick, state, context:get(), source, asked)
         if not ok then log("error: " .. tostring(err)) end
     end)
@@ -482,6 +514,14 @@ local function hook(path, source)
 end
 hook("/Script/Engine.PlayerController:ServerUpdateCamera", "camera")
 hook("/Script/Engine.Character:ServerMovePacked", "move")
+-- a press of F6 from any player of the group: the call that asks for the value it already has (group.lua)
+local voteOk, voteErr = pcall(RegisterHook, "/Script/Archon.ArchonPlayerState:ServerSetUserWantsToRetryMatch", function(context, wanted)
+    pcall(function()
+        local ps = context:get()
+        if wanted:get() == ps.bUserWantsToRetryMatch and #state.presses < 20 then state.presses[#state.presses + 1] = ps:GetAddress() end
+    end)
+end)
+hooked[#hooked + 1] = "vote" .. (voteOk and " ok" or (" FAILED " .. tostring(voteErr)))
 local keyOk = pcall(RegisterKeyBind, Key.F6, function() keyAt, keySkip = os.clock(), false end)
 keyOk = pcall(RegisterKeyBind, Key.F4, function() keyAt, keySkip = os.clock(), true end) and keyOk
 log("server side loaded; hooks: " .. table.concat(hooked, ", ") .. "; keyboard: " .. (keyOk and "ok" or "FAILED"))

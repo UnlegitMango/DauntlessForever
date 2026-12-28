@@ -17,8 +17,8 @@ const MODS = [
     option: { label: 'Shield at the start', file: 'settings.txt', line: /^(start_shield[ \t]*=[ \t]*)(\d+)/m, values: ['1350', '1475', '1600', '1700'], standard: '1700' } },
   { id: 'InstaWipe', name: 'Insta Wipe', about: 'Press a key and your Slayer goes down at once. Only when you hunt alone.',
     option: { label: 'Key', file: 'Scripts/main.lua', line: /^([ \t]*KEY[ \t]*=[ \t]*Key\.)(\w+)/m, values: KEYS, standard: 'F5' } },
-  { id: 'TrialRestartF6', name: 'Trial Restart', about: 'Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. Only when you hunt alone, and only in Trials.',
-    keys: 'You keep the same behemoth, modifiers and health multiplier. If you change something on the Trials tab, start the Trial again from Ramsgate instead.',
+  { id: 'TrialRestartF6', name: 'Trial Restart', about: 'Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. In a group, and in Gauntlets, F6 loads the hunt again for everyone.',
+    keys: 'In a group everyone is asked first: each player presses F6 within 30 seconds to accept, and needs this mod for that. The host needs it too. You keep the same behemoth, modifiers and health multiplier. If you change something on the Trials tab, start the Trial again from Ramsgate instead.',
     note: 'Insta Wipe cannot use F4 or F6 while this is on: it goes back to F5.', dll: true,
     was: { 'Scripts/main.lua': '94878b3b30c376731c9432469beb23f1f6f0e3cc7382318dde43c7fff9441e00', 'Scripts/logic.lua': 'f9c3bbe62ec4f817a88e6dd0a17a2701f34cc17abc722eec0b5d33ea5d5c818f' } },
 ];

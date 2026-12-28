@@ -10,7 +10,7 @@ the monitor the game is on.
 | `SmartFightOverlay` | Damage meter, fight timer, part list, health bar | `dfparts.dll`: AGPL-3.0, its source is in the folder. The rest names none |
 | `TrialShield` | Full shield at the start of a Trial | AGPL-3.0-only, source in `native` |
 | `InstaWipe` | A key that takes your Slayer down (its script calls itself SelfHealthDepletion) | names none |
-| `TrialRestartF6` | F6 starts a Trial you hunt alone again at once; F4 also skips the arrival scene | names none |
+| `TrialRestartF6` | F6 starts a Trial you hunt alone again at once; F4 also skips the arrival scene. In a group, and in Gauntlets, it asks everyone and loads the hunt again | names none |
 
 Turning a mod on: UE4SS is fetched if it is missing (by the launcher's own `tools/ue4ss.cjs`, from UE4SS's GitHub, with
 its checksum checked), the mod's folder is copied to `Archon\Binaries\Win64\ue4ss\Mods`, it is ticked in `mods.txt`, and
@@ -18,7 +18,9 @@ Modded mode is turned on for the game and your own servers. Turning a mod off un
 other mods may need it. **Remove all** deletes the folders again, but never one you had put there yourself.
 
 **Trial Restart** was changed to fit the others: a shield left from the last attempt is taken away (Trial Shield gives its own
-again), gauntlets and escalations are left alone, and its logs stay small. SmartFightOverlay starts its meter, clock and part
+again), escalations are left alone, and its logs stay small. `group.lua` is new: in a group everyone has to press F6 within 30 seconds, then the hunt server
+loads its map again (`RestartGame`) with everyone in it; a Gauntlet played alone does so at once. The press reaches the host's server through a call the game has for its own Retry, sent
+with the value it already has, so that nothing else changes. Not yet tried in a running game from here. SmartFightOverlay starts its meter, clock and part
 list again when a Trial is restarted. It needs two changed bytes in `UE4SS.dll` and `VTableLayout.ini` beside it, as its author's download has them (without the second, no mod can call a function of the game); only the
 official 3.0.1 file is changed, and **Remove all** puts it back. Insta Wipe cannot use F4 or F6 while it is on. An untouched
 copy of the mod that is already there is taken over.
