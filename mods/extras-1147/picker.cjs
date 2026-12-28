@@ -18,7 +18,7 @@ const MODS = [
   { id: 'InstaWipe', name: 'Insta Wipe', about: 'Press a key and your own Slayer goes down at once.',
     keys: 'In a group, everyone who has this mod can take themselves down. The host needs it too.',
     option: { label: 'Key', file: 'Scripts/main.lua', line: /^([ \t]*KEY[ \t]*=[ \t]*Key\.)(\w+)/m, values: KEYS, standard: 'F5' } },
-  { id: 'TrialRestartF6', name: 'Faddop Trials Reset', about: 'Made by Faddop. Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. In a group, and in Gauntlets, F6 loads the hunt again for everyone.',
+  { id: 'TrialRestartF6', name: 'Fadopp Trials Reset', about: 'Made by Fadopp. Press F6 in a Trial to start it again at once, without loading. F4 does the same and skips the arrival scene. In a group, and in Gauntlets, F6 loads the hunt again for everyone.',
     keys: 'In a group, everyone who has this mod is asked first and presses F6 within 30 seconds to accept. Players without it come along without being asked. The host needs it. You keep the same behemoth, modifiers and health multiplier. If you change something on the Trials tab, start the Trial again from Ramsgate instead.',
     note: 'Insta Wipe cannot use F4 or F6 while this is on: it goes back to F5.', dll: true,
     was: { 'Scripts/main.lua': '94878b3b30c376731c9432469beb23f1f6f0e3cc7382318dde43c7fff9441e00', 'Scripts/logic.lua': 'f9c3bbe62ec4f817a88e6dd0a17a2701f34cc17abc722eec0b5d33ea5d5c818f' } },
@@ -28,7 +28,7 @@ for (const e of fs.readdirSync(FILES, { withFileTypes: true })) if (e.isDirector
 // Not a UE4SS mod but a pak: tempest.cjs switches it.
 const PAK = { id: 'LegacyTempest', name: 'Legacy Tempest', about: 'Tempest\'s Storm Dash is ready again after 4 seconds, as before version 1.14.6, instead of 6.',
   keys: 'For your own world: solo, and hunts you host. When you join someone else, the host needs it on, and your game may still show 6. It turns itself off when you close the game, so it is never on in Infinite, and comes back the next time you press Play.' };
-const WIPE = 'InstaWipe', RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Faddop Trials Reset's keys
+const WIPE = 'InstaWipe', RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Fadopp Trials Reset's keys
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const here = (f) => fs.existsSync(f);
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -36,7 +36,7 @@ const same = (f, h) => { try { return sha(fs.readFileSync(f)) === h; } catch { r
 // Whose copy is it? Ours has the marker. An untouched copy of a mod as its author gave it out (was: its files) is taken
 // over, because ours is the same mod, changed to fit the others.
 const ours = (folder, m) => { const d = path.join(folder, m.id); return here(path.join(d, MARKER)) || !!m.was && Object.entries(m.was).every(([f, h]) => same(path.join(d, f), h)); };
-// Faddop Trials Reset calls functions of the game. UE4SS 3.0.1 looks for one of its own functions at the wrong place in this game, so
+// Fadopp Trials Reset calls functions of the game. UE4SS 3.0.1 looks for one of its own functions at the wrong place in this game, so
 // that those calls do nothing; two bytes put that right. Only the official file is changed, and it is put back on Remove all.
 const DLL = { at: 0x4c1df9, was: [0xa3, 0x57], now: [0x43, 0x58], official: '8ac18fbffc1ef96b0662d4a2d537b3f224c26d65caaba7989a9404c566102b26', fixed: '322936e8b9443909e1d0a49be87535d0eece77a14a466e73cf84503313c65380' };
 // The changed dll asks for that function by the name GetFunctionC, which only VTableLayout.ini (from the mod's author) knows.
@@ -44,11 +44,11 @@ const DLL = { at: 0x4c1df9, was: [0xa3, 0x57], now: [0x43, 0x58], official: '8ac
 const DLL_NOTE = 'dauntless-mods-dll.txt', LAYOUT = 'VTableLayout.ini';
 function setLayout(dir) {
   const f = path.join(dir, LAYOUT); if (/^GetFunctionC[ \t]*\r?$/m.test(read(f))) return;
-  if (here(f)) throw new Error('Faddop Trials Reset needs its own ' + LAYOUT + ', and there is another one next to UE4SS.dll. Nothing was changed.');
+  if (here(f)) throw new Error('Fadopp Trials Reset needs its own ' + LAYOUT + ', and there is another one next to UE4SS.dll. Nothing was changed.');
   try { fs.copyFileSync(path.join(FILES, LAYOUT), f); } catch (e) { throw new Error(LAYOUT + ' could not be written (' + e.code + '). Close the game, then try again.'); }
 }
 // Insta Wipe needs the same for groups, but works alone without it: another version of UE4SS is no reason to refuse it.
-function tryDll(folder) { try { setDll(folder, true); } catch (e) { if (!/^Faddop Trials Reset needs/.test(e.message)) throw e; } }
+function tryDll(folder) { try { setDll(folder, true); } catch (e) { if (!/^Fadopp Trials Reset needs/.test(e.message)) throw e; } }
 function setDll(folder, fix) {
   const dir = path.join(folder, '..'), f = path.join(dir, 'UE4SS.dll'), note = path.join(dir, DLL_NOTE); if (!fix && !here(note)) return;
   if (!fix && !here(f)) return fs.rmSync(note, { force: true });
@@ -56,13 +56,13 @@ function setDll(folder, fix) {
   if (h !== (fix ? DLL.official : DLL.fixed)) {
     if (!fix) return fs.rmSync(note, { force: true });
     if (h === DLL.fixed) return setLayout(dir);
-    throw new Error('Faddop Trials Reset needs UE4SS 3.0.1, and you have another version of it (UE4SS.dll). Nothing was changed.');
+    throw new Error('Fadopp Trials Reset needs UE4SS 3.0.1, and you have another version of it (UE4SS.dll). Nothing was changed.');
   }
-  b.set(fix ? DLL.now : DLL.was, DLL.at); if (sha(b) !== (fix ? DLL.fixed : DLL.official)) throw new Error('UE4SS.dll could not be prepared for Faddop Trials Reset.');
+  b.set(fix ? DLL.now : DLL.was, DLL.at); if (sha(b) !== (fix ? DLL.fixed : DLL.official)) throw new Error('UE4SS.dll could not be prepared for Fadopp Trials Reset.');
   if (fix) setLayout(dir);
   const t = f + '.new';
   try { fs.writeFileSync(t, b); fs.renameSync(t, f); } catch (e) { fs.rmSync(t, { force: true }); throw new Error('UE4SS.dll is in use (' + e.code + '). Close the game, then try again.'); }
-  if (fix) fs.writeFileSync(note, 'UE4SS.dll was changed by two bytes for Faddop Trials Reset. Remove all on the Mods tab puts the official file back.\r\n'); else { fs.rmSync(note, { force: true }); const l = path.join(dir, LAYOUT); if (read(l) === read(path.join(FILES, LAYOUT))) fs.rmSync(l, { force: true }); }
+  if (fix) fs.writeFileSync(note, 'UE4SS.dll was changed by two bytes for Fadopp Trials Reset. Remove all on the Mods tab puts the official file back.\r\n'); else { fs.rmSync(note, { force: true }); const l = path.join(dir, LAYOUT); if (read(l) === read(path.join(FILES, LAYOUT))) fs.rmSync(l, { force: true }); }
 }
 
 // ---------------------------------------------------------------- the launcher's own tool
@@ -198,11 +198,11 @@ async function report(root, dir) {
   if (s) {
     add('Mods\\mods.txt:\n' + read(path.join(s.folder, 'mods.txt')));
     for (const m of MODS) { const d = path.join(s.folder, m.id); add(m.id + ': ' + (here(d) ? [...walk(d)].slice(0, 60).map((r) => r + ' ' + fs.statSync(path.join(d, r)).size).join(', ') : 'not there')); }
-    const l = read(path.join(s.folder, '..', 'UE4SS.log')).split(/\r?\n/).filter((x) => /SmartFight|TrialShield|SelfHealthDepletion|InstaWipe|WipeEveryone|TrialRestart|error/i.test(x)); add('\n== UE4SS.log, ' + l.length + ' matching lines'); l.slice(-150).forEach((x) => add(x.slice(0, 400)));
+    const l = read(path.join(s.folder, '..', 'UE4SS.log')).split(/\r?\n/).filter((x) => /SmartFight|TrialShield|SelfHealthDepletion|InstaWipe|Wipe(?:Everyone|Teammates)|TrialRestart|error/i.test(x)); add('\n== UE4SS.log, ' + l.length + ' matching lines'); l.slice(-150).forEach((x) => add(x.slice(0, 400)));
     for (const n of ['dfparts.log', 'meter-debug.txt', 'bossparts.txt']) { const x = read(path.join(s.folder, OVERLAY, 'data', n)); if (x) add('\n== Overlay, ' + n + '\n' + x.slice(-15000)); }
     const t = path.join(s.folder, 'TrialShield'); if (here(t)) for (const n of fs.readdirSync(t).filter((x) => /^trialshield-.*\.txt$/.test(x))) add('\n== Trial Shield, ' + n + '\n' + read(path.join(t, n)).slice(-4000));
-    const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Faddop Trials Reset, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
-    add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Faddop Trials Reset' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version') + ', ' + LAYOUT + ': ' + (/^GetFunctionC[ \t]*\r?$/m.test(read(path.join(s.folder, '..', LAYOUT))) ? 'ready' : 'missing or another one'));
+    const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Fadopp Trials Reset, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
+    add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Fadopp Trials Reset' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version') + ', ' + LAYOUT + ': ' + (/^GetFunctionC[ \t]*\r?$/m.test(read(path.join(s.folder, '..', LAYOUT))) ? 'ready' : 'missing or another one'));
   }
   add('Legacy Tempest, backend: ' + (read(path.join(root, 'logs', 'recorder.out.log')).split(/\r?\n/).filter((x) => /Legacy Tempest/.test(x)).slice(-5).join(' | ') || 'says nothing'));
   const t = out.join('\n').replace(/([A-Z]:[\\/]Users[\\/])[^\\/"\r\n]+/gi, '$1XXXX');
