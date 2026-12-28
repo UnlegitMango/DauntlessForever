@@ -962,8 +962,45 @@ end
 -- so missing pieces are read again later.
 -- the level, rounds and modifiers once the gauntlet's countdown has started (game thread, once a second)
 local LevelEarlyAt = 0
+-- The modifiers may reach your game's copy after the rounds, and the numbers from the other copy may be those of the
+-- gauntlet before. So the game is looked at again every second (at most 10 minutes) until a Vitality modifier is seen.
+local RecheckAt, RecheckVisit, RecheckTries = 0, -1, 0
+local function WriteGauntletInfo()   -- for the other copies
+    local F = io.open(GauntletInfoPath, "w")
+    if not F then return end
+    F:write(string.format("%d %d %d %s %s\n", os.time(), GauntletLevel, GauntletRounds, tostring(GauntletLimit),
+        GauntletVitality and "vitality" or "-"))
+    F:close()
+end
+function RecheckGauntlet()
+    if RecheckVisit ~= Visit then RecheckVisit = Visit; RecheckTries = 0 end
+    local Now = os.clock()
+    if GauntletVitality and RecheckTries > 0 or RecheckTries >= 600 or math.abs(Now - RecheckAt) < 1 then return end
+    RecheckAt = Now
+    local Comp = GauntletComp()
+    if not Comp then return end
+    local N = nil
+    pcall(function() N = tonumber(Comp.LevelNumber) end)
+    if not N or N <= 0 then return end
+    RecheckTries = RecheckTries + 1
+    if math.floor(N) ~= GauntletLevel then
+        Log(string.format("Gauntlet level %s was from the gauntlet before: this is level %d", tostring(GauntletLevel), N))
+        GauntletLevel, GauntletRounds, GauntletRoundCount, GauntletLimit, GauntletVitality = nil, nil, nil, nil, false
+        LevelTries = 0
+        ReadGauntletLevel()
+        return
+    end
+    if GauntletVitality then return end
+    local Mods = ReadModifiers(Comp)
+    if GauntletVitality then
+        Log("Gauntlet modifiers (arrived late): " .. table.concat(Mods, ", "))
+        WriteGauntletInfo()
+    end
+end
 function ReadLevelEarly()
-    if Kind ~= "gauntlet" or (GauntletLevel and GauntletRounds) or LevelTries >= 60 then return end
+    if Kind ~= "gauntlet" then return end
+    if GauntletLevel and GauntletRounds then pcall(RecheckGauntlet) return end
+    if LevelTries >= 60 then return end
     if TimerSeenVisit ~= Visit and not Stats.Session then return end
     local Now = os.clock()
     if Now - LevelEarlyAt < 1 then return end
@@ -1022,18 +1059,13 @@ function ReadGauntletLevel()
         local Mods = ReadModifiers(Comp)
         local Text = #Mods > 0 and table.concat(Mods, ", ") or "none"
         Log("Gauntlet modifiers: " .. Text)
-        local F = io.open(GauntletInfoPath, "w")      -- for the other copies
-        if F then
-            F:write(string.format("%d %d %d %s %s\n", os.time(), GauntletLevel, GauntletRounds, tostring(GauntletLimit),
-                GauntletVitality and "vitality" or "-"))
-            F:close()
-        end
+        WriteGauntletInfo()
     end
 end
 
 -- file updater (no game objects): rounds from the copy that could read them
 local function PickUpGauntletInfo()
-    if Kind ~= "gauntlet" or GauntletRounds then return end
+    if Kind ~= "gauntlet" or (GauntletRounds and GauntletVitality) then return end
     local F = io.open(GauntletInfoPath, "r")
     if not F then return end
     local Line = F:read("*l") or ""
@@ -1042,6 +1074,10 @@ local function PickUpGauntletInfo()
     Ts, Lvl, Rounds = tonumber(Ts), tonumber(Lvl), tonumber(Rounds)
     if not (Ts and Lvl and Rounds) or Rounds <= 0 or Ts < ArrivedWall - 120 then return end
     if GauntletLevel and GauntletLevel ~= Lvl then return end
+    if GauntletRounds then   -- only the modifiers were missing
+        if Vit == "vitality" then GauntletVitality = true; Log("Gauntlet with Vitality (from the other copy)") end
+        return
+    end
     GauntletRounds = Rounds
     GauntletLimit = tonumber(Limit) or GauntletLimit
     GauntletVitality = (Vit == "vitality")
