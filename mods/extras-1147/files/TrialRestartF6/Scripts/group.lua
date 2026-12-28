@@ -118,18 +118,19 @@ local function go(state, kind, gm, now)
     if not ok then state.log("group: RestartGame failed: " .. tostring(problem)) state.goAt = nil return end
     -- everything noted about the attempt given up goes: the new one is a first arrival
     for key in pairs(state) do
-        if key ~= "log" and key ~= "seen" and key ~= "nextPoll" and key ~= "presses" then state[key] = nil end
+        if key ~= "log" and key ~= "seen" and key ~= "nextPoll" and key ~= "presses" and key ~= "beat" then state[key] = nil end
     end
     state.presses = {}
     state.leaving = now
 end
 
-local function frame()
-    return get(function() return tonumber(StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):GetFrameCount()) end)
-end
-
--- First half: everyone's game is told to connect again. It is sent at the end of this frame.
+-- First half: everyone's game is told to connect again. That is sent at the end of this frame.
 local function callAlong(state, kind, gm, list, now)
+    if not state.beat or now - state.beat > 0.5 then        -- without it the second half would never come
+        state.log("group: no restart, the server's frames are not seen")
+        state.goAt = nil
+        return
+    end
     for i, p in ipairs(list) do
         -- "?Restart": the address they are connected to, once more. 2: relative to it.
         local ok, problem = pcall(function() p.pc:ClientTravel("?Restart", 2, false, { A = 0, B = 0, C = 0, D = 0 }) end)
@@ -139,17 +140,21 @@ local function callAlong(state, kind, gm, list, now)
         end
     end
     state.log("group: " .. #list .. " player(s) told to connect again")
-    state.travel = { kind = kind, gm = gm, at = now, frame = frame() }
+    state.travel = { kind = kind, gm = gm, ticks = {} }
 end
 
--- Second half, two frames later. Called every frame by main.lua: the players may send nothing any more by then.
-function G.step(state)
+-- Second half, in the very next frame. Called by main.lua each time a Slayer ticks. It may not be later: a fast game is
+-- back within two frames, its Slayer is gone by then, and the old map crashes when it connects there.
+-- The first tick of a Slayer still belongs to the frame of the first half, the second one is the next frame.
+function G.step(state, id)
+    state.beat = os.clock()
     local t = state.travel
     if not t then return end
-    local now, at = os.clock(), frame()
-    if t.frame and at then if at < t.frame + 2 then return end elseif now < t.at + 0.04 then return end
+    t.ticks[id] = (t.ticks[id] or 0) + 1
+    if t.ticks[id] < 2 then return end
     state.travel = nil
-    while os.clock() < now + STILL do end
+    local till = os.clock() + STILL
+    while os.clock() < till do end
     if not valid(t.gm) then state.log("group: the map is already gone") state.goAt = nil return end
     go(state, t.kind, t.gm, os.clock())
 end

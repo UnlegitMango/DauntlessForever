@@ -531,9 +531,9 @@ local stepping = false
 LoopAsync(1000, function()      -- the class comes with the first map
     if not stepping then
         stepping = pcall(function()
-            RegisterHook("/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick", function()
-                if not state.travel then return end
-                local ok, err = pcall(group.step, state)
+            RegisterHook("/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick", function(context)
+                if not group then return end
+                local ok, err = pcall(function() group.step(state, state.travel and context:get():GetAddress()) end)
                 if not ok then state.travel, state.goAt = nil, nil log("group error: " .. tostring(err)) end
             end)
         end)
