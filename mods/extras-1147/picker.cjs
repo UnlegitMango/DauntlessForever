@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFile } = require('child_process');
-const KEY = require('../key.cjs'), VAULT = require('../vault.cjs'), PAKMOD = require('./tempest.cjs');
+const KEY = require('../key.cjs'), VAULT = require('../vault.cjs'), PAKMOD = require('./tempest.cjs'), KEEPOPEN = require('./keepopen1147.js');
 const FILES = path.join(__dirname, 'files'), MARKER = 'dauntless-mods.txt';
 const KEYS = ['F1', 'F2', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'];   // F3 resets the damage meter
 // group: the folder on the page (GROUPS in page.html). option: one line in one of the mod's files, changed in place
@@ -176,6 +176,7 @@ async function place(root, folder, want, mode) {
     put(folder, w.m, w.value, w.picks);
   } catch (e) { fail(w, e); }
   for (const w of want) if (here(path.join(folder, w.m.id)) && !(w.on && bad.has(w.m.id))) try { await ue4ss(root, 'mod', w.m.id, w.on ? 'on' : 'off'); } catch (e) { fail(w, e); }
+  try { KEEPOPEN.set(root, on.some((w) => w.m.id === RESTART)); } catch (e) { problems.push('Trials and Gauntlet Reset: ' + e.message); }
   if (mode && on.some((w) => !bad.has(w.m.id))) try { await ue4ss(root, 'set', 'on'); await ue4ss(root, 'set', 'servers-on'); } catch (e) { problems.push('Modded mode: ' + e.message); }   // only switched off again in RAM saving mode, when nothing needs it
   return problems;
 }
@@ -214,7 +215,7 @@ async function update(root) {
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
 function remove(root) {
-  VAULT.drop(root, SAVED); ramOff(root); for (const { sw } of PAKS) sw.remove(root, running(root));
+  VAULT.drop(root, SAVED); ramOff(root); KEEPOPEN.set(root, false); for (const { sw } of PAKS) sw.remove(root, running(root));
   let g = ''; try { g = JSON.parse(read(path.join(root, 'config.json')).replace(/^\uFEFF/, '')).GameDir; } catch { }
   const folder = g && path.join(g, 'Archon', 'Binaries', 'Win64', 'ue4ss', 'Mods'); if (!folder || !here(folder)) return;
   const list = path.join(folder, 'mods.txt'); let t = read(list); const was = t;
@@ -251,6 +252,7 @@ async function report(root, dir) {
     const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Trials and Gauntlet Reset, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
     add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready for Trials and Gauntlet Reset' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version') + ', ' + LAYOUT + ': ' + (/^GetFunctionC[ \t]*\r?$/m.test(read(path.join(s.folder, '..', LAYOUT))) ? 'ready' : 'missing or another one'));
   }
+  add('Trials and Gauntlet Reset, backend: ' + (read(path.join(root, 'logs', 'recorder.out.log')).split(/\r?\n/).filter((x) => x.includes('Trials and Gauntlet Reset:')).slice(-5).join(' | ') || 'says nothing'));
   for (const { m } of PAKS) add(m.name + ', backend: ' + (read(path.join(root, 'logs', 'recorder.out.log')).split(/\r?\n/).filter((x) => x.includes(m.name + ':')).slice(-5).join(' | ') || 'says nothing'));
   const t = out.join('\n').replace(/([A-Z]:[\\/]Users[\\/])[^\\/"\r\n]+/gi, '$1XXXX');
   const f = path.join(dir, 'MODS REPORT.txt'); fs.writeFileSync(f, t); return f;

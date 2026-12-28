@@ -72,7 +72,7 @@ function report(root, dir = __dirname) {
   try { const d = GAUNTLET.paksDir(root); add('paks in the game folder: ' + fs.readdirSync(d).filter((n) => /\.(pak|tmp)$|^~/i.test(n) && !/^Archon_/.test(n)).map((n) => n + ' ' + stat(path.join(d, n))).join('; ')); } catch (e) { add('Paks folder: ' + e.message); }
   const pick = (f, re, max) => { const l = GAUNTLET.readLog(f, 3e7).split(/\r?\n/).filter((x) => re.test(x)); add(`\n== ${path.basename(path.dirname(f))}/${path.basename(f)} (${stat(f)}), ${l.length} matching lines`); (max < 0 ? l.slice(max) : l.slice(0, max)).forEach((x) => add(x.slice(0, 400))); };
   const logs = path.join(root, 'logs'), dirs = [logs]; try { dirs.push(...fs.readdirSync(logs).filter((n) => /^server_run_/.test(n)).sort().slice(-4).map((n) => path.join(logs, n))); } catch { }
-  pick(path.join(logs, 'recorder.out.log'), /Gauntlet mod:|candidate\/(join|leave)|DELETE +\/candidate|HUNT SERVER|handler error/i, -200);
+  pick(path.join(logs, 'recorder.out.log'), /Gauntlet mod:|Gauntlet Reset:|candidate\/(join|leave)|DELETE +\/candidate|HUNT SERVER|handler error/i, -200);
   pick(path.join(logs, 'party.log'), /./, -60);   // who was in a party and who followed the leader; accounts only, no names
   // Every matchmaking request with its answer; the game asks every few seconds, so repeats are left out.
   try {

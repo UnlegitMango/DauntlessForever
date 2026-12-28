@@ -527,11 +527,21 @@ local voteOk, voteErr = pcall(RegisterHook, "/Script/Archon.ArchonPlayerState:Se
         elseif #state.presses < 40 then state.presses[#state.presses + 1] = { id = id, at = now } end
     end)
 end)
+-- Says every 3 seconds that a Slayer is on this server: keepopen1147.js in the launcher's backend keeps the server open for it.
+local playersFile, playersNext = root .. "players_" .. (os.getenv("D1147_PORT") or "0") .. ".txt", 0
+local function somebodyHere()
+    local now = os.clock()
+    if now < playersNext then return end
+    playersNext = now + 3
+    local f = io.open(playersFile, "w")
+    if f then f:write(tostring(os.time())); f:close() end
+end
 local stepping = false
 LoopAsync(1000, function()      -- the class comes with the first map
     if not stepping then
         stepping = pcall(function()
             RegisterHook("/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick", function(context)
+                pcall(somebodyHere)
                 if not group then return end
                 local ok, err = pcall(function() group.step(state, state.travel and context:get():GetAddress()) end)
                 if not ok then state.travel, state.goAt = nil, nil log("group error: " .. tostring(err)) end
