@@ -21,7 +21,8 @@ const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf
 const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 
 // ---------------------------------------------------------------- settings
-// behemoth '' = the one the game offers; own false = the Trial's own modifiers; power = the behemoth's power (the game's
+// behemoth '' = the one the game offers; own false = the modifiers the picked behemoth has in its own Trial (a behemoth
+// without a Trial of its own: this week's); power = the behemoth's power (the game's
 // own Dauntless Trials have 650). Normal Trials (Hard) are left as the game has them.
 const GAME_POWER = { Elite: 650 }, POWER = 650, MAX_POWER = 2000;
 const tierDefaults = () => ({ behemoth: '', power: POWER, own: false, modifiers: Array(SLOTS).fill(''), noRevive: true });
@@ -129,6 +130,14 @@ class Table {
     return { ua, ue };
   }
 }
+const modifiersIn = (t, row) => { const g = t.get(row, 'Modifiers'); return Array.from({ length: t.b.readUInt32LE(g.at) }, (_, i) => t.name(g.at + 4 + 8 * i)); };
+// Each behemoth of the rotation has one Trial, with modifiers of its own: catalog.behemoths[...].usual (also for the page).
+try {
+  const f = tables(), n = tableOf('Elite'), t = new Table(f[n + '.uasset'], f[n + '.uexp']);
+  for (const row of t.rows.values()) { const g = t.get(t.into(row, 'SpecificBehemoth'), 'BehemothName'), b = t.b.toString('latin1', g.at + 4, g.end - 1); if (has(catalog.behemoths, b)) catalog.behemoths[b].usual = modifiersIn(t, row); }
+} catch (e) { console.log('Trials mod: ' + e.message); }
+// The modifiers a Trial gets with these choices; null = the ones its row in the table has already.
+const chosen = (c) => (c.own ? modifiersOf(c) : c.behemoth && catalog.behemoths[c.behemoth].usual || null);
 const int = (v) => { const b = Buffer.alloc(4); b.writeInt32LE(v); return b; };
 
 // ---------------------------------------------------------------- the pak (version 8, unsigned, stored)
@@ -180,7 +189,7 @@ function patch(t, row, c, server = false) {
     t.edit(name.at, name.end, Buffer.concat([int(s.length), s]), [...b.up, name.sizeAt]);
     t.edit(asset.at, asset.at + 8, t.id(catalog.behemoths[c.behemoth].asset));
   }
-  if (c.own) { const g = t.get(row, 'Modifiers'), l = modifiersOf(c); t.edit(g.at, g.end, Buffer.concat([int(l.length), ...l.map((x) => t.id(x))]), [...row.up, g.sizeAt]); }
+  const l = chosen(c); if (l) { const g = t.get(row, 'Modifiers'); t.edit(g.at, g.end, Buffer.concat([int(l.length), ...l.map((x) => t.id(x))]), [...row.up, g.sizeAt]); }
 }
 
 // ---------------------------------------------------------------- into the game's Paks folder
@@ -249,8 +258,8 @@ const listDir = (root) => path.join(paksDir(root), 'TrialsMod1147');
 function unlist(root) { try { fs.rmSync(listDir(root), { recursive: true, force: true }); } catch { } }
 function list(root, id, c) {
   unlist(root); const m = TRIAL.exec(id); if (!m) return;
-  let l = c && c.own ? modifiersOf(c) : null;
-  if (!l) { const f = tables(), n = tableOf(m[1]), t = new Table(f[n + '.uasset'], f[n + '.uexp']), row = t.rows.get(id); if (!row) return; const g = t.get(row, 'Modifiers'); l = Array.from({ length: t.b.readUInt32LE(g.at) }, (_, i) => t.name(g.at + 4 + 8 * i)); }
+  let l = c ? chosen(c) : null;
+  if (!l) { const f = tables(), n = tableOf(m[1]), t = new Table(f[n + '.uasset'], f[n + '.uexp']), row = t.rows.get(id); if (!row) return; l = modifiersIn(t, row); }
   const d = listDir(root); fs.mkdirSync(d, { recursive: true }); for (const x of [...l, 'on']) fs.writeFileSync(path.join(d, x + '.txt'), '');
 }
 
@@ -302,7 +311,7 @@ function join(b, root, dest) {
     try { place(root, []); } catch (x) { e.error = x.message; } note(e); return null;
   }
   const key = id + JSON.stringify(c), before = now;
-  Object.assign(e, { behemoth: c.behemoth, power: c.power, modifiers: c.own ? modifiersOf(c) : null, loaded: '' });
+  Object.assign(e, { behemoth: c.behemoth, power: c.power, modifiers: chosen(c), loaded: '' });
   if (c.behemoth) dest.url = dest.url.replace(/\?MonsterClass=[^?]*/, '?MonsterClass=' + catalog.behemoths[c.behemoth].asset);
   // The game ignores this option. It tells the backend that a Trial with other choices is another place, so a retry never
   // lands on a server that was started with the old ones.
@@ -310,7 +319,7 @@ function join(b, root, dest) {
   let p; try { p = place(root, build(cfg, id), key); } catch (x) { e.error = x.message; note(e); console.log('Trials mod: ' + x.message); return c; }
   if (p === before) return c;                                                  // the same Trial, already on its way
   e.pak = p.name; note(e); follow(root, e);
-  console.log(`Trials mod: ${e.tier} Trial ${id}: ${c.behemoth || 'its own behemoth'}; power ${c.power}; ${c.own ? modifiersOf(c).join(' + ') || 'no modifiers' : 'its own modifiers'}`);
+  console.log(`Trials mod: ${e.tier} Trial ${id}: ${c.behemoth || 'its own behemoth'}; power ${c.power}; ${chosen(c) ? chosen(c).join(' + ') || 'no modifiers' : "this week's modifiers"}`);
   return c;
 }
 if (require.main === module) {

@@ -50,7 +50,7 @@ function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
  let t='No Trial has reached the mod yet.';
  if(h){const when=new Date(h.at).toLocaleString();
   if(h.skipped)t=when+': the mod stayed out of that Trial ('+h.skipped+').';
-  else t=when+': '+h.tier+' Trial, '+(cat.behemoths[h.behemoth]?.name||'its own behemoth')+', '+(h.modifiers?(h.modifiers.map(k=>k==='HM_ZERO_SELF_REVIVE'?'no self-revives':cat.modifiers[k]?.name||k).join(' + ')||'no modifiers'):'its own modifiers')+(h.power?', power '+h.power:'')+'. '+({yes:'The hunt server loaded your choices.',no:'The hunt server started WITHOUT your modifiers. Please make a report.',failed:'The hunt server refused your modifiers. Please make a report.'}[h.loaded]||(h.error?'It ran without your modifiers: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your choices.')}
+  else t=when+': '+h.tier+' Trial, '+(cat.behemoths[h.behemoth]?.name||'its own behemoth')+', '+(h.modifiers?(h.modifiers.map(k=>k==='HM_ZERO_SELF_REVIVE'?'no self-revives':cat.modifiers[k]?.name||k).join(' + ')||'no modifiers'):"this week\'s modifiers")+(h.power?', power '+h.power:'')+'. '+({yes:'The hunt server loaded your choices.',no:'The hunt server started WITHOUT your modifiers. Please make a report.',failed:'The hunt server refused your modifiers. Please make a report.'}[h.loaded]||(h.error?'It ran without your modifiers: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your choices.')}
  $('last').textContent=t}
 function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
 const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:''});let n=0;i.onerror=()=>{if(n++<4)setTimeout(()=>{i.src=i.src.replace(/&try=\d+$/,'')+'&try='+n},300*n);else i.remove()};return i};
@@ -70,6 +70,7 @@ function choose(value,groups,label,set){
   $('seek').value='';tab='All';shown();$('pick').showModal();$('tiles').scrollTop=0;$('seek').focus()};
  b.dataset.at=label;return b}
 const power=(c,name)=>{const i=el('input',{type:'number',min:1,max:2000,step:10,value:c.power,ariaLabel:name+' behemoth power',style:'width:110px'});i.onchange=()=>{const v=Math.round(Number(i.value));c.power=i.value.trim()&&v>0?Math.min(2000,v):650;i.value=c.power;later()};return i};
+const usual=c=>cat.behemoths[c.behemoth]?.usual;   // what the picked behemoth has in its own Trial
 const byName=(a,b)=>a[1].localeCompare(b[1]);
 function draw(){
  const beh=Object.entries(cat.behemoths),mo=Object.entries(cat.modifiers),names=mo.map(([,v])=>v.name);
@@ -79,7 +80,8 @@ function draw(){
  $('trials').replaceChildren(...S.TIERS.map(tier=>{const c=C[tier],name=S.TIER_NAME[tier],d=el('div',{className:'trial'},el('h2',{textContent:name}),
    el('h3',{textContent:'Behemoth'}),choose(c.behemoth,[['',[['',"This week's behemoth"]]],...list],name+' behemoth',v=>c.behemoth=v),
    el('h3',{textContent:'Behemoth power'}),power(c,name),el('div',{className:'dim',style:'margin-top:4px',textContent:'The game\'s own: '+650+'. Higher means it hits harder and takes less damage.'}),
-   el('h3',{textContent:'Modifiers'}),select(c.own?'own':'',[['',[['',"This week's modifiers"],['own','My own modifiers']]]],name+' modifiers',v=>c.own=!!v));
+   el('h3',{textContent:'Modifiers'}),select(c.own?'own':'',[['',[['',usual(c)?'Its own Trial modifiers':"This week's modifiers"],['own','My own modifiers']]]],name+' modifiers',v=>c.own=!!v));
+  if(!c.own&&usual(c))d.append(el('div',{className:'dim',style:'margin-top:4px',textContent:usual(c).filter(k=>k!=='HM_ZERO_SELF_REVIVE').map(k=>cat.modifiers[k]?.name||k).join(' + ')+' (and no self-revives)'}));
   if(c.own){c.modifiers.forEach((v,i)=>{
     const m=el('div',{className:'mod'},select(v,[['',[['','No modifier']]],...mods.map(([t,l])=>[t,l.filter(([k])=>k===v||!c.modifiers.includes(k))])],name+' modifier '+(i+1),x=>c.modifiers[i]=x));
     if(v)m.append(el('div',{className:'dim',textContent:cat.modifiers[v].desc}));d.append(m)});

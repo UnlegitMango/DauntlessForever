@@ -3,7 +3,8 @@
 - **Pick the behemoth** of the Dauntless Trial: any of 87, not only the 22 of the Trials rotation.
 - **Behemoth power:** 650 for every behemoth, unless you type another number.
 - Normal Trials are left as the game has them.
-- **Pick the modifiers:** keep this week's, or choose up to four, with or without self-revives.
+- **Pick the modifiers:** a behemoth of the Trials rotation brings the modifiers of its own Trial, any other one gets this
+  week's. Or choose up to four yourself, with or without self-revives.
 - **Times with milliseconds** (off until you tick it): the timer shows 03:27.45 instead of 03:27 during a Trial and the
   exact time, 03:27.456, after the kill. The "time elapsed" overview and the Trial results after it show the exact time
   too. A personal best from an earlier Trial keeps whole seconds, the game does not say more. Counts from the next game
