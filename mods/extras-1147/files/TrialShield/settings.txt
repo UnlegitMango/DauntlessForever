@@ -2,5 +2,5 @@
 #
 # Shield at the start of a trial (Skarn lantern + Conservation cell + Frostwulf):
 #   1350, 1475, 1600 or 1700
-# (Bastion adds its own 500 on top when you wear it.)
+# (Bastion gives no start shield: its shield only comes from hitting the Behemoth.)
 start_shield = 1700

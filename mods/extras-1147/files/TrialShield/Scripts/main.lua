@@ -1,4 +1,4 @@
--- TrialShield 1.0 (Dauntless 1.14.7, UE4SS Lua mod + trialshield.dll)
+-- TrialShield 1.1 (Dauntless 1.14.7, UE4SS Lua mod + trialshield.dll)
 --
 -- In a trial, every player starts with the full shield of each shield source they wear, given on the start
 -- platform and topped up once more when the fight starts, without using anything:
@@ -6,8 +6,8 @@
 --   Frostwulf weapon unique      600   (the game: +125 per geyser, priority 50, 25 s, at most 600)
 --                                      settings.txt can lower it: start_shield = 1350 / 1475 / 1600 / 1700
 --   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
---   Bastion omnicell             500   (the game: +25 per proc, priority 50, 25 s, at most 500)
 -- Bonuses to shield gains (Bastion's +15% and others) do not raise any of these.
+-- Bastion gives nothing at the start: its shield comes only from hitting the Behemoth (as in the game).
 --
 -- How. The shield is given by the game's own shieldable_bpc_C:AddShield, called as the game's abilities call it,
 -- with the source's tag and just over its limit as the amount; the game caps every source at its limit, so using the
@@ -18,7 +18,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes. No hotkeys.
 
-local VERSION = "TrialShield 1.0"
+local VERSION = "TrialShield 1.1"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
 

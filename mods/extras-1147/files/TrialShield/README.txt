@@ -1,4 +1,4 @@
-TrialShield 1.0 (Dauntless 1.14.7, UE4SS mod)
+TrialShield 1.1 (Dauntless 1.14.7, UE4SS mod)
 =============================================
 
 In a trial you start with your shield already stacked, so Galvanized works right away. On the start platform you
@@ -7,15 +7,17 @@ get the full shield of each of these that you wear, and it is topped up again wh
   Skarn's Defiance (lantern)   600
   Frostwulf weapon unique      600   (or less, see settings.txt)
   Conservation cell            500
-  Bastion omnicell             500
 
 Gear you do not wear gives nothing. Nothing to press: the lantern is there the moment you land, the cell and
 weapon effects about 3 seconds later. Every source stays at its normal limit, so using the lantern, the cell or
-the weapon on the platform gives no extra shield. All four worn: 2200.
+the weapon on the platform gives no extra shield. All three worn: 1700.
+
+Bastion gives no start shield: its shield only comes from hitting the Behemoth, so it starts building when the
+fight does, as in the normal game.
 
 SETTINGS
   settings.txt:  start_shield = 1350, 1475, 1600 or 1700
-  That is Skarn lantern + Conservation cell + 2, 3, 4 or all Frostwulf geysers. Bastion adds its 500 on top.
+  That is Skarn lantern + Conservation cell + 2, 3, 4 or all Frostwulf geysers.
   Change it, save, and the next trial uses it.
 
 INSTALL
@@ -28,7 +30,7 @@ INSTALL
        ...\ue4ss\Mods\TrialShield\enabled.txt
   3. If ...\ue4ss\Mods\mods.txt exists, add the line:   TrialShield : 1
   4. Start a trial. UE4SS.log shows one [TrialShield] line per grant, e.g.
-       trial state 1 -> 2 (server-8781): ...: Skarn lantern, Conservation cell; not worn (yet): Bastion [...]
+       trial state 1 -> 2 (server-8781): ...: Skarn lantern, Conservation cell; not worn (yet): Frostwulf unique [...]
 
 NOTES
   - Works only on the Dauntless 1.14.7 game from the launcher; on any other version it does nothing.

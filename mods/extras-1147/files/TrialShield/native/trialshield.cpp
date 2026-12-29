@@ -1,4 +1,4 @@
-// trialshield.dll 1.0 - native helper for the TrialShield UE4SS Lua mod (Dauntless 1.14.7, exe 121407264 bytes)
+// trialshield.dll 1.1 - native helper for the TrialShield UE4SS Lua mod (Dauntless 1.14.7, exe 121407264 bytes)
 //
 // Why it exists: UE4SS 3.0.1 can not hand a FGameplayTagContainer to a game function (a Lua table arrives with empty
 // tag lists, a struct userdata is refused; LuaUObject.cpp push_structproperty / push_arrayproperty at v3.0.1), and the
@@ -186,8 +186,8 @@ static void process_event(void* obj, void* fn, void* parms) {
 //   Skarn's Defiance  lantern_rock_00_C               (the equipped lantern; there from the start platform on)
 //   Frostwulf unique  ce_weapons_frostwolf_buff_C     (the weapon's unique effect; made a moment after control)
 //   Conservation      ce_conservation_buff_C          (the cell's effect; made a moment after control)
-//   Bastion           bastion_player_role_bp_C        (the omnicell's role actor; there from the start platform on)
-enum { G_SKARN = 1, G_FROST = 2, G_CONS = 4, G_BASTION = 8 };
+//   (Bastion, bastion_player_role_bp_C, is no source since 1.1: its shield comes only from hitting the Behemoth)
+enum { G_SKARN = 1, G_FROST = 2, G_CONS = 4 };
 struct Worn { void* player; int gear; };
 struct Found {
     void* comps[16]; int nComps;      // live player shield components
@@ -216,7 +216,6 @@ static uint16_t class_flags(void* cls) {   // low byte: C_*, high byte: G_* gear
                 wcsstr(w, L"frostwolf") || wcsstr(w, L"conservation")) v |= C_GEARISH;
             if (wcsstr(w, L"ce_weapons_frostwolf")) v |= G_FROST << 8;
             if (wcsstr(w, L"ce_conservation")) v |= G_CONS << 8;
-            if (wcsstr(w, L"bastion_player_role")) v |= G_BASTION << 8;
             g_cacheKey[i] = cls; g_cacheVal[i] = v; return v;
         }
     }
@@ -310,12 +309,11 @@ static bool make_name(void* stringLib, const wchar_t* text, FName8* outName) {
 
 // ---------------------------------------------------------------- sources
 struct Source { const char* name; const wchar_t* tag; float priority, duration, max; int gear; };
-static const int kN = 4;
+static const int kN = 3;
 static const Source kSources[kN] = {
     { "Skarn lantern",     L"Shield.Source.SkarnLantern",     10.f, 25.f, 600.f, G_SKARN },
     { "Frostwulf unique",  L"Shield.Source.FrostwolfWeapons", 50.f, 25.f, 600.f, G_FROST },
     { "Conservation cell", L"Shield.Source.ConservationCell", 50.f, 60.f, 500.f, G_CONS },
-    { "Bastion",           L"Shield.Source.Bastion",          50.f, 25.f, 500.f, G_BASTION },   // ShieldWatch v11b, Dec 18
 };
 static FName8 g_tags[kN][1];          // GameplayTags of each source's container
 static FName8 g_parents[2];          // ParentTags: Shield.Source, Shield
