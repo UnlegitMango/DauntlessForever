@@ -15,7 +15,7 @@ const MODS = [
   { id: 'SmartFightOverlay', group: 'screen', name: 'Smart Fight Overlay', about: 'Damage meter, fight timer, part health list and behemoth health bar on your screen.',
     edit: true, keys: 'Edit overlay (or Ctrl+Shift+E in the game) moves and sizes the windows. It always stays on the monitor the game is on. Ctrl+Shift+O opens its settings, F3 resets the meter. Play in borderless or windowed mode. For a stream, add obs-meter.html from its folder in OBS as a Browser Source (Local file).',
     note: 'The launcher has a Boss Health Bar of its own, which shows as well. Turn that one off on the launcher\'s Mods page if you do not want two.' },
-  { id: 'TrialShield', group: 'start', needs: 'trialshield.dll', name: 'Trial Shield', about: 'You start a Trial with your shield already full, for the shield gear you wear: Skarn lantern, Frostwülf weapon and Conservation cell. Bastion's shield builds up in the fight, as usual.',
+  { id: 'TrialShield', group: 'start', needs: 'trialshield.dll', name: 'Trial Shield', about: 'You start a Trial with your shield already full, for the shield gear you wear: Skarn lantern, Frostwülf weapon and Conservation cell. The shield of Bastion builds up in the fight, as usual.',
     option: { label: 'Shield at the start', file: 'settings.txt', line: /^(start_shield[ \t]*=[ \t]*)(\d+)/m, values: ['1350', '1475', '1600', '1700'], standard: '1700' } },
   { id: 'InstaWipe', group: 'wipe', name: 'Insta Wipe', about: 'Press a key and your own Slayer goes down at once.',
     keys: 'In a group, everyone who has this mod can take themselves down. The host needs it too.',
