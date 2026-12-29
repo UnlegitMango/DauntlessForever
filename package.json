@@ -1,46 +1,52 @@
 {
-  "name": "dauntless-forever-launcher",
-  "productName": "Dauntless Forever",
-  "version": "0.5.0",
-  "description": "Pick a Dauntless version, download it from Epic's own servers, set it up and play it offline.",
-  "main": "src/boot.js",
-  "author": "Addison2k",
+  "name": "sunlight-launcher",
+  "productName": "Sunlight",
+  "version": "0.1.0",
+  "description": "A simple launcher for Dauntless 1.14.7 and 1.6.2: play solo or host for friends. Built on Addison2k's Dauntless Forever.",
+  "main": "src/sunlight/boot.js",
+  "author": "The Sunlight authors",
   "license": "AGPL-3.0",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dev": "DL_MOCK=1 electron .",
-    "predist": "node tools/check-ascii.js && node tools/check-private.js && powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch-node.ps1",
-    "predist:dir": "node tools/check-ascii.js && node tools/check-private.js && powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch-node.ps1",
-    "dist": "electron-builder --win --x64",
-    "dist:dir": "electron-builder --win --x64 --dir"
+    "test": "node --test",
+    "predist": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch-node.ps1",
+    "dist": "electron-builder --win --x64"
   },
   "devDependencies": {
     "electron": "33.4.11",
     "electron-builder": "25.1.8"
   },
   "build": {
-    "appId": "com.addison2k.dauntless-forever",
-    "productName": "Dauntless Forever",
-    "artifactName": "DauntlessForever-${version}-${arch}.${ext}",
+    "appId": "app.sunlight.launcher",
+    "productName": "Sunlight",
+    "artifactName": "Sunlight-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
     },
     "files": [
-      "src/**/*",
-      "!src/**/*.before-*",
-      "!src/**/*.dfnew",
+      "src/sunlight/**/*",
+      "src/main/paths.js",
+      "src/main/settings.js",
+      "src/main/player.js",
+      "src/main/versions.js",
+      "src/main/runner.js",
+      "src/main/downloader.js",
+      "src/main/repair.js",
+      "src/main/bin/*",
       "package.json",
-      "resources/credits.json",
-      "resources/community.json",
-      "resources/patchnotes.json",
-      "supporters.json"
+      "LICENSE",
+      "NOTICE.txt"
     ],
     "extraResources": [
       {
         "from": "resources/versions",
-        "to": "versions"
+        "to": "versions",
+        "filter": [
+          "1.14.7/**",
+          "1.6.2/**"
+        ]
       },
       {
         "from": "resources/runtime",
@@ -51,24 +57,20 @@
         "to": "tools"
       },
       {
-        "from": "build/icon.png",
+        "from": "resources/sunlight",
+        "to": "sunlight"
+      },
+      {
+        "from": "build/sunlight.png",
         "to": "icon.png"
       },
       {
-        "from": "resources/credits.json",
-        "to": "credits.json"
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
       },
       {
-        "from": "resources/community.json",
-        "to": "community.json"
-      },
-      {
-        "from": "supporters.json",
-        "to": "supporters.json"
-      },
-      {
-        "from": "resources/patchnotes.json",
-        "to": "patchnotes.json"
+        "from": "NOTICE.txt",
+        "to": "NOTICE.txt"
       }
     ],
     "asar": true,
@@ -87,19 +89,22 @@
           ]
         }
       ],
-      "icon": "build/icon.ico"
+      "icon": "build/sunlight.ico"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "deleteAppDataOnUninstall": false,
-      "shortcutName": "Dauntless Forever"
+      "shortcutName": "Sunlight"
     },
     "publish": null
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/addison2k/DauntlessForever"
-  }
+    "url": "https://github.com/flynnkuhlmann-cmyk/DauntlessForever"
+  },
+  "contributors": [
+    "Addison2k (Dauntless Forever, https://github.com/addison2k/DauntlessForever)"
+  ]
 }

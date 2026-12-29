@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+  Sunlight - a launcher for Dauntless
+  Copyright (C) 2026 the Sunlight authors. Licence: AGPL-3.0-only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sunlight</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="sun" id="sun"></div>
+  <svg class="isles" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+    <path class="far" d="M0 190l70-22 60 10 84-44 52 30 90-14 76 34 110-26 70 20 92-50 74 40 96-18 70 28 98-34 60 24 98-20v182H0z"/>
+    <path class="mid" d="M640 172l58-10 26-34 34 8 22-30 40 26 58-6 36 34 70 8-46 26-34 8-28 40-22 34-26-30-34-2-30-40-60-8z"/>
+    <path class="mid" d="M1010 128l34-8 18-20 30 12 44 2 30 18-34 16-28 30-18-22-34-4z"/>
+    <path class="near" d="M0 262l120-26 140 14 160-22 150 24 190-16 150 20 130-22 160 20v60H0z"/>
+  </svg>
+</div>
+
+<header>
+  <strong class="brand">Sunlight</strong>
+  <div class="versions" id="versions" role="group" aria-label="Game version"></div>
+  <span class="space"></span>
+  <button class="quiet" id="open-name" hidden></button>
+  <button class="quiet" id="open-tools">Tools</button>
+  <button class="quiet" id="open-credits">Credits</button>
+</header>
+
+<main>
+  <section class="headline">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+    <p class="notice" id="notice" role="status" hidden></p>
+  </section>
+
+  <section class="deck" id="deck-name" hidden>
+    <form class="panel wide" id="name-form">
+      <h2>What is your Slayer called?</h2>
+      <p>Friends see this name in the game. 3 to 16 letters, numbers or _.</p>
+      <div class="row"><input id="name" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Slayer name"><button class="main">Save name</button></div>
+    </form>
+  </section>
+
+  <section class="deck" id="deck-get" hidden>
+    <div class="panel wide">
+      <h2 id="get-title"></h2>
+      <p id="get-text"></p>
+      <div class="row"><button class="main" id="get"></button><button id="pick-game">Use a game folder I already have</button></div>
+      <p class="small" id="get-where">Goes to <span id="root"></span>. <button class="link" id="pick-root">Change folder</button></p>
+    </div>
+  </section>
+
+  <section class="deck three" id="deck-play" hidden>
+    <div class="panel">
+      <h2>Solo</h2>
+      <p>Just you. Everything runs on this PC, and it works without internet.</p>
+      <button class="main push" id="solo">Play solo</button>
+    </div>
+    <div class="panel">
+      <h2>Host</h2>
+      <p id="host-text">Play with your own Slayer and let friends into your world.</p>
+      <label class="push" id="host-where">Friends reach you through<select id="address"></select></label>
+      <button class="main" id="host">Host for friends</button>
+    </div>
+    <form class="panel" id="join-form">
+      <h2>Join</h2>
+      <p>Bring your Slayer into a friend's world. What you earn comes home with you.</p>
+      <label class="push">Join code<input id="code" autocomplete="off" spellcheck="false" placeholder="Paste it here"></label>
+      <button class="main">Join friend</button>
+    </form>
+  </section>
+
+  <section class="deck" id="deck-job" hidden>
+    <div class="panel wide">
+      <div class="jobline"><h2 id="job-text"></h2><button id="stop">Stop</button></div>
+      <p id="job-detail"></p>
+      <progress id="bar" max="100" hidden></progress>
+      <div id="codes" hidden>
+        <p id="codes-text"></p>
+        <ul id="code-list"></ul>
+        <form class="row" id="friend-form" hidden><input id="friend" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Friend's name" aria-label="Friend's name"><button>Make a code</button></form>
+      </div>
+    </div>
+  </section>
+
+  <details id="log-box"><summary>Details</summary><pre id="log" tabindex="0"></pre></details>
+</main>
+
+<dialog id="tools" aria-labelledby="tools-title">
+  <h2 id="tools-title">Tools for <span id="tools-version"></span></h2>
+  <ul class="tools">
+    <li><button data-tool="check">Check the game files</button><span>Finds damaged or missing files and downloads only those.</span></li>
+    <li><button data-tool="setup">Set up again</button><span>Use this when the game says a file is missing.</span></li>
+    <li><button data-tool="files">Put back the server files</button><span>For when an antivirus removed something. Your Slayer is kept.</span></li>
+    <li><button data-tool="defender">Allow in Windows Defender</button><span>Stops it from deleting the game server.</span></li>
+    <li><button data-tool="cleanup">Close anything left running</button><span>Fixes "already running" and ports in use.</span></li>
+    <li><button data-tool="saves">Open saves and logs</button><span>Your Slayer is in the data folder.</span></li>
+    <li><button data-tool="game">Open the game folder</button><span></span></li>
+    <li><button data-tool="uninstall">Take Sunlight's files out of the game</button><span>The game and your Slayer stay.</span></li>
+  </ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="credits" aria-labelledby="credits-title">
+  <h2 id="credits-title">Credits</h2>
+  <p class="thanks"><strong>Addison2k</strong> made this possible. Sunlight runs on Addison2k's work from Dauntless Forever: the game servers for 1.14.7 and 1.6.2, the set-up, and the code that downloads and starts the game.</p>
+  <p><button class="link" data-link="original">Dauntless Forever on GitHub</button></p>
+  <p>Also built on Undaunted by gwog and contributors, Dauntless Revived, KombatKing's 1.14.7 fixes, MinHook by Tsuda Kageyu, manifest by meszmate, and the Bricolage Grotesque font by Mathieu Triay.</p>
+  <p>Sunlight is a separate project. It is not made or endorsed by Dauntless Forever or by the owners of Dauntless. It is free software under the AGPL-3.0, without warranty. <button class="link" data-link="source">Get the source code</button></p>
+  <p class="small">Version <span id="app-version"></span></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</body>
+</html>

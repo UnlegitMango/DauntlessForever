@@ -1,3 +1,14 @@
+SUNLIGHT - NOTICE
+=================
+Sunlight is a changed version of Dauntless Forever by Addison2k (AGPL-3.0-only), changed from December 2026 on.
+  - New: src\sunlight\, resources\sunlight\, test\ and build\sunlight.* : Copyright (C) 2026 the Sunlight authors.
+  - By Addison2k, used as they are: the rest of src\, tools\ and the packages in resources\versions\.
+  - Font: Bricolage Grotesque, SIL Open Font License 1.1 (src\sunlight\ui\fonts\OFL.txt).
+Complete source: https://github.com/flynnkuhlmann-cmyk/DauntlessForever
+Sunlight is a separate project. It is not made or endorsed by Dauntless Forever, and the Dauntless Forever name, logo
+and artwork are not part of it. The original notice follows, unchanged.
+
+
 DAUNTLESS FOREVER - NOTICE
 ==========================
 Copyright (C) 2026 Addison2k. https://github.com/addison2k/DauntlessForever
