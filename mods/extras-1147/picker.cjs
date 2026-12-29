@@ -44,9 +44,23 @@ const ours = (folder, m) => { const d = path.join(folder, m.id); return here(pat
 // that those calls do nothing; two bytes put that right. Two more keep its debug window (Ctrl+O) from noting down every new
 // object of the game: it does that on several threads at once without a lock, also when the window was never opened, and
 // the game then crashes now and then while loading. Its search looks the objects up itself instead, as it does with
-// bUseUObjectArrayCache = false. Only the official file is changed, and it is put back on Remove all.
-const DLL = { edits: [[0x4c1df9, [0xa3, 0x57], [0x43, 0x58]], [0x2f76f2, [0x74], [0xeb]], [0x2f7dc3, [0x74], [0xeb]]], official: '8ac18fbffc1ef96b0662d4a2d537b3f224c26d65caaba7989a9404c566102b26',
-  first: '322936e8b9443909e1d0a49be87535d0eece77a14a466e73cf84503313c65380', fixed: 'f1c34740991f07f9aec691f97fa130f20760e98703d95f88f827e872950356e9' };   // first: only the first edit, up to version 20
+// bUseUObjectArrayCache = false. The four long ones are IsValid(), which every mod asks before it touches an object: it read
+// the object first and only then looked whether it still exists, which crashes the game when that memory is already gone.
+// Now it looks first; the same instructions, in the other order. Only the official file is changed, and it is put back on Remove all.
+const DLL = {
+  edits: [[0x4c1df9, 'a357', '4358'], [0x2f76f2, '74', 'eb'], [0x2f7dc3, '74', 'eb'],
+    [0x389806, '48895c2430488b1dc685b50048897c2438488b3be8010613008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07511488b4e70e81968010084c07404',
+      'e85568010084c07440488b4e7048895c2430488b1db985b50048897c2438488b3be8f40513008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07504'],
+    [0x389893, '48895c2430488b1d3985b50048897c2438488b3be8740513008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07511488b4e70e88c67010084c07404',
+      'e8c867010084c07440488b4e7048895c2430488b1d2c85b50048897c2438488b3be8670513008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07504'],
+    [0x3b1756, '48895c2430488b1d7606b30048897c2438488b3be8b18610008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07511488b4e70e8c9e8feff84c07404',
+      'e805e9feff84c07440488b4e7048895c2430488b1d6906b30048897c2438488b3be8a48610008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07504'],
+    [0x3b17e3, '48895c2430488b1de905b30048897c2438488b3be8248610008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07511488b4e70e83ce8feff84c07404',
+      'e878e8feff84c07440488b4e7048895c2430488b1ddc05b30048897c2438488b3be8178610008bd0488bcbff5770488bd0488bcbff5708488b7c2438488b5c243084c07504']],
+  official: '8ac18fbffc1ef96b0662d4a2d537b3f224c26d65caaba7989a9404c566102b26', fixed: 'ea8f77e3559eb6b0efdd7086e08f3cf5360c053720425953a0584e27b8b053b0',
+  // with fewer of the edits: up to version 20 (also what the author of Reset gives out), and version 21
+  before: ['322936e8b9443909e1d0a49be87535d0eece77a14a466e73cf84503313c65380', 'f1c34740991f07f9aec691f97fa130f20760e98703d95f88f827e872950356e9'],
+};
 // The changed dll asks for that function by the name GetFunctionC, which only VTableLayout.ini (from the mod's author) knows.
 // Without this file no mod can call a function of the game, Insta Wipe included.
 const DLL_NOTE = 'dauntless-mods-dll.txt', LAYOUT = 'VTableLayout.ini';
@@ -59,17 +73,17 @@ function setDll(folder, fix) {
   const dir = path.join(folder, '..'), f = path.join(dir, 'UE4SS.dll'), note = path.join(dir, DLL_NOTE); if (!fix && !here(note)) return;
   if (!fix && !here(f)) return fs.rmSync(note, { force: true });
   const b = fs.readFileSync(f), h = sha(b);
-  if (h !== DLL.first && h !== (fix ? DLL.official : DLL.fixed)) {
+  if (!DLL.before.includes(h) && h !== (fix ? DLL.official : DLL.fixed)) {
     if (!fix) return fs.rmSync(note, { force: true });
     if (h === DLL.fixed) return setLayout(dir);
     throw new Error('Trials and Gauntlet Reset needs UE4SS 3.0.1, and you have another version of it (UE4SS.dll). Nothing was changed.');
   }
-  for (const [at, was, now] of DLL.edits) b.set(fix ? now : was, at);
+  for (const [at, was, now] of DLL.edits) b.set(Buffer.from(fix ? now : was, 'hex'), at);
   if (sha(b) !== (fix ? DLL.fixed : DLL.official)) throw new Error('UE4SS.dll could not be prepared for Trials and Gauntlet Reset.');
   if (fix) setLayout(dir);
   const t = f + '.new';
   try { fs.writeFileSync(t, b); fs.renameSync(t, f); } catch (e) { fs.rmSync(t, { force: true }); throw new Error('UE4SS.dll is in use (' + e.code + '). Close the game, then try again.'); }
-  if (fix) fs.writeFileSync(note, 'UE4SS.dll was changed by four bytes, for Trials and Gauntlet Reset and against a crash while loading. Remove all on the Mods tab puts the official file back.\r\n'); else { fs.rmSync(note, { force: true }); const l = path.join(dir, LAYOUT); if (read(l) === read(path.join(FILES, LAYOUT))) fs.rmSync(l, { force: true }); }
+  if (fix) fs.writeFileSync(note, 'UE4SS.dll was changed in a few places, for Trials and Gauntlet Reset and against two crashes of the game. Remove all on the Mods tab puts the official file back.\r\n'); else { fs.rmSync(note, { force: true }); const l = path.join(dir, LAYOUT); if (read(l) === read(path.join(FILES, LAYOUT))) fs.rmSync(l, { force: true }); }
 }
 
 // ---------------------------------------------------------------- the launcher's own tool
@@ -175,7 +189,7 @@ async function place(root, folder, want, mode) {
   const problems = [], bad = new Set(), on = want.filter((w) => w.on), fail = (w, e) => { bad.add(w.m.id); problems.push(w.m.name + ': ' + e.message); };
   if (on.length && !here(path.join(folder, '..', 'UE4SS.dll'))) try { await ue4ss(root, 'install'); } catch (e) { return ['UE4SS: ' + e.message]; }
   let dll = null; if (on.length) try { setDll(folder, true); } catch (e) { dll = e; }   // only Reset cannot do without it
-  if (dll && same(path.join(folder, '..', 'UE4SS.dll'), DLL.first)) { problems.push('The fix for a crash while loading: ' + dll.message); dll = null; }
+  if (dll && DLL.before.some((h) => same(path.join(folder, '..', 'UE4SS.dll'), h))) { problems.push('The fix for the game crashes: ' + dll.message); dll = null; }
   if (dll && !/^Trials and Gauntlet Reset needs/.test(dll.message) && !on.some((w) => w.m.id === RESTART)) problems.push(dll.message);
   for (const w of on) try {
     if (w.m.id === RESTART && dll) throw dll;
@@ -256,7 +270,7 @@ async function report(root, dir) {
     for (const n of ['dfparts.log', 'meter-debug.txt', 'bossparts.txt']) { const x = read(path.join(s.folder, OVERLAY, 'data', n)); if (x) add('\n== Overlay, ' + n + '\n' + x.slice(-15000)); }
     const t = path.join(s.folder, 'TrialShield'); if (here(t)) for (const n of fs.readdirSync(t).filter((x) => /^trialshield-.*\.txt$/.test(x))) add('\n== Trial Shield, ' + n + '\n' + read(path.join(t, n)).slice(-4000));
     const d = path.join(s.folder, RESTART); if (here(d)) for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.log'))) add('\n== Trials and Gauntlet Reset, ' + n + '\n' + read(path.join(d, n)).slice(-20000));
-    add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready, with the fix for the crash while loading' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.first) ? 'ready for Trials and Gauntlet Reset, without the fix for the crash while loading' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version') + ', ' + LAYOUT + ': ' + (/^GetFunctionC[ \t]*\r?$/m.test(read(path.join(s.folder, '..', LAYOUT))) ? 'ready' : 'missing or another one'));
+    add('UE4SS.dll: ' + (same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed) ? 'ready, with both crash fixes' : DLL.before.some((h) => same(path.join(s.folder, '..', 'UE4SS.dll'), h)) ? 'ready for Trials and Gauntlet Reset, crash fixes missing' : same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.official) ? 'official' : 'another version') + ', ' + LAYOUT + ': ' + (/^GetFunctionC[ \t]*\r?$/m.test(read(path.join(s.folder, '..', LAYOUT))) ? 'ready' : 'missing or another one'));
   }
   add('Trials and Gauntlet Reset, backend: ' + (read(path.join(root, 'logs', 'recorder.out.log')).split(/\r?\n/).filter((x) => x.includes('Trials and Gauntlet Reset:')).slice(-5).join(' | ') || 'says nothing'));
   for (const { m } of PAKS) add(m.name + ', backend: ' + (read(path.join(root, 'logs', 'recorder.out.log')).split(/\r?\n/).filter((x) => x.includes(m.name + ':')).slice(-5).join(' | ') || 'says nothing'));

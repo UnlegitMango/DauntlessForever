@@ -68,8 +68,8 @@ function report(root, dir = __dirname) {
   add('Gauntlet report ' + new Date().toISOString()); add(JSON.stringify({ ...st, root: undefined, hunts: undefined, key: KEY.unlocked(root) }));
   let v = ''; try { v = fs.readFileSync(path.join(root, '.package-version'), 'utf8').trim(); } catch { } add('server files: ' + v + '; recorder ' + stat(recorderOf(root)));
   for (const n of [...MOD_FILES, 'config.json']) add(`${n}: ${stat(path.join(modDir(root), n))}`);
-  let kp = ''; try { kp = fs.readFileSync(path.join(root, 'data', 'keepopen1147', 'running.txt'), 'utf8'); } catch { }
-  add('servers stay open after a restart: ' + (!fs.existsSync(path.join(root, 'data', 'keepopen1147')) ? 'not installed' : kp === String(pidOf(root)) ? 'yes' : 'installed, but the backend was started before that'));
+  let kp = '', kv = ''; try { const d = path.join(root, 'data', 'keepopen1147'); kp = fs.readFileSync(path.join(d, 'running.txt'), 'utf8'); kv = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(d, 'keepopen1147.js'))).digest('hex').slice(0, 12); } catch { }
+  add('servers stay open after a restart: ' + (!fs.existsSync(path.join(root, 'data', 'keepopen1147')) ? 'not installed' : kp === pidOf(root) + ' ' + kv ? 'yes' : 'installed, but the backend was started before that'));
   add('config: ' + JSON.stringify(readConfig(root))); add('last hunts: ' + JSON.stringify(lastHunts(root), null, 1));
   try { const d = GAUNTLET.paksDir(root); add('paks in the game folder: ' + fs.readdirSync(d).filter((n) => /\.(pak|tmp)$|^~/i.test(n) && !/^Archon_/.test(n)).map((n) => n + ' ' + stat(path.join(d, n))).join('; ')); } catch (e) { add('Paks folder: ' + e.message); }
   const pick = (f, re, max) => { const l = GAUNTLET.readLog(f, 3e7).split(/\r?\n/).filter((x) => re.test(x)); add(`\n== ${path.basename(path.dirname(f))}/${path.basename(f)} (${stat(f)}), ${l.length} matching lines`); (max < 0 ? l.slice(max) : l.slice(0, max)).forEach((x) => add(x.slice(0, 400))); };
@@ -90,6 +90,10 @@ function report(root, dir = __dirname) {
   pick(path.join(logs, 'recorder.err.log'), /./, 30);
   // The newest hunt servers (each has its own numbered log, some of them from weeks ago): what matters from its log, then its last lines as they are (a crash shows there).
   const noise = /Font|LogSlate|Catalog|LogPhoenix|Inventory|HuntPass|voip_|CDO Constructor|MLSDK|DeviceProfile|ChromaSDK|InteractionAbility|PlayerJourney|has not had the objective class/;
+  try {   // Trials and Gauntlet Reset's own notes on the hunt servers
+    const d = path.join(GAUNTLET.paksDir(root), '..', '..', 'Binaries', 'Win64', 'ue4ss', 'Mods', 'TrialRestartF6');
+    for (const n of fs.readdirSync(d).filter((x) => /^(server_878[1-9]|client)\.log$|^players_\d+\.txt$/.test(x))) { add('\n== Reset, ' + n + ' (' + stat(path.join(d, n)) + ')'); if (n.endsWith('.log')) GAUNTLET.readLog(path.join(d, n), 3e7).split(/\r?\n/).filter((x) => /group|received|pressed|frame|loaded/.test(x)).slice(-60).forEach((x) => add(x.slice(0, 300))); }
+  } catch { }
   const tail = (f, n) => { const l = GAUNTLET.readLog(f, 3e7).split(/\r?\n/).filter(Boolean); add(`-- last lines of ${path.basename(f)} (${stat(f)}, ${l.length} lines)`); l.slice(-n).forEach((x) => add(x.slice(0, 400))); };
   for (const d of dirs) {
     let l = []; try { l = fs.readdirSync(d); } catch { }

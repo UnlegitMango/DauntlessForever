@@ -491,8 +491,19 @@ local function f6Asked(now)
     return true
 end
 
+-- Says every 3 seconds that a Slayer is on this server: keepopen1147.js in the launcher's backend keeps the server open for it.
+local playersFile, playersNext = root .. "players_" .. (os.getenv("D1147_PORT") or "0") .. ".txt", 0
+local function somebodyHere()
+    local now = os.clock()
+    if now < playersNext then return end
+    playersNext = now + 3
+    local f = io.open(playersFile, "w")
+    if f then f:write(tostring(os.time())); f:close() end
+end
+
 -- Lua only runs safely on the game thread inside a hooked call: these two arrive from the player all the time.
 local function onCall(source, context)
+    pcall(somebodyHere)
     local now = os.clock()
     if now < state.nextPoll then return end
     state.nextPoll = now + 0.2
@@ -527,15 +538,6 @@ local voteOk, voteErr = pcall(RegisterHook, "/Script/Archon.ArchonPlayerState:Se
         elseif #state.presses < 40 then state.presses[#state.presses + 1] = { id = id, at = now } end
     end)
 end)
--- Says every 3 seconds that a Slayer is on this server: keepopen1147.js in the launcher's backend keeps the server open for it.
-local playersFile, playersNext = root .. "players_" .. (os.getenv("D1147_PORT") or "0") .. ".txt", 0
-local function somebodyHere()
-    local now = os.clock()
-    if now < playersNext then return end
-    playersNext = now + 3
-    local f = io.open(playersFile, "w")
-    if f then f:write(tostring(os.time())); f:close() end
-end
 local stepping = false
 LoopAsync(1000, function()      -- the class comes with the first map
     if not stepping then
