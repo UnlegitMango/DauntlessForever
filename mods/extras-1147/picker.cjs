@@ -26,12 +26,15 @@ const MODS = [
     was: { 'Scripts/main.lua': '94878b3b30c376731c9432469beb23f1f6f0e3cc7382318dde43c7fff9441e00', 'Scripts/logic.lua': 'f9c3bbe62ec4f817a88e6dd0a17a2701f34cc17abc722eec0b5d33ea5d5c818f' } },
 ];
 const OWN = [];
+// looks: for a mod that is a pak, a choice of one of several versions, each with a picture in pics/<id>.webp
+// and a small one in pics/<id>_face.webp (tempest.cjs)
 // Mods that are not part of the package: files/<name>/entry.cjs, an entry like the ones above.
 for (const e of fs.readdirSync(FILES, { withFileTypes: true })) if (e.isDirectory() && fs.existsSync(path.join(FILES, e.name, 'entry.cjs'))) { const m = require(path.join(FILES, e.name, 'entry.cjs')); (m.pak ? OWN : MODS).push(m); }
 // Not UE4SS mods but paks: tempest.cjs switches them. Entries with pak: { name, sha } come after Legacy Tempest.
 const PAK = { id: 'LegacyTempest', group: 'damage', name: 'Legacy Tempest', about: 'Tempest\'s Storm Dash is ready again after 4 seconds, as before version 1.14.6, instead of 6.',
   keys: 'For your own world: solo, and hunts you host. When you join someone else, the host needs it on, and your game may still show 6. It turns itself off when you close the game, so it is never on in Infinite, and comes back the next time you press Play.' };
-const PAKS = [PAK, ...OWN].map((m) => ({ m, sw: PAKMOD.make(m === PAK ? { title: m.name, files: path.join(FILES, m.id), dir: 'tempest1147', mark: 'LEGACY-TEMPEST-1147' } : { title: m.name, files: path.join(FILES, m.id), dir: m.id.toLowerCase() + '1147', mark: 'PAK-MOD-1147-' + m.id, pak: m.pak }) }));
+const PAKS = [PAK, ...OWN].map((m) => ({ m, sw: PAKMOD.make(m === PAK ? { title: m.name, files: path.join(FILES, m.id), dir: 'tempest1147', mark: 'LEGACY-TEMPEST-1147' } : { title: m.name, files: path.join(FILES, m.id), dir: m.id.toLowerCase() + '1147', mark: 'PAK-MOD-1147-' + m.id, pak: m.pak, looks: m.looks }) }));
+const lookOf = (m, v) => m.looks ? (m.looks.items.some((x) => x.id === v) ? v : m.looks.standard) : '';
 const WIPE = 'InstaWipe', RESTART = 'TrialRestartF6', TAKEN = ['F4', 'F6'];   // Trials and Gauntlet Reset's keys
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const here = (f) => fs.existsSync(f);
@@ -123,7 +126,7 @@ async function state(root) {
       value: m.option ? (m.option.values.includes(v) ? v : m.option.standard) : '' };
     if (m.picks) choices[m.id].picks = picksOf(m, was.picks);
   }
-  for (const { m, sw } of PAKS) { const t = k && k.choices[m.id]; choices[m.id] = { on: t ? t.on === true : sw.on(root), value: '' }; }
+  for (const { m, sw } of PAKS) { const t = k && k.choices[m.id]; choices[m.id] = { on: t ? t.on === true : sw.on(root), value: lookOf(m, t && t.value) }; }
   const ram = ramState(root, s, choices), up = running(root), any = MODS.some((m) => choices[m.id].on);
   return { choices, ram, folder: s.folder, problems: k ? k.problems : [], status: { ue4ss: s.installed, running: up, restart: up && choices[RESTART].on && !KEEPOPEN.loaded(root, pidOf(root)), off: any && s.installed && !(s.on && s.servers), paks: PAKS.map(({ m, sw }) => ({ id: m.id, name: m.name, ...sw.status(root, up) })),
     own: MODS.filter((m) => here(path.join(s.folder, m.id)) && !ours(s.folder, m)).map((m) => m.name),
@@ -203,16 +206,16 @@ async function place(root, folder, want, mode) {
 function keep(root, folder, want, paks, problems) {
   const k = saved(root) || { choices: {} }, list = read(path.join(folder, 'mods.txt')), seen = {};
   for (const w of want) { k.choices[w.m.id] = { on: w.on, value: w.value, ...(w.picks && { picks: w.picks }) }; if (problems) seen[w.m.id] = found({ folder }, list, w.m); }
-  for (const [id, on] of Object.entries(paks)) k.choices[id] = { on };
+  for (const [id, c] of Object.entries(paks)) k.choices[id] = { on: c.on, ...(c.value && { value: c.value }) };
   save(root, { choices: k.choices, seen: problems ? seen : {}, problems: problems || [] });
 }
 async function apply(root, raw) {
-  KEY.need(root); const before = await state(root), was = ramOf(root), ram = raw && typeof raw.ram === 'boolean' ? raw.ram : !!was, paks = Object.fromEntries(PAKS.map(({ m }) => [m.id, raw && raw[m.id] ? raw[m.id].on === true : before.choices[m.id].on]));
+  KEY.need(root); const before = await state(root), was = ramOf(root), ram = raw && typeof raw.ram === 'boolean' ? raw.ram : !!was, paks = Object.fromEntries(PAKS.map(({ m }) => { const c = (raw && raw[m.id]) || before.choices[m.id]; return [m.id, { on: c.on === true, value: lookOf(m, c.value) }]; }));
   const want = MODS.map((m) => { const c = (raw && raw[m.id]) || {}, o = m.option; return { m, on: m.id === OVERLAY && ram ? false : m.id === OVERLAY && was && !ram ? !!was.overlay : c.on === true, value: o && o.values.includes(c.value) ? c.value : o ? o.standard : '', picks: picksOf(m, c.picks) }; });
   const wipe = want.find((w) => w.m.id === WIPE); if (want.some((w) => w.on && w.m.id === RESTART) && TAKEN.includes(wipe.value)) wipe.value = wipe.m.option.standard;
   keep(root, before.folder, want, paks);       // first of all: whatever happens below, the choices are not lost
   if (ram && !was) ramOn(root, before.choices[OVERLAY].on); if (!ram && was) ramOff(root);
-  const problems = []; for (const { m, sw } of PAKS) try { sw.set(root, paks[m.id], before.status.running); } catch (e) { problems.push(m.name + ': ' + e.message); }
+  const problems = []; for (const { m, sw } of PAKS) try { sw.set(root, paks[m.id].on, before.status.running, paks[m.id].value); } catch (e) { problems.push(m.name + ': ' + e.message); }
   problems.push(...await place(root, before.folder, want, true));
   if (!want.some((w) => w.on) && ram && !(await state(root)).ram.items.at(-1).need.length) await ue4ss(root, 'set', 'off');
   keep(root, before.folder, want, paks, problems);
@@ -222,15 +225,15 @@ async function apply(root, raw) {
 // launcher stays off (the page says so), unless the launcher's note of it is gone as well.
 async function update(root) {
   for (const { m, sw } of PAKS) try {
-    const t = KEY.unlocked(root) && saved(root) && saved(root).choices[m.id]; if (t && t.on && !sw.on(root)) sw.set(root, true, running(root)); else sw.update(root, running(root));
+    const t = KEY.unlocked(root) && saved(root) && saved(root).choices[m.id], v = lookOf(m, t && t.value); if (t && t.on && !sw.on(root)) sw.set(root, true, running(root), v); else sw.update(root, running(root), v);
   } catch (e) { console.log(m.name + ': ' + e.message); }
   const s = await state(root), all = MODS.map((m) => ({ m, ...s.choices[m.id] })), any = all.some((w) => w.on);
   if (!KEY.unlocked(root)) return;
   for (const w of all) if (!w.on && here(path.join(s.folder, w.m.id)) && ours(s.folder, w.m)) try { put(s.folder, w.m, w.value, w.picks); } catch (e) { console.log(w.m.name + ': ' + e.message); }
   const problems = any ? await place(root, s.folder, all, !/^[ \t]*mods=/im.test(read(modeFile(root)))) : [];
   if (!all.some((w) => w.on && w.m.id === RESTART) && same(path.join(s.folder, '..', 'UE4SS.dll'), DLL.fixed)) try { setDll(s.folder, true); } catch (e) { problems.push(e.message); }
-  const paks = Object.fromEntries(PAKS.map(({ m }) => [m.id, s.choices[m.id].on]));
-  if (any || saved(root) || Object.values(paks).some(Boolean)) keep(root, s.folder, all, paks, problems);
+  const paks = Object.fromEntries(PAKS.map(({ m }) => [m.id, s.choices[m.id]]));
+  if (any || saved(root) || Object.values(paks).some((c) => c.on)) keep(root, s.folder, all, paks, problems);
   if (problems.length) console.log('Mods tab: ' + problems.join(' | '));
 }
 // Takes out what this page put in. Copies of the player's own are only switched off.
@@ -278,7 +281,7 @@ async function report(root, dir) {
   const f = path.join(dir, 'MODS REPORT.txt'); fs.writeFileSync(f, t); return f;
 }
 const send = (s, code, o) => { s.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
-const shown = [...MODS, ...PAKS.map((p) => p.m)].map((m) => ({ id: m.id, pak: m === PAK || !!m.pak, image: m.image, group: m.group, name: m.name, about: m.about, keys: m.keys, note: m.note, edit: m.edit, picks: m.picks && { label: m.picks.label, items: m.picks.items.map((x) => ({ id: x.id, name: x.name })) }, option: m.option && { label: m.option.label, values: m.option.values } }));
+const shown = [...MODS, ...PAKS.map((p) => p.m)].map((m) => ({ id: m.id, pak: m === PAK || !!m.pak, image: m.image, group: m.group, name: m.name, about: m.about, keys: m.keys, note: m.note, edit: m.edit, picks: m.picks && { label: m.picks.label, items: m.picks.items.map((x) => ({ id: x.id, name: x.name })) }, looks: m.looks && { label: m.looks.label, items: m.looks.items.map((x) => ({ id: x.id, name: x.name })) }, option: m.option && { label: m.option.label, values: m.option.values } }));
 // One thing at a time, also between opening the page and the first change on it.
 const queue = new Map();
 function line(root, fn) { const p = (queue.get(root) || Promise.resolve()).then(fn); queue.set(root, p.catch(() => { })); return p; }
@@ -286,7 +289,7 @@ function app(root, { dir = __dirname } = {}) {
   return (u, q, s) => {
     if (q.method === 'GET' && u.pathname === '/') { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(fs.readFileSync(path.join(__dirname, 'page.html'))); }
     if (q.method === 'GET' && u.pathname === '/symbol.webp') return fs.readFile(path.join(__dirname, 'symbol.webp'), (e, d) => { if (e) return send(s, 404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
-    const pic = q.method === 'GET' && /^\/pic\/(\w+)\/(\w+)\.webp$/.exec(u.pathname), pm = pic && [...MODS, ...OWN].find((m) => m.id === pic[1] && (m.image === pic[2] || m.picks && m.picks.items.some((x) => x.id === pic[2])));
+    const pic = q.method === 'GET' && /^\/pic\/(\w+)\/(\w+)\.webp$/.exec(u.pathname), pm = pic && [...MODS, ...OWN].find((m) => m.id === pic[1] && (m.image === pic[2] || m.picks && m.picks.items.some((x) => x.id === pic[2]) || m.looks && m.looks.items.some((x) => [x.id, x.id + '_face'].includes(pic[2]))));
     if (pm) return fs.readFile(path.join(FILES, pm.id, 'pics', pic[2] + '.webp'), (e, d) => { if (e) return send(s, 404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
     const post = q.method === 'POST', run = async (body) => {
       if (u.pathname === '/state') return state(root);

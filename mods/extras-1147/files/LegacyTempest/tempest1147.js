@@ -16,13 +16,15 @@ function helper(pak) {   // where a pak goes, whose file is there, and taking it
     const d = g && path.join(g, 'Archon', 'Content', 'Paks'); if (!d || !fs.existsSync(d)) throw new Error('the game folder was not found (GameDir in config.json)');
     return path.join(d, NAME);
   }
-  // 'none', 'ours' (this very pak, also when the player put it there), 'other' (another file under that name: never touched)
+  // 'none', 'ours' (this very pak, also when the player put it there), 'before' (another look of the same mod, listed in
+  // pak.json), 'other' (another file under that name: never touched)
+  const BEFORE = (pak && pak.others) || [];
   function look(f) {
     let b; try { b = fs.readFileSync(f); } catch (e) { return e.code === 'ENOENT' ? 'none' : 'other'; }
-    return crypto.createHash('sha256').update(b).digest('hex') === SHA ? 'ours' : 'other';
+    const h = crypto.createHash('sha256').update(b).digest('hex'); return h === SHA ? 'ours' : BEFORE.includes(h) ? 'before' : 'other';
   }
   // Takes the pak out. false = the game still has it open.
-  function sweep(root) { const f = pakOf(root); if (look(f) !== 'ours') return true; try { fs.rmSync(f, { force: true }); return true; } catch { return false; } }
+  function sweep(root) { const f = pakOf(root); if (!['ours', 'before'].includes(look(f))) return true; try { fs.rmSync(f, { force: true }); return true; } catch { return false; } }
   return { NAME, pakOf, look, sweep };
 }
 const { NAME, pakOf, look, sweep } = helper(own.name && own);
