@@ -13,8 +13,6 @@ OMNICELLS = ['', 'Bastion', 'Revenant', 'Discipline', 'Artificer', 'Iceborne', '
 REMOVED = {('Bloodfire Embermane', 23016, 'Janitor Jesus'), ('Moonreaver Shrike', 44637, 'B3_ ツ'), ('Flameborn Quillshot', 35098, 'B3_ ツ'),
            ('Bloodshot Shrowd', 78637, '๓ēคຖiē'), ('Shadowtouched Drask', 33273, '丨丨丨丨-丨丨丨丨'),
            ('Thunderdeep Drask', 53952, 'WhiteMaribo'), ('Thunderdeep Drask', 99527, 'WhiteMaribo'), ('Thunderdeep Drask', 55143, 'B3_ ツ')}
-# Runs that are not in the data: behemoth, milliseconds, Slayer, weapon, omnicell.
-ADDED = [('Razorwing Kharabak', 19454, 'San Fr\u0430ncisco', 'Hammer', 'Tempest')]
 KEEP = 40  # the page shows 25; the others fill up when a new run takes a Slayer out
 KEEP_WEAPON = 30
 SIX = 231  # from this week on Tempest had a cooldown of 6 seconds, before it 4
@@ -55,9 +53,6 @@ for t in d['trials']:
                     runs.setdefault((i['behemothId'], KINDS[len(e['players'])]), []).append({**e, 'week': i['week']})
 out = {'weapons': WEAPONS, 'omnicells': OMNICELLS, 'names': name, 'trials': {}}
 assert found == REMOVED, REMOVED - found
-for title, ms, who, weapon, cell in ADDED:
-    [b] = [x['id'] for x in d['behemoths'] if x['name'] == title]; [i] = [i for i, n in called.items() if n == who]
-    runs[b, 'solo'].append({'completionTime': ms, 'week': LAST, 'players': [{'playerId': i, 'weaponId': WEAPONS.index(weapon), 'roleId': OMNICELLS.index(cell)}]})
 more = {}
 for (b, kind), l in runs.items():
     l.sort(key=lambda e: (e['completionTime'], e['week']))
